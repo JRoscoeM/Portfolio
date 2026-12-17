@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import models
-from django.db.models import Count, Q
+from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q, Value, When
 
 
 class Tag(models.Model):
@@ -17,6 +17,38 @@ class RecipeQuerySet(models.QuerySet):
     def visible_to(self, user):
         """Recipes this user may open: every public recipe, plus their own private ones."""
         return self.filter(_visible_recipe_filter(user))
+
+    def search(self, query):
+        """Recipes matching every word of query, best matches first.
+
+        A word matches a recipe's title, description, "original recipe by" credit, author's name or
+        username, one of its tags, or one of its ingredients, ignoring case. "tag:dinner" instead
+        lists the recipes tagged exactly "dinner". Recipes whose title contains the whole query come
+        first, then the rest, newest first within each group.
+        """
+        query = " ".join(query.split())
+        if query.lower().startswith("tag:"):
+            tag_name = query[len("tag:"):].strip()
+            return self.filter(tags__name__iexact=tag_name).distinct().order_by("-id")
+
+        matches = self
+        for word in query.split():
+            # Exists() rather than a join, so a recipe with several matching ingredients is listed once.
+            matches = matches.filter(
+                Q(title__icontains=word)
+                | Q(description__icontains=word)
+                | Q(original_author__icontains=word)
+                | Q(author__username__icontains=word)
+                | Q(author__first_name__icontains=word)
+                | Q(author__last_name__icontains=word)
+                | Exists(Tag.objects.filter(recipe=OuterRef("pk"), name__icontains=word))
+                | Exists(Ingredient.objects.filter(step__recipe=OuterRef("pk"), name__icontains=word))
+            )
+        return matches.annotate(
+            title_match=Case(
+                When(title__icontains=query, then=Value(0)), default=Value(1), output_field=IntegerField()
+            )
+        ).order_by("title_match", "-id")
 
 
 def _visible_recipe_filter(user, prefix=""):

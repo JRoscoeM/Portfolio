@@ -95,7 +95,11 @@ WSGI_APPLICATION = "project.wsgi.application"
 ASGI_APPLICATION = "project.asgi.application"
 
 
+# Without DATABASE_URL, Django uses a local SQLite file: right for development, never for the
+# deployed site, where it would quietly start from an empty database instead of Neon.
 database_url = os.getenv("DATABASE_URL")
+if not database_url and os.getenv("VERCEL"):
+    raise ImproperlyConfigured("DATABASE_URL must be set on Vercel; without it the site would use an empty SQLite file.")
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
@@ -132,8 +136,12 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # The manifest storage serves hashed, compressed files, but needs `collectstatic` to have run
+    # first. Locally, and in tests, plain storage works without that step.
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if DEBUG
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
     },
 }
 

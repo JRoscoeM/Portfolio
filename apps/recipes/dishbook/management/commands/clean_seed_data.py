@@ -23,9 +23,10 @@ from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Q
 
+from dishbook.health import describe_database
 from dishbook.models import Recipe, Tag
 
 PLACEHOLDER_USERNAMES = ["alovelace", "aturing", "ghopper"]
@@ -52,6 +53,7 @@ class Command(BaseCommand):
         parser.add_argument("--apply", action="store_true", help="Make the changes (default is a dry run).")
 
     def handle(self, *args, author, apply=False, **options):
+        self.stdout.write(f"Database: {describe_database()}")
         author = self.find_author(author)
         self.stdout.write(f"Seed recipes will belong to {author.get_full_name() or '(no name)'} ({author.username})")
         try:
@@ -69,8 +71,9 @@ class Command(BaseCommand):
         if len(matches) != 1:
             problem = "No account matches" if not matches else "More than one account matches"
             raise CommandError(
-                f"{problem} {username_or_email!r}. Sign in to the site once to create your account, "
-                "then pass its username or email."
+                f"{problem} {username_or_email!r} in the {connection.vendor} database. Check the "
+                "Database line above, then sign in to the site once to create your account and pass "
+                "its username or email."
             )
         if matches[0].username in PLACEHOLDER_USERNAMES + SOURCE_COOK_USERNAMES:
             raise CommandError(f"{matches[0].username!r} is one of the accounts this command removes.")

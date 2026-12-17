@@ -2,9 +2,8 @@
 
 {% block content %}
 <section class="intro">
-    <p class="eyebrow">Recipes from people you know</p>
-    <h1>Welcome to the Group Cookbook</h1>
-    <p class="intro-lede">Browse every recipe shared by our community.{% if user.is_authenticated %} Your own and saved recipes are under <a href="{% url 'my_recipes' %}">My recipes</a>.{% endif %}</p>
+    <h1>Welcome to your Group's Cookbook</h1>
+    <p class="intro-lede">Browse every recipe shared by your community.{% if user.is_authenticated %} Your own and saved recipes are under <a href="{% url 'my_recipes' %}">My recipes</a>.{% endif %}</p>
     <form class="search-form" action="{% url 'search' %}" method="get" role="search">
         <label class="visually-hidden" for="home-search">Search recipes</label>
         <input id="home-search" type="search" name="q" placeholder="Search recipes">

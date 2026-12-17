@@ -1,11 +1,12 @@
+{% comment %}Page links for a Paginator page. Pass page_query (an encoded query string) to keep, e.g., a search.{% endcomment %}
 {% if page.has_other_pages %}
 <nav class="pagination" aria-label="Pages">
     {% if page.has_previous %}
-    <a class="button button-outline button-small" href="?page={{ page.previous_page_number }}" rel="prev">← Newer</a>
+    <a class="button button-outline button-small" href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page.previous_page_number }}" rel="prev">← Previous</a>
     {% endif %}
     <span class="pagination-status">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
     {% if page.has_next %}
-    <a class="button button-outline button-small" href="?page={{ page.next_page_number }}" rel="next">Older →</a>
+    <a class="button button-outline button-small" href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page.next_page_number }}" rel="next">Next →</a>
     {% endif %}
 </nav>
 {% endif %}

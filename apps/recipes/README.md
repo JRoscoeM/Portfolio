@@ -17,7 +17,11 @@ python manage.py loaddata dishbook/fixtures/seed.json
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/recipes/>. A deployment health check is available at `/healthz/`.
+Open <http://127.0.0.1:8000/recipes/>.
+
+`/healthz/` reports whether the site can reach its database and whether that database has every
+migration applied. It answers 503 with the missing migrations listed if not, which is the first
+thing to check if new pages fail after a deploy.
 
 `setup_starter.py` creates the account the seed recipes belong to (`roscoe`, Roscoe Moedl, who
 collected them); each recipe's "original recipe by" field credits the cook it was adapted from. That account has
@@ -44,6 +48,9 @@ print(connection.vendor)"` should print `postgresql`.
 ## Features
 
 - **Home** (`/recipes/`): every public recipe, newest first, for everyone, signed in or not.
+- **Search** (`/recipes/s?q=…`): matches every word against titles, descriptions, ingredients,
+  tags, authors and "original recipe by" credits, ignoring case; title matches come first.
+  `tag:dinner` lists one tag's recipes.
 - **My recipes** (`/recipes/mine/`): a signed-in user's own corner, in three tabs: recipes they
   **added** (including private ones), recipes they **saved** from other cooks, and their **lists**.
 - **New / edit / delete recipe**: any signed-in user can add a recipe; only its author can edit or
@@ -98,8 +105,13 @@ Create a Vercel project with this directory (`apps/recipes`) as its root directo
 - `DJANGO_CSRF_TRUSTED_ORIGINS` to the full HTTPS production origin.
 - The sign-in variables above.
 
-Apply migrations to Neon from a trusted local or CI environment before directing production
-traffic to a release:
+On Vercel the app refuses to start without `DATABASE_URL`, rather than quietly using an empty
+SQLite file.
+
+Apply migrations to Neon from a trusted local or CI environment **before** deploying code that
+needs them; otherwise the pages that use the new tables or columns fail until you do. Migrations
+are not run on deploy because preview deployments usually share the production `DATABASE_URL`, so
+a preview of an unfinished branch could change the production schema.
 
 ```bash
 DATABASE_URL='postgresql://...' python manage.py migrate --noinput

@@ -139,27 +139,23 @@ def cooking(request, recipe_id):
 
 
 def search(request):
-    # Read the search query from the URL, like /s?q=toast.
-    # If q is missing, use the empty string instead.
-    q = request.GET.get("q", "").strip().lower()
+    # Read the search query from the URL, like /s?q=toast. An empty query lists every recipe.
+    query = request.GET.get("q", "").strip()
+    recipes = Recipe.objects.public().search(query).select_related("author").prefetch_related("tags")
+    page = Paginator(recipes, RECIPES_PER_PAGE).get_page(request.GET.get("page"))
 
-    recipes = Recipe.objects.public().select_related("author").prefetch_related("tags")
+    # The query goes back to the template so the search box and page links keep it.
+    return render(
+        request,
+        "search.html",
+        {
+            "recipes": page.object_list,
+            "page": page,
+            "query": query,
+            "page_query": urlencode({"q": query}) if query else "",
+        },
+    )
 
-    valid_search_results = list()
-
-    # Tag links on recipe cards search with "tag:<name>", which lists the recipes carrying that tag.
-    if q.startswith("tag:"):
-        tag_name = q[len("tag:"):].strip()
-        valid_search_results = list(recipes.filter(tags__name__iexact=tag_name).distinct())
-    else:
-        for recipe in recipes:
-            if q in recipe.__str__().lower():
-                valid_search_results.insert(0, recipe)
-
-    # Render the search page with both:
-    # - the recipes to show
-    # - the original query, so the search box can keep its value
-    return render(request, "search.html", {"recipes": valid_search_results, "query": q})
 
 def profile(request, username):
     # Find the user whose profile page we want to show.
