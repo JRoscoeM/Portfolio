@@ -95,12 +95,13 @@
     "pk": 10,
     "fields": {
       "title": "Twice-Cooked Baked Beans",
-      "description": "Sweet, smoky, and a little spicy baked beans finished low and slow in the oven. Adapted from Alton Brown's \"The Once and Future Beans\" (Good Eats).",
+      "description": "Sweet, smoky, and a little spicy baked beans finished low and slow in the oven.",
+      "original_author": "Alton Brown (Good Eats)",
       "prep_time_minutes": 30,
       "cook_time_minutes": 480,
       "serves": 10,
       "author": [
-        "altonbrown"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -116,12 +117,13 @@
     "pk": 13,
     "fields": {
       "title": "Chewy Chocolate Chip Cookies (Alton Brown)",
-      "description": "Bread flour, melted butter, and extra brown sugar make these extra chewy. Adapted from Alton Brown's \"The Chewy\" (Good Eats). Make a full batch and freeze extra dough.",
+      "description": "Bread flour, melted butter, and extra brown sugar make these extra chewy. Make a full batch and freeze extra dough.",
+      "original_author": "Alton Brown (Good Eats)",
       "prep_time_minutes": 20,
       "cook_time_minutes": 30,
       "serves": 24,
       "author": [
-        "altonbrown"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -136,12 +138,13 @@
     "pk": 14,
     "fields": {
       "title": "Chocolate Chip Cookies (Jacques Torres)",
-      "description": "Big, bakery-style cookies with a long rest that hydrates the dough. Plan ahead: the dough chills 24 to 36 hours. Adapted from the New York Times recipe by Jacques Torres and David Leite.",
+      "description": "Big, bakery-style cookies with a long rest that hydrates the dough. Plan ahead: the dough chills 24 to 36 hours.",
+      "original_author": "Jacques Torres and David Leite (The New York Times)",
       "prep_time_minutes": 45,
       "cook_time_minutes": 20,
       "serves": 18,
       "author": [
-        "jacquestorres"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -157,12 +160,13 @@
     "pk": 15,
     "fields": {
       "title": "Chewy Chocolate Chip Cookies (Sally's Baking)",
-      "description": "Melted butter and a little cornstarch give soft, thick cookies. Chill the dough at least 2 hours. Adapted from Sally's Baking Addiction.",
+      "description": "Melted butter and a little cornstarch give soft, thick cookies. Chill the dough at least 2 hours.",
+      "original_author": "Sally McKenney (Sally's Baking Addiction)",
       "prep_time_minutes": 15,
       "cook_time_minutes": 13,
       "serves": 16,
       "author": [
-        "sallymckenney"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -177,12 +181,13 @@
     "pk": 16,
     "fields": {
       "title": "Brown Butter Chocolate Chip Cookies (Food Lab)",
-      "description": "Brown butter, whipped eggs, and chopped chocolate for toffee-like depth. Chill the dough overnight. Adapted from J. Kenji López-Alt at Serious Eats.",
+      "description": "Brown butter, whipped eggs, and chopped chocolate for toffee-like depth. Chill the dough overnight.",
+      "original_author": "J. Kenji López-Alt (Serious Eats)",
       "prep_time_minutes": 20,
       "cook_time_minutes": 30,
       "serves": 28,
       "author": [
-        "kenjilopezalt"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -198,12 +203,13 @@
     "pk": 18,
     "fields": {
       "title": "French Dip Sandwiches",
-      "description": "Slow-roasted rib roast, deeply caramelized onions, a red wine jus, and horseradish mayo. Roast the beef a day ahead. Adapted from Joshua Weissman.",
+      "description": "Slow-roasted rib roast, deeply caramelized onions, a red wine jus, and horseradish mayo. Roast the beef a day ahead.",
+      "original_author": "Joshua Weissman",
       "prep_time_minutes": 120,
       "cook_time_minutes": 240,
       "serves": 4,
       "author": [
-        "joshuaweissman"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -219,12 +225,13 @@
     "pk": 19,
     "fields": {
       "title": "Hario Switch Hybrid Brew",
-      "description": "Immersion then drawdown in a Hario Switch for a cup with body and clarity, in the style of James Hoffmann's method.",
+      "description": "Immersion then drawdown in a Hario Switch for a cup with body and clarity.",
+      "original_author": "James Hoffmann",
       "prep_time_minutes": 2,
       "cook_time_minutes": 4,
       "serves": 1,
       "author": [
-        "jameshoffmann"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -239,12 +246,13 @@
     "pk": 20,
     "fields": {
       "title": "Crispy Roast Potatoes",
-      "description": "Parboiled in alkaline water and roughed up so they roast up glass-crisp with fluffy centers. Adapted from J. Kenji López-Alt at Serious Eats.",
+      "description": "Parboiled in alkaline water and roughed up so they roast up glass-crisp with fluffy centers.",
+      "original_author": "J. Kenji López-Alt (Serious Eats)",
       "prep_time_minutes": 10,
       "cook_time_minutes": 75,
       "serves": 6,
       "author": [
-        "kenjilopezalt"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -259,12 +267,13 @@
     "pk": 21,
     "fields": {
       "title": "All-American Beef Stew",
-      "description": "Chuck roast stew with a gelatin-rich, umami-boosted broth. Adapted from J. Kenji López-Alt at Serious Eats.",
+      "description": "Chuck roast stew with a gelatin-rich, umami-boosted broth.",
+      "original_author": "J. Kenji López-Alt (Serious Eats)",
       "prep_time_minutes": 15,
       "cook_time_minutes": 190,
       "serves": 6,
       "author": [
-        "kenjilopezalt"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -280,12 +289,13 @@
     "pk": 22,
     "fields": {
       "title": "Loaded Budget Burritos",
-      "description": "Homemade tortillas, cilantro-lime rice, chipotle chicken, bacon black beans, charred peppers, and a smoky aioli. Adapted from Joshua Weissman.",
+      "description": "Homemade tortillas, cilantro-lime rice, chipotle chicken, bacon black beans, charred peppers, and a smoky aioli.",
+      "original_author": "Joshua Weissman",
       "prep_time_minutes": 120,
       "cook_time_minutes": 60,
       "serves": 6,
       "author": [
-        "joshuaweissman"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -300,12 +310,13 @@
     "pk": 23,
     "fields": {
       "title": "Buttermilk Bran Muffins",
-      "description": "Moist one-bowl bran muffins with raisins and a honey-butter glaze. Adapted from The Café Sucre Farine.",
+      "description": "Moist one-bowl bran muffins with raisins and a honey-butter glaze.",
+      "original_author": "Chris Scheuer (The Café Sucre Farine)",
       "prep_time_minutes": 20,
       "cook_time_minutes": 15,
       "serves": 16,
       "author": [
-        "chrisscheuer"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -320,12 +331,13 @@
     "pk": 24,
     "fields": {
       "title": "Smoked Pulled Pork",
-      "description": "Dry-brined pork shoulder smoked low and slow until it shreds, with plenty of bark. Adapted from Daniel Gritzer at Serious Eats.",
+      "description": "Dry-brined pork shoulder smoked low and slow until it shreds, with plenty of bark.",
+      "original_author": "Daniel Gritzer (Serious Eats)",
       "prep_time_minutes": 10,
       "cook_time_minutes": 720,
       "serves": 8,
       "author": [
-        "danielgritzer"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -340,12 +352,13 @@
     "pk": 25,
     "fields": {
       "title": "Shakshuka with Urfa Biber Harissa",
-      "description": "Eggs baked in a smoky pepper and tomato stew with homemade harissa and preserved lemon. Adapted from Alton Brown (Good Eats). Start the preserved lemons a month ahead, or use store-bought.",
+      "description": "Eggs baked in a smoky pepper and tomato stew with homemade harissa and preserved lemon. Start the preserved lemons a month ahead, or use store-bought.",
+      "original_author": "Alton Brown (Good Eats)",
       "prep_time_minutes": 25,
       "cook_time_minutes": 55,
       "serves": 6,
       "author": [
-        "altonbrown"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -360,12 +373,13 @@
     "pk": 26,
     "fields": {
       "title": "Slow Cooker Pulled Pork",
-      "description": "A set-it-and-forget-it pulled pork with a simple paprika rub and orange juice. Adapted from Downshiftology.",
+      "description": "A set-it-and-forget-it pulled pork with a simple paprika rub and orange juice.",
+      "original_author": "Lisa Bryan (Downshiftology)",
       "prep_time_minutes": 5,
       "cook_time_minutes": 480,
       "serves": 8,
       "author": [
-        "lisabryan"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -380,12 +394,13 @@
     "pk": 27,
     "fields": {
       "title": "Vinegar Coleslaw",
-      "description": "A tangy, mayo-free slaw with a toasted-spice dressing. Great with pulled pork. Adapted from Alton Brown.",
+      "description": "A tangy, mayo-free slaw with a toasted-spice dressing. Great with pulled pork.",
+      "original_author": "Alton Brown",
       "prep_time_minutes": 30,
       "cook_time_minutes": 0,
       "serves": 8,
       "author": [
-        "altonbrown"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,
@@ -401,12 +416,13 @@
     "pk": 28,
     "fields": {
       "title": "Whole Wheat Buttermilk Pancakes",
-      "description": "Light whole wheat pancakes that freeze well. Adapted from 100 Days of Real Food.",
+      "description": "Light whole wheat pancakes that freeze well.",
+      "original_author": "Lisa Leake (100 Days of Real Food)",
       "prep_time_minutes": 10,
       "cook_time_minutes": 15,
       "serves": 2,
       "author": [
-        "lisaleake"
+        "roscoe"
       ],
       "photo": "",
       "is_public": true,

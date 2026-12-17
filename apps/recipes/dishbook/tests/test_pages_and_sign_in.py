@@ -121,7 +121,7 @@ class UrlPrefixTests(TestCase):
 
         response = self.client.get(reverse("recipe", args=[self.recipe.id]))
         html = response.content.decode()
-        self.assertIn('href="/recipes/static/main.css?v=3"', html)
+        self.assertIn('href="/recipes/static/main.css?v=4"', html)
         self.assertIn('src="/recipes/static/main.js?v=2"', html)
         self.assertIn(f'href="/recipes/recipe/{self.recipe.id}/cook/"', html)
         self.assertIn('href="/recipes/profile/cook/"', html)

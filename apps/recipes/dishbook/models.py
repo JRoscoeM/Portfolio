@@ -30,6 +30,9 @@ def _visible_recipe_filter(user, prefix=""):
 class Recipe(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
+    # Credit for the cook a recipe was adapted from, shown as "Original recipe by …". Blank when
+    # the recipe is the author's own.
+    original_author = models.CharField("original recipe by", max_length=200, blank=True)
     prep_time_minutes = models.IntegerField(default=0)
     cook_time_minutes = models.IntegerField(default=0)
     serves = models.IntegerField(default=1)

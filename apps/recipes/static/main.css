@@ -464,6 +464,12 @@ textarea:focus {
     font-weight: 500;
 }
 
+.recipe-card-credit {
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
 .recipe-card-description {
     color: var(--ink-soft);
     font-size: 0.95rem;
@@ -1067,6 +1073,22 @@ a.tag:hover {
 
 .cooking-inline-measurements li {
     font-size: 1rem;
+}
+
+/* "Original recipe by …", set apart from the description it follows. */
+.recipe-credit {
+    margin-top: 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--green-200);
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    font-style: italic;
+}
+
+.recipe-credit-name {
+    color: var(--green-800);
+    font-style: normal;
+    font-weight: 600;
 }
 
 /* Flash messages */

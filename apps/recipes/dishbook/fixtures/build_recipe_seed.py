@@ -5,11 +5,10 @@ Run from apps/recipes:  python dishbook/fixtures/build_recipe_seed.py
 This script owns seed.json: it rewrites the file from RECIPES below, along with
 the tags those recipes use.
 
-Steps are written in our own words and each recipe credits its source in the
-description. Each recipe's author is the username of the cook it was collected
-from; those accounts are created by dishbook/seed_authors.py (run
-setup_starter.py), and the fixture refers to them by username so it does not
-depend on user ids.
+Steps are written in our own words, and each recipe credits the cook it was
+adapted from in its "original recipe by" field. Every recipe is credited to AUTHOR, the account that collected
+them, which dishbook/seed_authors.py creates (run setup_starter.py); the
+fixture refers to it by username so it does not depend on user ids.
 
 Ingredients are listed as (amount, unit, name); amounts use plain
 fractions such as "1 1/2" so recipe scaling can parse them, and items without
@@ -25,14 +24,17 @@ from pathlib import Path
 
 SEED = Path(__file__).with_name("seed.json")
 
-# (title, description, prep, cook, serves, author username, tags, steps)
+# Every recipe is credited to the account that collected them, by username (see seed_authors.py).
+AUTHOR = "roscoe"
+
+# (title, description, original recipe by, prep, cook, serves, tags, steps)
 # steps: [(text, [(amount, unit, name), ...]), ...]
 RECIPES = [
     (
         "Twice-Cooked Baked Beans",
-        "Sweet, smoky, and a little spicy baked beans finished low and slow in the oven. "
-        "Adapted from Alton Brown's \"The Once and Future Beans\" (Good Eats).",
-        30, 480, 10, "altonbrown", ["side", "comfort", "make ahead"],
+        "Sweet, smoky, and a little spicy baked beans finished low and slow in the oven.",
+        "Alton Brown (Good Eats)",
+        30, 480, 10, ["side", "comfort", "make ahead"],
         [
             ("Cover the beans with cold water in a large container and soak overnight.",
              [("1", "lb", "dried Great Northern beans")]),
@@ -53,9 +55,9 @@ RECIPES = [
     ),
     (
         "Chewy Chocolate Chip Cookies (Alton Brown)",
-        "Bread flour, melted butter, and extra brown sugar make these extra chewy. "
-        "Adapted from Alton Brown's \"The Chewy\" (Good Eats). Make a full batch and freeze extra dough.",
-        20, 30, 24, "altonbrown", ["dessert", "baking"],
+        "Bread flour, melted butter, and extra brown sugar make these extra chewy. Make a full batch and freeze extra dough.",
+        "Alton Brown (Good Eats)",
+        20, 30, 24, ["dessert", "baking"],
         [
             ("Heat the oven to 375°F with racks in the top and bottom thirds. Line 4 half-sheet pans with parchment.", []),
             ("Melt the butter over low heat and let it cool slightly.",
@@ -75,9 +77,9 @@ RECIPES = [
     ),
     (
         "Chocolate Chip Cookies (Jacques Torres)",
-        "Big, bakery-style cookies with a long rest that hydrates the dough. Plan ahead: the dough chills 24 to 36 hours. "
-        "Adapted from the New York Times recipe by Jacques Torres and David Leite.",
-        45, 20, 18, "jacquestorres", ["dessert", "baking", "make ahead"],
+        "Big, bakery-style cookies with a long rest that hydrates the dough. Plan ahead: the dough chills 24 to 36 hours.",
+        "Jacques Torres and David Leite (The New York Times)",
+        45, 20, 18, ["dessert", "baking", "make ahead"],
         [
             ("Sift both flours, the baking soda, baking powder, and salt into a bowl.",
              [("8 1/2", "oz", "cake flour"), ("8 1/2", "oz", "bread flour"),
@@ -97,9 +99,9 @@ RECIPES = [
     ),
     (
         "Chewy Chocolate Chip Cookies (Sally's Baking)",
-        "Melted butter and a little cornstarch give soft, thick cookies. Chill the dough at least 2 hours. "
-        "Adapted from Sally's Baking Addiction.",
-        15, 13, 16, "sallymckenney", ["dessert", "baking"],
+        "Melted butter and a little cornstarch give soft, thick cookies. Chill the dough at least 2 hours.",
+        "Sally McKenney (Sally's Baking Addiction)",
+        15, 13, 16, ["dessert", "baking"],
         [
             ("Whisk the flour, baking soda, cornstarch, and salt together.",
              [("2 1/4", "cups", "all-purpose flour"), ("1", "tsp", "baking soda"),
@@ -119,9 +121,9 @@ RECIPES = [
     ),
     (
         "Brown Butter Chocolate Chip Cookies (Food Lab)",
-        "Brown butter, whipped eggs, and chopped chocolate for toffee-like depth. Chill the dough overnight. "
-        "Adapted from J. Kenji López-Alt at Serious Eats.",
-        20, 30, 28, "kenjilopezalt", ["dessert", "baking", "make ahead"],
+        "Brown butter, whipped eggs, and chopped chocolate for toffee-like depth. Chill the dough overnight.",
+        "J. Kenji López-Alt (Serious Eats)",
+        20, 30, 28, ["dessert", "baking", "make ahead"],
         [
             ("Brown the butter in a saucepan over medium-high heat, swirling, until nutty, about 5 minutes. Move it to a bowl, "
              "whisk in the ice cube, and refrigerate about 20 minutes until cool, whisking now and then.",
@@ -142,9 +144,9 @@ RECIPES = [
     ),
     (
         "French Dip Sandwiches",
-        "Slow-roasted rib roast, deeply caramelized onions, a red wine jus, and horseradish mayo. "
-        "Roast the beef a day ahead. Adapted from Joshua Weissman.",
-        120, 240, 4, "joshuaweissman", ["dinner", "sandwich", "make ahead"],
+        "Slow-roasted rib roast, deeply caramelized onions, a red wine jus, and horseradish mayo. Roast the beef a day ahead.",
+        "Joshua Weissman",
+        120, 240, 4, ["dinner", "sandwich", "make ahead"],
         [
             ("Brush the roast with Dijon and season generously. Roast on a rack at 250°F until it reads 115°F inside, about 2 to 2 1/2 hours.",
              [("3 1/2", "lb", "boneless rib roast"), ("1", "tbsp", "Dijon mustard"),
@@ -180,8 +182,9 @@ RECIPES = [
     ),
     (
         "Hario Switch Hybrid Brew",
-        "Immersion then drawdown in a Hario Switch for a cup with body and clarity, in the style of James Hoffmann's method.",
-        2, 4, 1, "jameshoffmann", ["drinks", "quick"],
+        "Immersion then drawdown in a Hario Switch for a cup with body and clarity.",
+        "James Hoffmann",
+        2, 4, 1, ["drinks", "quick"],
         [
             ("Rinse a paper filter in the Switch with hot water to preheat it, and discard the water.",
              [("1", "", "V60-02 paper filter")]),
@@ -195,9 +198,9 @@ RECIPES = [
     ),
     (
         "Crispy Roast Potatoes",
-        "Parboiled in alkaline water and roughed up so they roast up glass-crisp with fluffy centers. "
-        "Adapted from J. Kenji López-Alt at Serious Eats.",
-        10, 75, 6, "kenjilopezalt", ["side", "comfort"],
+        "Parboiled in alkaline water and roughed up so they roast up glass-crisp with fluffy centers.",
+        "J. Kenji López-Alt (Serious Eats)",
+        10, 75, 6, ["side", "comfort"],
         [
             ("Heat the oven to 450°F (400°F convection) with a rack in the center.", []),
             ("Bring the water to a boil with the salt and baking soda. Add the potatoes and simmer until a knife slides in with "
@@ -217,8 +220,9 @@ RECIPES = [
     ),
     (
         "All-American Beef Stew",
-        "Chuck roast stew with a gelatin-rich, umami-boosted broth. Adapted from J. Kenji López-Alt at Serious Eats.",
-        15, 190, 6, "kenjilopezalt", ["soup", "dinner", "comfort"],
+        "Chuck roast stew with a gelatin-rich, umami-boosted broth.",
+        "J. Kenji López-Alt (Serious Eats)",
+        15, 190, 6, ["soup", "dinner", "comfort"],
         [
             ("Blend the stock, tomato paste, anchovies, gelatin, soy sauce, and Worcestershire until smooth.",
              [("4", "cups", "low-sodium chicken stock"), ("3", "tbsp", "tomato paste"),
@@ -248,9 +252,9 @@ RECIPES = [
     ),
     (
         "Loaded Budget Burritos",
-        "Homemade tortillas, cilantro-lime rice, chipotle chicken, bacon black beans, charred peppers, and a smoky aioli. "
-        "Adapted from Joshua Weissman.",
-        120, 60, 6, "joshuaweissman", ["dinner", "make ahead"],
+        "Homemade tortillas, cilantro-lime rice, chipotle chicken, bacon black beans, charred peppers, and a smoky aioli.",
+        "Joshua Weissman",
+        120, 60, 6, ["dinner", "make ahead"],
         [
             ("For the tortillas, whisk the flour, baking powder, and salt. Add the warm water and oil and mix into a shaggy dough. "
              "Knead 2 to 3 minutes until smooth, cover, and rest 30 to 60 minutes.",
@@ -286,8 +290,9 @@ RECIPES = [
     ),
     (
         "Buttermilk Bran Muffins",
-        "Moist one-bowl bran muffins with raisins and a honey-butter glaze. Adapted from The Café Sucre Farine.",
-        20, 15, 16, "chrisscheuer", ["breakfast", "baking"],
+        "Moist one-bowl bran muffins with raisins and a honey-butter glaze.",
+        "Chris Scheuer (The Café Sucre Farine)",
+        20, 15, 16, ["breakfast", "baking"],
         [
             ("Heat the oven to 400°F and grease 16 regular muffin cups (or 12 for larger muffins).", []),
             ("Whisk the oil, brown sugar, and eggs, then stir in the molasses, buttermilk, and vanilla.",
@@ -304,9 +309,9 @@ RECIPES = [
     ),
     (
         "Smoked Pulled Pork",
-        "Dry-brined pork shoulder smoked low and slow until it shreds, with plenty of bark. "
-        "Adapted from Daniel Gritzer at Serious Eats.",
-        10, 720, 8, "danielgritzer", ["dinner", "make ahead"],
+        "Dry-brined pork shoulder smoked low and slow until it shreds, with plenty of bark.",
+        "Daniel Gritzer (Serious Eats)",
+        10, 720, 8, ["dinner", "make ahead"],
         [
             ("The day before, salt the pork all over and refrigerate it on a rack over a baking sheet for 8 to 24 hours.",
              [("10", "lb", "bone-in pork butt (or 6 lb boneless, tied)"), ("", "", "kosher salt")]),
@@ -323,9 +328,9 @@ RECIPES = [
     ),
     (
         "Shakshuka with Urfa Biber Harissa",
-        "Eggs baked in a smoky pepper and tomato stew with homemade harissa and preserved lemon. "
-        "Adapted from Alton Brown (Good Eats). Start the preserved lemons a month ahead, or use store-bought.",
-        25, 55, 6, "altonbrown", ["breakfast", "vegetarian"],
+        "Eggs baked in a smoky pepper and tomato stew with homemade harissa and preserved lemon. Start the preserved lemons a month ahead, or use store-bought.",
+        "Alton Brown (Good Eats)",
+        25, 55, 6, ["breakfast", "vegetarian"],
         [
             ("For the harissa, toast the cumin, coriander, and caraway in a dry skillet about 3 minutes. Add the oil, garlic, onion, and salt and cook until the garlic browns.",
              [("2", "tbsp", "cumin seed"), ("1", "tbsp", "coriander seed"), ("1", "tsp", "caraway seeds"),
@@ -352,8 +357,9 @@ RECIPES = [
     ),
     (
         "Slow Cooker Pulled Pork",
-        "A set-it-and-forget-it pulled pork with a simple paprika rub and orange juice. Adapted from Downshiftology.",
-        5, 480, 8, "lisabryan", ["dinner", "slow cooker"],
+        "A set-it-and-forget-it pulled pork with a simple paprika rub and orange juice.",
+        "Lisa Bryan (Downshiftology)",
+        5, 480, 8, ["dinner", "slow cooker"],
         [
             ("Mix the spices and rub them all over the pork.",
              [("4 1/2", "lb", "pork shoulder"), ("2", "tbsp", "paprika"), ("1", "tsp", "dried oregano"),
@@ -365,8 +371,9 @@ RECIPES = [
     ),
     (
         "Vinegar Coleslaw",
-        "A tangy, mayo-free slaw with a toasted-spice dressing. Great with pulled pork. Adapted from Alton Brown.",
-        30, 0, 8, "altonbrown", ["side", "vegetarian", "make ahead"],
+        "A tangy, mayo-free slaw with a toasted-spice dressing. Great with pulled pork.",
+        "Alton Brown",
+        30, 0, 8, ["side", "vegetarian", "make ahead"],
         [
             ("Warm the oil with the celery seed, cumin, and pepper flakes over medium-low until fragrant, about 2 minutes. Cool 10 minutes.",
              [("1/4", "cup", "light olive oil"), ("1", "tsp", "whole celery seed"),
@@ -384,8 +391,9 @@ RECIPES = [
     ),
     (
         "Whole Wheat Buttermilk Pancakes",
-        "Light whole wheat pancakes that freeze well. Adapted from 100 Days of Real Food.",
-        10, 15, 2, "lisaleake", ["breakfast", "vegetarian", "quick"],
+        "Light whole wheat pancakes that freeze well.",
+        "Lisa Leake (100 Days of Real Food)",
+        10, 15, 2, ["breakfast", "vegetarian", "quick"],
         [
             ("Whisk the flour, baking powder, baking soda, and salt in a large bowl.",
              [("7/8", "cup", "whole-wheat pastry flour"), ("1/2", "tsp", "baking powder"),
@@ -406,15 +414,15 @@ def main():
     ids = IdAllocator(data)
 
     tags, recipes, steps, ingredients = {}, [], [], []
-    for title, desc, prep, cook, serves, author, tag_names, recipe_steps in RECIPES:
+    for title, desc, original_author, prep, cook, serves, tag_names, recipe_steps in RECIPES:
         assert len(title) <= 200
         for name in tag_names:
             if name not in tags:
                 tags[name] = {"model": "dishbook.tag", "pk": ids.get("dishbook.tag", name), "fields": {"name": name}}
         recipe_pk = ids.get("dishbook.recipe", title)
         recipes.append({"model": "dishbook.recipe", "pk": recipe_pk, "fields": {
-            "title": title, "description": desc, "prep_time_minutes": prep,
-            "cook_time_minutes": cook, "serves": serves, "author": [author], "photo": "",
+            "title": title, "description": desc, "original_author": original_author, "prep_time_minutes": prep,
+            "cook_time_minutes": cook, "serves": serves, "author": [AUTHOR], "photo": "",
             "is_public": True, "tags": [tags[name]["pk"] for name in tag_names],
         }})
         for order, (text, items) in enumerate(recipe_steps, start=1):

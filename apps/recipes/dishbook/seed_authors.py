@@ -1,9 +1,9 @@
-"""Accounts for the cooks the seed recipes were collected from.
+"""The account the seed recipes are credited to in a fresh database.
 
-The seed fixture credits each recipe to one of these accounts by username, so
-they must exist before ``loaddata`` runs. They have no usable password and no
-Google account, so nobody can sign in as them; they exist only to own and be
-credited for the seed recipes.
+The seed fixture names its author by username, so this account must exist before ``loaddata``
+runs. It stands in for Roscoe Moedl, who collected the recipes; each recipe's description credits
+the cook it was adapted from. In production the recipes belong to Roscoe's real (Google sign-in)
+account instead: see the clean_seed_data command.
 """
 
 from django.contrib.auth.models import User
@@ -11,30 +11,24 @@ from django.db import transaction
 
 from .models import Profile
 
-# (username, first name, last name, profile bio)
-SOURCE_AUTHORS = [
-    ("kenjilopezalt", "J. Kenji", "López-Alt", "Recipes adapted from The Food Lab and Serious Eats."),
-    ("altonbrown", "Alton", "Brown", "Recipes adapted from Good Eats."),
-    ("jacquestorres", "Jacques", "Torres", "Recipes adapted from The New York Times."),
-    ("sallymckenney", "Sally", "McKenney", "Recipes adapted from Sally's Baking Addiction."),
-    ("joshuaweissman", "Joshua", "Weissman", "Recipes adapted from Joshua Weissman."),
-    ("jameshoffmann", "James", "Hoffmann", "Brewing methods adapted from James Hoffmann."),
-    ("danielgritzer", "Daniel", "Gritzer", "Recipes adapted from Serious Eats."),
-    ("chrisscheuer", "Chris", "Scheuer", "Recipes adapted from The Café Sucre Farine."),
-    ("lisabryan", "Lisa", "Bryan", "Recipes adapted from Downshiftology."),
-    ("lisaleake", "Lisa", "Leake", "Recipes adapted from 100 Days of Real Food."),
-]
+SEED_AUTHOR_USERNAME = "roscoe"
+SEED_AUTHOR_NAME = ("Roscoe", "Moedl")
 
 
 @transaction.atomic
-def ensure_source_authors():
-    """Create or refresh the source-author accounts and their profiles. Safe to re-run."""
-    users = []
-    for username, first_name, last_name, bio in SOURCE_AUTHORS:
-        user, _ = User.objects.get_or_create(username=username)
-        user.first_name, user.last_name = first_name, last_name
+def ensure_seed_author():
+    """Create the seed author's account and profile if missing. Safe to re-run.
+
+    An existing account with this username is left as it is, since it may be a real one.
+    """
+    first_name, last_name = SEED_AUTHOR_NAME
+    user, created = User.objects.get_or_create(
+        username=SEED_AUTHOR_USERNAME,
+        defaults={"first_name": first_name, "last_name": last_name},
+    )
+    if created:
+        # No password and no Google account: nobody can sign in as this stand-in.
         user.set_unusable_password()
         user.save()
-        Profile.objects.update_or_create(user=user, defaults={"bio": bio})
-        users.append(user)
-    return users
+    Profile.objects.get_or_create(user=user)
+    return user

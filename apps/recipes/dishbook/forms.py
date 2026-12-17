@@ -18,10 +18,19 @@ class RecipeForm(forms.ModelForm):
 
     class Meta:
         model = Recipe
-        fields = ["title", "description", "prep_time_minutes", "cook_time_minutes", "serves", "is_public"]
-        labels = {"is_public": "Share this recipe with everyone"}
-        help_texts = {"is_public": "Private recipes are only visible to you."}
-        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+        fields = [
+            "title", "description", "original_author",
+            "prep_time_minutes", "cook_time_minutes", "serves", "is_public",
+        ]
+        labels = {"original_author": "Original recipe by", "is_public": "Share this recipe with everyone"}
+        help_texts = {
+            "original_author": "Who you adapted it from, if anyone. Leave blank if it's your own recipe.",
+            "is_public": "Private recipes are only visible to you.",
+        }
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "original_author": forms.TextInput(attrs={"placeholder": "e.g. J. Kenji López-Alt (Serious Eats)"}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

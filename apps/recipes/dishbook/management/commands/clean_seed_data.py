@@ -1,28 +1,38 @@
-"""Bring a database loaded from the old seed data in line with the current seed.json.
+"""Bring a database loaded from older seed data in line with the current seed.json.
 
-The old seed credited every recipe to three placeholder accounts (alovelace, aturing, ghopper) and
-included placeholder recipes. This command:
+Older seed data credited every recipe to three placeholder accounts (alovelace, aturing, ghopper)
+and included placeholder recipes; an interim version credited recipes to accounts named after each
+recipe's source cook. This command:
 
-1. creates the source-author accounts (see dishbook/seed_authors.py),
-2. re-credits each seed recipe still owned by a placeholder account to the author seed.json names,
-3. deletes every other recipe the placeholder accounts own, then the accounts themselves,
-4. deletes seed tags that are no longer used.
+1. credits each seed recipe owned by one of those accounts to --author (your own account),
+2. gives those recipes their "original recipe by" credit and seed.json's description, which no
+   longer names the source (only for recipes that have no credit yet, so later edits are kept),
+3. deletes every other recipe the placeholder accounts own, then the placeholder accounts,
+4. deletes the source-cook accounts, unless something else now depends on them,
+5. deletes seed tags that are no longer used.
 
-It only ever touches recipes owned by the placeholder accounts, so recipes real users added are safe.
+It only ever touches recipes owned by those retired accounts, so recipes real users added are safe.
 It is a dry run unless --apply is given, and it is safe to run more than once.
+
+    python manage.py clean_seed_data --author you@example.com
+    python manage.py clean_seed_data --author you@example.com --apply
 """
 
 import json
 from pathlib import Path
 
 from django.contrib.auth.models import User
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 
 from dishbook.models import Recipe, Tag
-from dishbook.seed_authors import ensure_source_authors
 
 PLACEHOLDER_USERNAMES = ["alovelace", "aturing", "ghopper"]
+SOURCE_COOK_USERNAMES = [
+    "kenjilopezalt", "altonbrown", "jacquestorres", "sallymckenney", "joshuaweissman",
+    "jameshoffmann", "danielgritzer", "chrisscheuer", "lisabryan", "lisaleake",
+]
 RETIRED_TAGS = ["high protein"]
 SEED = Path(__file__).resolve().parents[2] / "fixtures" / "seed.json"
 
@@ -32,15 +42,21 @@ class DryRun(Exception):
 
 
 class Command(BaseCommand):
-    help = "Re-credit seed recipes to their source authors and remove the placeholder recipes and accounts."
+    help = "Credit the seed recipes to your account and remove the placeholder recipes and accounts."
 
     def add_arguments(self, parser):
+        parser.add_argument(
+            "--author", required=True,
+            help="Username or email of the account to credit the seed recipes to (yours).",
+        )
         parser.add_argument("--apply", action="store_true", help="Make the changes (default is a dry run).")
 
-    def handle(self, *args, apply=False, **options):
+    def handle(self, *args, author, apply=False, **options):
+        author = self.find_author(author)
+        self.stdout.write(f"Seed recipes will belong to {author.get_full_name() or '(no name)'} ({author.username})")
         try:
             with transaction.atomic():
-                self.clean()
+                self.clean(author)
                 if not apply:
                     raise DryRun
         except DryRun:
@@ -48,27 +64,50 @@ class Command(BaseCommand):
         else:
             self.stdout.write(self.style.SUCCESS("Done."))
 
-    def clean(self):
-        authors_by_title = {
-            x["fields"]["title"]: x["fields"]["author"][0]
+    def find_author(self, username_or_email):
+        matches = list(User.objects.filter(Q(username=username_or_email) | Q(email__iexact=username_or_email)))
+        if len(matches) != 1:
+            problem = "No account matches" if not matches else "More than one account matches"
+            raise CommandError(
+                f"{problem} {username_or_email!r}. Sign in to the site once to create your account, "
+                "then pass its username or email."
+            )
+        if matches[0].username in PLACEHOLDER_USERNAMES + SOURCE_COOK_USERNAMES:
+            raise CommandError(f"{matches[0].username!r} is one of the accounts this command removes.")
+        return matches[0]
+
+    def clean(self, author):
+        seed = {
+            x["fields"]["title"]: x["fields"]
             for x in json.loads(SEED.read_text())
             if x["model"] == "dishbook.recipe"
         }
-        authors = {user.username: user for user in ensure_source_authors()}
+        seed_titles = set(seed)
+        retired = User.objects.filter(username__in=PLACEHOLDER_USERNAMES + SOURCE_COOK_USERNAMES)
+
+        for recipe in Recipe.objects.filter(author__in=retired, title__in=seed_titles).order_by("id"):
+            self.stdout.write(f"Owner   #{recipe.id} {recipe.title} (was {recipe.author.username})")
+        Recipe.objects.filter(author__in=retired, title__in=seed_titles).update(author=author)
+
+        for recipe in Recipe.objects.filter(author=author, title__in=seed_titles, original_author="").order_by("id"):
+            fields = seed[recipe.title]
+            recipe.original_author, recipe.description = fields["original_author"], fields["description"]
+            recipe.save(update_fields=["original_author", "description"])
+            self.stdout.write(f"Credit  #{recipe.id} {recipe.title}: original recipe by {recipe.original_author}")
+
         placeholders = User.objects.filter(username__in=PLACEHOLDER_USERNAMES)
-
-        for recipe in Recipe.objects.filter(author__in=placeholders, title__in=authors_by_title).order_by("id"):
-            recipe.author = authors[authors_by_title[recipe.title]]
-            recipe.save(update_fields=["author"])
-            self.stdout.write(f"Credit  #{recipe.id} {recipe.title} -> {recipe.author.get_full_name()}")
-
         for recipe in Recipe.objects.filter(author__in=placeholders).order_by("id"):
             self.stdout.write(f"Delete  #{recipe.id} {recipe.title}")
         Recipe.objects.filter(author__in=placeholders).delete()
 
-        for user in placeholders:
+        # A source-cook account is kept if it still owns a recipe or has somehow been signed in to.
+        unused_source_cooks = User.objects.filter(
+            username__in=SOURCE_COOK_USERNAMES, recipe__isnull=True, google_account__isnull=True
+        )
+        for user in list(placeholders) + list(unused_source_cooks):
             self.stdout.write(f"Delete  user {user.username}")
         placeholders.delete()
+        unused_source_cooks.delete()
 
         for tag in Tag.objects.filter(name__in=RETIRED_TAGS, recipe__isnull=True):
             self.stdout.write(f"Delete  tag {tag.name}")

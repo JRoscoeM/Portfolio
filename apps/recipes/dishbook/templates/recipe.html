@@ -18,6 +18,7 @@
             {% if not recipe.is_public %}<p><span class="badge">Private</span> Only you can see this recipe.</p>{% endif %}
             <p class="recipe-byline">Shared by <a href="{% url 'profile' recipe.author.username %}">{{ recipe.author.get_full_name|default:recipe.author.username }}</a></p>
             <p class="recipe-description">{{ recipe.description }}</p>
+            {% if recipe.original_author %}<p class="recipe-credit">Original recipe by <span class="recipe-credit-name">{{ recipe.original_author }}</span></p>{% endif %}
 
             <dl class="recipe-stats">
                 <div class="recipe-stat">

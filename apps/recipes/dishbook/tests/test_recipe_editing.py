@@ -77,6 +77,7 @@ class CreateRecipeTests(TestCase):
                 ("Add beans and simmer.", "2 cans kidney beans\nsalt, to taste"),
             ],
             tags="Dinner, make ahead, dinner",
+            original_author="  Grandma Jo  ",
         )
 
         response = self.client.post(reverse("new_recipe"), data)
@@ -86,6 +87,7 @@ class CreateRecipeTests(TestCase):
         self.assertEqual(recipe.author, self.cook)
         self.assertTrue(recipe.is_public)
         self.assertEqual((recipe.prep_time_minutes, recipe.cook_time_minutes, recipe.serves), (10, 40, 4))
+        self.assertEqual(recipe.original_author, "Grandma Jo")
         self.assertEqual(sorted(t.name for t in recipe.tags.all()), ["dinner", "make ahead"])
         self.assertEqual(Tag.objects.filter(name__iexact="dinner").count(), 1)
 
@@ -95,9 +97,17 @@ class CreateRecipeTests(TestCase):
             [(i.amount, i.unit, i.name) for i in steps[1].ingredients.order_by("id")],
             [("2", "cans", "kidney beans"), ("", "", "salt, to taste")],
         )
-        # The new recipe opens and scales like any other.
+        # The new recipe opens and scales like any other, and credits its original author.
         page = self.client.get(reverse("recipe", args=[recipe.id]), {"scale_mode": "servings", "servings": "8"})
         self.assertContains(page, "2 lb ground beef")
+        self.assertContains(page, 'Original recipe by <span class="recipe-credit-name">Grandma Jo</span>', html=True)
+        self.assertContains(self.client.get(reverse("index")), "Original recipe by Grandma Jo")
+
+    def test_original_author_is_optional(self):
+        self.client.post(reverse("new_recipe"), recipe_post([("Cook.", "")]))
+        recipe = Recipe.objects.get()
+        self.assertEqual(recipe.original_author, "")
+        self.assertNotContains(self.client.get(reverse("recipe", args=[recipe.id])), "Original recipe by")
 
     def test_private_recipe(self):
         self.client.post(reverse("new_recipe"), recipe_post([("Cook.", "")], is_public=None))

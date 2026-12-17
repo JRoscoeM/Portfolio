@@ -21,6 +21,7 @@
         <h2 class="panel-title">About this recipe</h2>
         {% include "field-partial.html" with field=form.title %}
         {% include "field-partial.html" with field=form.description %}
+        {% include "field-partial.html" with field=form.original_author %}
         <div class="field-grid">
             {% include "field-partial.html" with field=form.prep_time_minutes %}
             {% include "field-partial.html" with field=form.cook_time_minutes %}
