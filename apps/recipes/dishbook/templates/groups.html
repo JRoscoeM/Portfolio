@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Groups - Group Cookbook{% endblock %}
+
+{% block content %}
+<section class="intro intro-compact">
+    <p class="eyebrow">Cook together</p>
+    <h1>Your groups</h1>
+    <p class="intro-lede">A group is a shared cookbook for your family or friends. Only members can see it, and recipes you share with it can stay private from everyone else.</p>
+</section>
+
+<section class="section section-tight">
+    <ul class="list-grid">
+        {% for group in groups %}
+        <li class="list-card">
+            <a class="list-card-title" href="{% url 'group' group.id %}">{{ group.name }}</a>
+            {% if group.description %}<span class="recipe-card-description">{{ group.description }}</span>{% endif %}
+            <span class="recipe-card-meta">{% if group.owner_id == user.id %}You own this group{% else %}Owned by {{ group.owner.get_full_name|default:group.owner.username }}{% endif %}</span>
+        </li>
+        {% empty %}
+        <li class="empty-state">You're not in any groups yet. Start one below, or ask someone to send you an invitation.</li>
+        {% endfor %}
+    </ul>
+
+    <form class="panel inline-form" method="post">
+        {% csrf_token %}
+        <h2 class="panel-title">Start a group</h2>
+        {% include "field-partial.html" with field=form.name %}
+        {% include "field-partial.html" with field=form.description %}
+        <button class="button" type="submit">Create group</button>
+    </form>
+</section>
+{% endblock %}

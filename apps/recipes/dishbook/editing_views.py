@@ -14,7 +14,7 @@ def _render_editor(request, editor):
 
 @login_required
 def new_recipe(request):
-    editor = RecipeEditor(request.POST or None)
+    editor = RecipeEditor(request.POST or None, user=request.user)
     if request.method == "POST" and editor.is_valid():
         recipe = editor.save(author=request.user)
         messages.success(request, f"Added “{recipe.title}”.")
@@ -30,7 +30,7 @@ def _own_recipe(request, recipe_id):
 
 @login_required
 def edit_recipe(request, recipe_id):
-    editor = RecipeEditor(request.POST or None, instance=_own_recipe(request, recipe_id))
+    editor = RecipeEditor(request.POST or None, instance=_own_recipe(request, recipe_id), user=request.user)
     if request.method == "POST" and editor.is_valid():
         recipe = editor.save(author=request.user)
         messages.success(request, "Recipe updated.")

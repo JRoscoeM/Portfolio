@@ -3,7 +3,6 @@ import secrets
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.conf import settings
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
@@ -12,9 +11,9 @@ from django.urls import reverse
 from django.utils.crypto import constant_time_compare
 
 from . import google_oauth
-from .navigation import safe_next_path
-from .forms import ListMembershipForm
-from .models import Profile, Recipe
+from .navigation import public_url, safe_next_path
+from .forms import GroupShareForm, ListMembershipForm
+from .models import CookbookGroup, Profile, Recipe
 from .scaling import (
     build_scale_context_for_ingredient,
     build_scale_context_for_servings,
@@ -123,10 +122,14 @@ def _build_library_context(user, recipe):
     if not user.is_authenticated:
         return {}
     is_own = recipe.author_id == user.id
+    group_form = GroupShareForm(user=user, recipe=recipe)
     return {
         "is_own_recipe": is_own,
         "is_saved": not is_own and recipe.saves.filter(user=user).exists(),
         "list_form": ListMembershipForm(user=user, recipe=recipe),
+        "group_form": group_form if group_form.fields["groups"].queryset.exists() else None,
+        # The viewer's groups this recipe is shared with, to explain who can see a private recipe.
+        "shared_groups": CookbookGroup.objects.for_member(user).filter(entries__recipe=recipe),
     }
 
 
@@ -195,11 +198,6 @@ def _safe_next(value):
     return safe_next_path(value, reverse("index"))
 
 
-def _public_url(request, path):
-    origin = settings.COOKBOOK_PUBLIC_ORIGIN
-    return f"{origin}{path}" if origin else request.build_absolute_uri(path)
-
-
 def signin(request):
     next_path = _safe_next(request.GET.get("next"))
     error_code = request.GET.get("error", "")
@@ -209,7 +207,7 @@ def signin(request):
         "login.html",
         {
             "error": SIGN_IN_ERRORS.get(error_code, SIGN_IN_ERRORS["failed"]) if error_code else "",
-            "google_login_url": _public_url(request, start),
+            "google_login_url": public_url(request, start),
             "sign_in_available": google_oauth.is_configured(),
         },
     )
@@ -233,7 +231,7 @@ def google_login(request):
         "verifier": verifier,
         "next": _safe_next(request.GET.get("next")),
     }
-    redirect_uri = _public_url(request, reverse("google_callback"))
+    redirect_uri = public_url(request, reverse("google_callback"))
     return redirect(google_oauth.authorize_url(redirect_uri, state, challenge))
 
 
@@ -251,7 +249,7 @@ def google_callback(request):
 
     try:
         profile = google_oauth.fetch_profile(
-            code, _public_url(request, reverse("google_callback")), pending["verifier"]
+            code, public_url(request, reverse("google_callback")), pending["verifier"]
         )
     except google_oauth.GoogleSignInError:
         logger.exception("Google sign-in failed")

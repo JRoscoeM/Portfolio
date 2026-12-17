@@ -15,7 +15,7 @@ A grid of recipe cards. Optional:
         <div class="recipe-card-body">
             <h3 class="recipe-card-title"><a href="{% url 'recipe' recipe.id %}">{{ recipe.title }}</a></h3>
             <p class="recipe-card-meta">
-                {% if not recipe.is_public %}<span class="badge">Private</span> {% endif %}From {{ recipe.author.get_full_name|default:recipe.author.username }}{% if recipe.total_time %} · {{ recipe.total_time }} min{% endif %}
+                {% if not recipe.is_public %}<span class="badge">{% if recipe.author_id == user.id %}Private{% else %}Group only{% endif %}</span> {% endif %}From {{ recipe.author.get_full_name|default:recipe.author.username }}{% if recipe.total_time %} · {{ recipe.total_time }} min{% endif %}
             </p>
             <p class="recipe-card-description">{{ recipe.description|truncatewords:20 }}</p>
             {% if recipe.original_author %}<p class="recipe-card-credit">Original recipe by {{ recipe.original_author }}</p>{% endif %}

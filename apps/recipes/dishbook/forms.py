@@ -1,8 +1,11 @@
+import re
+
 from django import forms
+from django.core.validators import validate_email
 from django.db import transaction
 
 from .ingredient_text import format_ingredient, parse_ingredient_line
-from .models import Ingredient, Recipe, RecipeList, Step, Tag
+from .models import CookbookGroup, GroupRecipe, Ingredient, Recipe, RecipeList, Step, Tag
 
 MAX_TAGS = 10
 
@@ -25,17 +28,29 @@ class RecipeForm(forms.ModelForm):
         labels = {"original_author": "Original recipe by", "is_public": "Share this recipe with everyone"}
         help_texts = {
             "original_author": "Who you adapted it from, if anyone. Leave blank if it's your own recipe.",
-            "is_public": "Private recipes are only visible to you.",
+            "is_public": "Private recipes are only visible to you and the groups you share them with.",
         }
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
             "original_author": forms.TextInput(attrs={"placeholder": "e.g. J. Kenji López-Alt (Serious Eats)"}),
         }
 
-    def __init__(self, *args, **kwargs):
+    groups = forms.ModelMultipleChoiceField(
+        queryset=CookbookGroup.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        label="Share with your groups",
+        help_text="Group members can see it even if it's private.",
+    )
+
+    def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["groups"].queryset = CookbookGroup.objects.for_member(user)
         if self.instance.pk:
             self.initial["tags"] = ", ".join(tag.name for tag in self.instance.tags.all())
+            self.initial["groups"] = list(
+                self.instance.groups.filter(memberships__user=user).values_list("pk", flat=True)
+            )
 
     def clean_tags(self):
         names = []
@@ -91,6 +106,11 @@ class StepForm(forms.Form):
 class BaseStepFormSet(forms.BaseFormSet):
     """Steps are optional individually (a blank one is dropped), but a recipe needs at least one."""
 
+    def get_form_kwargs(self, index):
+        # Always clean every step. Django would otherwise skip "extra" forms whose text matches their
+        # initial value, and an unchanged step would then look blank. Blank steps are handled here.
+        return {**super().get_form_kwargs(index), "empty_permitted": False}
+
     def clean(self):
         if any(self.errors):
             return
@@ -114,9 +134,9 @@ class RecipeEditor:
 
     BLANK_STEPS_FOR_NEW_RECIPE = 3
 
-    def __init__(self, data=None, instance=None):
+    def __init__(self, data=None, instance=None, *, user):
         self.recipe = instance or Recipe()
-        self.recipe_form = RecipeForm(data, instance=self.recipe)
+        self.recipe_form = RecipeForm(data, instance=self.recipe, user=user)
         if self.recipe.pk:
             initial = [
                 {
@@ -144,6 +164,7 @@ class RecipeEditor:
             recipe.author = author
         recipe.save()
         recipe.tags.set([self._tag(name) for name in self.recipe_form.cleaned_data["tags"]])
+        self._share_with_groups(recipe, author)
 
         recipe.steps.all().delete()  # Ingredients go with their steps.
         for order, form in enumerate(self.step_formset.filled_forms(), start=1):
@@ -153,6 +174,15 @@ class RecipeEditor:
                 for amount, unit, name in form.cleaned_data["ingredient_parts"]
             )
         return recipe
+
+    def _share_with_groups(self, recipe, author):
+        # The author may add their recipe to, or take it out of, any group they belong to.
+        chosen = set(self.recipe_form.cleaned_data["groups"])
+        for group in self.recipe_form.fields["groups"].queryset:
+            if group in chosen:
+                GroupRecipe.objects.get_or_create(group=group, recipe=recipe, defaults={"added_by": author})
+            else:
+                GroupRecipe.objects.filter(group=group, recipe=recipe).delete()
 
     @staticmethod
     def _tag(name):
@@ -223,3 +253,90 @@ class ListMembershipForm(forms.Form):
             else:
                 recipe_list.recipes.remove(self.recipe)
         return chosen
+
+
+class CookbookGroupForm(forms.ModelForm):
+    class Meta:
+        model = CookbookGroup
+        fields = ["name", "description"]
+        widgets = {"description": forms.TextInput(attrs={"placeholder": "e.g. The Moedl family's favorites"})}
+
+    def clean_name(self):
+        name = " ".join(self.cleaned_data["name"].split())
+        if not name:
+            raise forms.ValidationError("Give the group a name.")
+        return name
+
+
+PHONE_PUNCTUATION = re.compile(r"[\s().\-]")
+
+
+class InvitationForm(forms.Form):
+    contact = forms.CharField(
+        label="Email or phone number",
+        required=False,
+        max_length=254,
+        help_text="Who it's for, so you can see who hasn't joined. Leave blank for a link to share anywhere.",
+    )
+
+    def clean_contact(self):
+        """Accept an email address or a phone number, and store it in one consistent form."""
+        contact = self.cleaned_data["contact"].strip()
+        if not contact:
+            return ""
+        if "@" in contact:
+            validate_email(contact)
+            return contact.lower()
+        phone = PHONE_PUNCTUATION.sub("", contact)
+        digits = phone[1:] if phone.startswith("+") else phone
+        if not digits.isdigit() or not 7 <= len(digits) <= 15:
+            raise forms.ValidationError("Enter an email address or a phone number.")
+        return phone
+
+
+class GroupShareForm(forms.Form):
+    """Which of the user's groups a recipe is shared with.
+
+    A user may share their own recipes and public ones. They may take a recipe out of a group only
+    if they added it, wrote it, or own the group; other groups holding it are shown but locked.
+    """
+
+    groups = forms.ModelMultipleChoiceField(
+        queryset=CookbookGroup.objects.none(), required=False, widget=forms.CheckboxSelectMultiple
+    )
+
+    def __init__(self, *args, user, recipe, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user, self.recipe = user, recipe
+        self.fields["groups"].queryset = CookbookGroup.objects.for_member(user)
+        self.entries = {entry.group_id: entry for entry in recipe.group_entries.select_related("recipe")}
+        if not self.is_bound:
+            self.initial["groups"] = list(self.fields["groups"].queryset.filter(pk__in=self.entries).values_list("pk", flat=True))
+
+    @property
+    def can_share(self):
+        return self.recipe.is_public or self.recipe.author_id == self.user.id
+
+    def locked_group_ids(self):
+        """Groups holding this recipe that the user may not take it out of."""
+        return {
+            group.id for group in self.fields["groups"].queryset
+            if group.id in self.entries and not group.can_remove_recipe(self.user, self.entries[group.id])
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        if not self.can_share:
+            raise forms.ValidationError("Only the author can share a private recipe.")
+        return cleaned
+
+    @transaction.atomic
+    def save(self):
+        chosen = set(self.cleaned_data["groups"])
+        locked = self.locked_group_ids()
+        for group in self.fields["groups"].queryset:
+            if group in chosen and group.id not in self.entries:
+                GroupRecipe.objects.create(group=group, recipe=self.recipe, added_by=self.user)
+            elif group not in chosen and group.id in self.entries and group.id not in locked:
+                self.entries[group.id].delete()
+        return [group for group in self.fields["groups"].queryset if group in chosen or group.id in locked]

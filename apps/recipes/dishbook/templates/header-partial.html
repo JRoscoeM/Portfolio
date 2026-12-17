@@ -15,6 +15,7 @@
             <a href="{% url 'search' %}"{% if current == 'search' %} aria-current="page"{% endif %}>Search</a>
             {% if user.is_authenticated %}
             <a href="{% url 'my_recipes' %}"{% if current == 'my_recipes' or current == 'saved_recipes' or current == 'my_lists' %} aria-current="page"{% endif %}>My recipes</a>
+            <a href="{% url 'groups' %}"{% if current == 'groups' or current == 'group' %} aria-current="page"{% endif %}>Groups</a>
             {% endif %}
         </nav>
 

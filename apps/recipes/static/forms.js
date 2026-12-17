@@ -11,6 +11,21 @@
         }
     });
 
+    // "Copy link" buttons, e.g. for invitations. Shown only where the clipboard is available;
+    // otherwise the link stays selectable in its read-only field.
+    if (navigator.clipboard) {
+        document.querySelectorAll("[data-copy]").forEach(function (button) {
+            button.hidden = false;
+            button.addEventListener("click", function () {
+                navigator.clipboard.writeText(button.getAttribute("data-copy")).then(function () {
+                    var label = button.textContent;
+                    button.textContent = "Copied";
+                    setTimeout(function () { button.textContent = label; }, 1500);
+                });
+            });
+        });
+    }
+
     var list = document.getElementById("step-forms");
     var template = document.getElementById("step-form-template");
     var addButton = document.getElementById("add-step");

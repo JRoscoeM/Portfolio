@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import ListMembershipForm, RecipeListForm
 from .models import Recipe, RecipeList, SavedRecipe
-from .navigation import redirect_back
+from .navigation import flash_form_errors, redirect_back
 
 
 def _library_page(request, tab, context):
@@ -24,13 +24,6 @@ def _library_page(request, tab, context):
         }
     )
     return render(request, "my-recipes.html", context)
-
-
-def _flash_errors(request, form):
-    # For small forms posted from another page: show their errors there as messages.
-    for errors in form.errors.values():
-        for error in errors:
-            messages.error(request, error)
 
 
 def _saved_recipes(user):
@@ -97,7 +90,7 @@ def update_recipe_lists(request, recipe_id):
         else:
             messages.success(request, f"“{recipe.title}” isn't in any of your lists.")
     else:
-        _flash_errors(request, form)
+        flash_form_errors(request, form)
     return redirect_back(request, reverse("recipe", args=[recipe.id]))
 
 
@@ -152,7 +145,7 @@ def edit_list(request, list_id):
         form.save()
         messages.success(request, "List updated.")
     else:
-        _flash_errors(request, form)
+        flash_form_errors(request, form)
     return redirect("recipe_list", list_id=selected.id)
 
 

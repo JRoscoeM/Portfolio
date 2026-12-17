@@ -64,6 +64,15 @@ print(connection.vendor)"` should print `postgresql`.
   others'. They are independent of saving. Each list is private unless its owner chooses to show it
   on their profile.
 
+- **Groups** (`/recipes/groups/`): a shared cookbook for a family or friend group, visible only to
+  its members. Any member can share their own recipes (private ones included, which members can
+  then open) and any public recipe, and can invite people. Only the creator can rename or delete the
+  group and remove members. Leaving or being removed unshares the recipes you wrote.
+- **Invitations**: each is a single-use link that expires after 14 days and can be revoked. The site
+  sends nothing itself: "Send by email" and "Send by text" open the inviter's own mail or messaging
+  app with the link filled in. The email address or phone number is kept only so the group can see
+  who hasn't joined yet; whoever opens the link signs in with Google and joins.
+
 Who may see what is defined once, in `Recipe.objects.visible_to(user)` and
 `RecipeList.objects.visible_to(user)`; views build on those rather than repeating the rule.
 

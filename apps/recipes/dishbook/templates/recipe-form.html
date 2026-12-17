@@ -32,6 +32,15 @@
             <label class="checkbox-field">{{ form.is_public }} {{ form.is_public.label }}</label>
             <p class="field-hint">{{ form.is_public.help_text }}</p>
         </div>
+        {% if form.groups.field.queryset %}
+        <fieldset class="field checkbox-list">
+            <legend>{{ form.groups.label }}</legend>
+            {% for choice in form.groups %}
+            <label class="checkbox-field">{{ choice.tag }} {{ choice.choice_label }}</label>
+            {% endfor %}
+            <p class="field-hint">{{ form.groups.help_text }}</p>
+        </fieldset>
+        {% endif %}
     </section>
 
     <section class="panel form-section">
@@ -58,4 +67,4 @@
 {% endwith %}
 {% endblock %}
 
-{% block scripts %}<script src="{% get_static_prefix %}forms.js?v=1"></script>{% endblock %}
+{% block scripts %}<script src="{% get_static_prefix %}forms.js?v=2"></script>{% endblock %}

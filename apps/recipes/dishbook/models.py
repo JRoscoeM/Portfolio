@@ -1,5 +1,9 @@
+import secrets
+from datetime import timedelta
+
 from django.contrib.auth.models import User
 from django.db import models
+from django.utils import timezone
 from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Q, Value, When
 
 
@@ -52,10 +56,17 @@ class RecipeQuerySet(models.QuerySet):
 
 
 def _visible_recipe_filter(user, prefix=""):
-    # The Recipe.visible_to rule, as a Q usable from a related model through prefix.
+    """The one rule for who may open a recipe, as a Q usable from a related model through prefix.
+
+    Everyone sees public recipes. A signed-in user also sees their own, and any recipe shared with
+    a group they belong to.
+    """
     rule = Q(**{f"{prefix}is_public": True})
     if user.is_authenticated:
-        rule |= Q(**{f"{prefix}author": user})
+        shared_with_user = GroupRecipe.objects.filter(
+            recipe=OuterRef(f"{prefix}pk"), group__memberships__user=user
+        )
+        rule |= Q(**{f"{prefix}author": user}) | Exists(shared_with_user)
     return rule
 
 
@@ -76,7 +87,7 @@ class Recipe(models.Model):
     objects = RecipeQuerySet.as_manager()
 
     def is_visible_to(self, user):
-        return self.is_public or (user.is_authenticated and self.author_id == user.id)
+        return Recipe.objects.visible_to(user).filter(pk=self.pk).exists()
 
     def total_time(self):
         return self.prep_time_minutes + self.cook_time_minutes
@@ -217,3 +228,117 @@ class RecipeListEntry(models.Model):
 
     def __str__(self):
         return f"{self.recipe.title} in {self.recipe_list.name}"
+
+
+class CookbookGroupQuerySet(models.QuerySet):
+    def for_member(self, user):
+        return self.filter(memberships__user=user) if user.is_authenticated else self.none()
+
+
+class CookbookGroup(models.Model):
+    """A shared cookbook for a family or friend group. Only its members can see it."""
+
+    name = models.CharField(max_length=80)
+    description = models.CharField(max_length=300, blank=True)
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="owned_groups")
+    created_at = models.DateTimeField(auto_now_add=True)
+    members = models.ManyToManyField(User, through="Membership", related_name="cookbook_groups")
+    recipes = models.ManyToManyField(Recipe, through="GroupRecipe", related_name="groups")
+
+    objects = CookbookGroupQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    def has_member(self, user):
+        return user.is_authenticated and self.memberships.filter(user=user).exists()
+
+    def can_remove_recipe(self, user, entry):
+        # Whoever added it, the recipe's author, or the group's owner.
+        return user.id in (entry.added_by_id, entry.recipe.author_id, self.owner_id)
+
+    def remove_member(self, user):
+        """Take user out of the group, along with the recipes they wrote that they shared to it.
+
+        Their own recipes leave with them, so a private recipe stops being visible to people they no
+        longer share a group with. Public recipes they added from other cooks stay.
+        """
+        self.memberships.filter(user=user).delete()
+        self.entries.filter(recipe__author=user).delete()
+
+
+class Membership(models.Model):
+    group = models.ForeignKey(CookbookGroup, on_delete=models.CASCADE, related_name="memberships")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="group_memberships")
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["joined_at"]
+        constraints = [models.UniqueConstraint(fields=["group", "user"], name="unique_group_member")]
+
+    def __str__(self):
+        return f"{self.user.username} in {self.group.name}"
+
+
+class GroupRecipe(models.Model):
+    group = models.ForeignKey(CookbookGroup, on_delete=models.CASCADE, related_name="entries")
+    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name="group_entries")
+    added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="+")
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-added_at"]
+        constraints = [models.UniqueConstraint(fields=["group", "recipe"], name="unique_recipe_per_group")]
+
+    def __str__(self):
+        return f"{self.recipe.title} in {self.group.name}"
+
+
+def _new_invitation_token():
+    return secrets.token_urlsafe(24)
+
+
+def _invitation_expiry():
+    return timezone.now() + GroupInvitation.LIFETIME
+
+
+class GroupInvitation(models.Model):
+    """A single-use link that lets one person join a group.
+
+    The link itself is what admits someone: a phone number can't be checked against a Google
+    account, and people often sign in with a different address than the one they were invited at.
+    So each link works once, expires, and can be revoked. `contact` only records who it was meant
+    for, so the group can see who hasn't joined yet.
+    """
+
+    LIFETIME = timedelta(days=14)
+
+    group = models.ForeignKey(CookbookGroup, on_delete=models.CASCADE, related_name="invitations")
+    invited_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    contact = models.CharField(max_length=254, blank=True)
+    token = models.CharField(max_length=64, unique=True, default=_new_invitation_token, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(default=_invitation_expiry)
+    accepted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    accepted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Invitation to {self.group.name} for {self.contact or 'anyone with the link'}"
+
+    @property
+    def is_email(self):
+        return "@" in self.contact
+
+    @property
+    def is_expired(self):
+        return timezone.now() >= self.expires_at
+
+    @property
+    def is_usable(self):
+        return self.accepted_at is None and not self.is_expired

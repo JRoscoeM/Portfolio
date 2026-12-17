@@ -15,7 +15,12 @@
             </ul>
             {% endif %}
             <h1>{{ recipe.title }}</h1>
-            {% if not recipe.is_public %}<p><span class="badge">Private</span> Only you can see this recipe.</p>{% endif %}
+            {% if not recipe.is_public %}
+            <p class="recipe-visibility"><span class="badge">Private</span>
+                {% if is_own_recipe %}Only you{% if shared_groups %} and members of {% for g in shared_groups %}<a href="{% url 'group' g.id %}">{{ g.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %} can see this recipe.
+                {% else %}Shared with you through {% for g in shared_groups %}<a href="{% url 'group' g.id %}">{{ g.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}
+            </p>
+            {% endif %}
             <p class="recipe-byline">Shared by <a href="{% url 'profile' recipe.author.username %}">{{ recipe.author.get_full_name|default:recipe.author.username }}</a></p>
             <p class="recipe-description">{{ recipe.description }}</p>
             {% if recipe.original_author %}<p class="recipe-credit">Original recipe by <span class="recipe-credit-name">{{ recipe.original_author }}</span></p>{% endif %}
@@ -98,6 +103,32 @@
                     {% endif %}
                 </ul>
             </section>
+            {% if group_form %}
+            <section class="panel" aria-labelledby="groups-heading">
+                <h2 id="groups-heading" class="panel-title">Share with a group</h2>
+                {% if group_form.can_share %}
+                <form method="post" action="{% url 'update_recipe_groups' recipe.id %}" class="list-membership-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% with locked=group_form.locked_group_ids %}
+                    <fieldset class="checkbox-list">
+                        <legend class="visually-hidden">Your groups</legend>
+                        {% for choice in group_form.groups %}
+                        <label class="checkbox-field">
+                            {% if choice.data.value in locked %}<input type="checkbox" checked disabled> {{ choice.choice_label }} <small class="field-hint">(added by someone else)</small>
+                            {% else %}{{ choice.tag }} {{ choice.choice_label }}{% endif %}
+                        </label>
+                        {% endfor %}
+                    </fieldset>
+                    {% endwith %}
+                    {% if not recipe.is_public %}<p class="field-hint">Members of these groups can see this private recipe.</p>{% endif %}
+                    <button class="button button-secondary" type="submit">Update groups</button>
+                </form>
+                {% else %}
+                <p class="field-hint">This recipe is private, so only its author can share it.</p>
+                {% endif %}
+            </section>
+            {% endif %}
             {% if list_form %}
             <section class="panel" aria-labelledby="lists-heading">
                 <h2 id="lists-heading" class="panel-title">Add to a list</h2>
