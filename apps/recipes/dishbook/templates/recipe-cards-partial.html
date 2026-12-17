@@ -1,3 +1,9 @@
+{% comment %}
+A grid of recipe cards. Optional:
+  empty_message  shown when there are no recipes
+  remove_label   adds a button to each card that posts to remove_url_name (e.g. "Unsave");
+                 pass recipe_list too when the URL is a list's remove_from_list
+{% endcomment %}
 <div class="recipe-grid">
     {% for recipe in recipes %}
     <article class="recipe-card">
@@ -9,15 +15,26 @@
         <div class="recipe-card-body">
             <h3 class="recipe-card-title"><a href="{% url 'recipe' recipe.id %}">{{ recipe.title }}</a></h3>
             <p class="recipe-card-meta">
-                From {{ recipe.author.get_full_name|default:recipe.author.username }}{% if recipe.total_time %} · {{ recipe.total_time }} min{% endif %}
+                {% if not recipe.is_public %}<span class="badge">Private</span> {% endif %}From {{ recipe.author.get_full_name|default:recipe.author.username }}{% if recipe.total_time %} · {{ recipe.total_time }} min{% endif %}
             </p>
             <p class="recipe-card-description">{{ recipe.description|truncatewords:20 }}</p>
-            {% if recipe.tags.all %}
-            <ul class="tag-list" aria-label="Tags">
-                {% for tag in recipe.tags.all %}
-                <li><a class="tag" href="{% url 'search' %}?q=tag:{{ tag.name|urlencode }}">{{ tag.name }}</a></li>
-                {% endfor %}
-            </ul>
+            {% if recipe.tags.all or remove_label %}
+            <div class="recipe-card-footer">
+                {% if recipe.tags.all %}
+                <ul class="tag-list" aria-label="Tags">
+                    {% for tag in recipe.tags.all %}
+                    <li><a class="tag" href="{% url 'search' %}?q=tag:{{ tag.name|urlencode }}">{{ tag.name }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% if remove_label %}
+                <form method="post" class="recipe-card-action" action="{% if recipe_list %}{% url remove_url_name recipe_list.id recipe.id %}{% else %}{% url remove_url_name recipe.id %}{% endif %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="button button-quiet button-small" type="submit" aria-label="{{ remove_label }} {{ recipe.title }}">{{ remove_label }}</button>
+                </form>
+                {% endif %}
+            </div>
             {% endif %}
         </div>
     </article>

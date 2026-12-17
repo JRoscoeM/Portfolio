@@ -15,6 +15,7 @@
             </ul>
             {% endif %}
             <h1>{{ recipe.title }}</h1>
+            {% if not recipe.is_public %}<p><span class="badge">Private</span> Only you can see this recipe.</p>{% endif %}
             <p class="recipe-byline">Shared by <a href="{% url 'profile' recipe.author.username %}">{{ recipe.author.get_full_name|default:recipe.author.username }}</a></p>
             <p class="recipe-description">{{ recipe.description }}</p>
 
@@ -45,6 +46,22 @@
 
             <div class="recipe-actions">
                 <a id="cook-view-link" class="button button-large" href="{% url 'cooking' recipe.id %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">Start cooking</a>
+                {% if is_own_recipe %}
+                <a class="button button-outline" href="{% url 'edit_recipe' recipe.id %}">Edit</a>
+                <a class="button button-quiet" href="{% url 'delete_recipe' recipe.id %}">Delete</a>
+                {% elif user.is_authenticated %}
+                <form method="post" action="{% if is_saved %}{% url 'unsave_recipe' recipe.id %}{% else %}{% url 'save_recipe' recipe.id %}{% endif %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if is_saved %}
+                    <button class="button button-secondary" type="submit" aria-pressed="true">Saved ✓ <span class="visually-hidden">(remove from saved)</span></button>
+                    {% else %}
+                    <button class="button button-outline" type="submit">Save</button>
+                    {% endif %}
+                </form>
+                {% else %}
+                <a class="button button-outline" href="{% url 'signin' %}?next={{ request.path|urlencode }}">Sign in to save</a>
+                {% endif %}
             </div>
         </div>
 
@@ -80,6 +97,26 @@
                     {% endif %}
                 </ul>
             </section>
+            {% if list_form %}
+            <section class="panel" aria-labelledby="lists-heading">
+                <h2 id="lists-heading" class="panel-title">Add to a list</h2>
+                <form method="post" action="{% url 'update_recipe_lists' recipe.id %}" class="list-membership-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if list_form.lists.field.queryset %}
+                    <fieldset class="checkbox-list">
+                        <legend class="visually-hidden">Your lists</legend>
+                        {% for choice in list_form.lists %}
+                        <label class="checkbox-field">{{ choice.tag }} {{ choice.choice_label }}</label>
+                        {% endfor %}
+                    </fieldset>
+                    {% endif %}
+                    <label for="{{ list_form.new_list_name.id_for_label }}" class="visually-hidden">New list name</label>
+                    {{ list_form.new_list_name }}
+                    <button class="button button-secondary" type="submit">Update lists</button>
+                </form>
+            </section>
+            {% endif %}
             <section class="panel scale-panel" aria-labelledby="scale-heading">
                 <h2 id="scale-heading" class="panel-title">Scale this recipe</h2>
 

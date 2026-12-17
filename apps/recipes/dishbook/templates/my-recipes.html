@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}My recipes - Group Cookbook{% endblock %}
+
+{% block content %}
+<section class="intro intro-compact">
+    <p class="eyebrow">Your cookbook</p>
+    <h1>My recipes</h1>
+</section>
+
+<nav class="tabs" aria-label="My recipes">
+    <a href="{% url 'my_recipes' %}"{% if tab == 'added' %} aria-current="page"{% endif %}>Added <span class="tab-count">{{ added_count }}</span></a>
+    <a href="{% url 'saved_recipes' %}"{% if tab == 'saved' %} aria-current="page"{% endif %}>Saved <span class="tab-count">{{ saved_count }}</span></a>
+    <a href="{% url 'my_lists' %}"{% if tab == 'lists' %} aria-current="page"{% endif %}>Lists <span class="tab-count">{{ list_count }}</span></a>
+</nav>
+
+{% if tab == 'added' %}
+<section class="section section-tight">
+    <div class="section-header">
+        <h2>Recipes you've added</h2>
+        <a class="button button-small" href="{% url 'new_recipe' %}">New recipe</a>
+    </div>
+    {% include "recipe-cards-partial.html" with empty_message="You haven't added any recipes yet." %}
+</section>
+
+{% elif tab == 'saved' %}
+<section class="section section-tight">
+    <div class="section-header">
+        <h2>Recipes you've saved</h2>
+    </div>
+    {% include "recipe-cards-partial.html" with empty_message="Nothing saved yet. Use “Save” on any recipe to keep it here." remove_label="Unsave" remove_url_name="unsave_recipe" %}
+</section>
+
+{% elif tab == 'lists' %}
+<section class="section section-tight">
+    <div class="section-header">
+        <h2>Your lists</h2>
+    </div>
+    <ul class="list-grid">
+        {% for recipe_list in recipe_lists %}
+        <li class="list-card">
+            <a class="list-card-title" href="{% url 'recipe_list' recipe_list.id %}">{{ recipe_list.name }}</a>
+            <span class="recipe-card-meta">{{ recipe_list.recipe_count }} recipe{{ recipe_list.recipe_count|pluralize }} · {% if recipe_list.is_public %}On your profile{% else %}Private{% endif %}</span>
+        </li>
+        {% empty %}
+        <li class="empty-state">No lists yet. Make one below, or from the “Add to a list” box on any recipe.</li>
+        {% endfor %}
+    </ul>
+
+    <form class="panel inline-form" method="post" action="{% url 'create_list' %}">
+        {% csrf_token %}
+        <h3 class="panel-title">New list</h3>
+        {% include "form-errors-partial.html" with form=list_form %}
+        <div class="field">
+            <label for="{{ list_form.name.id_for_label }}">Name</label>
+            {{ list_form.name }}
+            {% for error in list_form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <label class="checkbox-field">{{ list_form.is_public }} {{ list_form.is_public.label }}</label>
+        <button class="button" type="submit">Create list</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

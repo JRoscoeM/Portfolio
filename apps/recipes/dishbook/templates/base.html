@@ -9,13 +9,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% get_static_prefix %}main.css?v=2">
+    <link rel="stylesheet" href="{% get_static_prefix %}main.css?v=3">
 </head>
 
 <body class="{% block body_class %}{% endblock %}">
     {% block header %}{% include "header-partial.html" %}{% endblock %}
 
     <main class="page {% block page_class %}{% endblock %}">
+        {% if messages %}
+        <ul class="flash-messages" role="status">
+            {% for message in messages %}
+            <li class="notice{% if message.level_tag == 'error' %} notice-error{% elif message.level_tag == 'success' %} notice-success{% endif %}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 

@@ -7,7 +7,7 @@ from django.test import override_settings
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import GoogleAccount, Profile, Recipe, Tag
+from dishbook.models import GoogleAccount, Profile, Recipe, Tag
 
 
 class PublicPageTests(TestCase):
@@ -41,7 +41,7 @@ class PublicPageTests(TestCase):
         self.assertContains(response, self.public_recipe.title)
         self.assertNotContains(response, self.private_recipe.title)
 
-    def test_home_page_shows_the_newest_public_recipes(self):
+    def test_home_page_lists_every_public_recipe_newest_first(self):
         newest = [
             Recipe.objects.create(title=f"Newer Dish {n}", description="New", author=self.author)
             for n in range(6)
@@ -49,8 +49,20 @@ class PublicPageTests(TestCase):
 
         response = self.client.get(reverse("index"))
 
-        self.assertEqual([recipe.title for recipe in response.context["recipes"]], [r.title for r in reversed(newest)])
-        self.assertNotContains(response, self.public_recipe.title)
+        expected = [r.title for r in reversed(newest)] + [self.public_recipe.title]
+        self.assertEqual([recipe.title for recipe in response.context["recipes"]], expected)
+
+    def test_home_page_is_paginated(self):
+        for n in range(30):
+            Recipe.objects.create(title=f"Dish {n}", description="New", author=self.author)
+
+        first = self.client.get(reverse("index"))
+        second = self.client.get(reverse("index"), {"page": 2})
+
+        self.assertEqual(len(first.context["recipes"]), 24)
+        self.assertContains(first, 'href="?page=2"')
+        self.assertEqual(len(second.context["recipes"]), 7)  # 30 new recipes plus the public one
+        self.assertEqual(self.client.get(reverse("index"), {"page": "junk"}).status_code, 200)
 
     def test_profile_shows_only_public_recipes(self):
         response = self.client.get(reverse("profile", args=[self.author.username]))
@@ -109,7 +121,7 @@ class UrlPrefixTests(TestCase):
 
         response = self.client.get(reverse("recipe", args=[self.recipe.id]))
         html = response.content.decode()
-        self.assertIn('href="/recipes/static/main.css?v=2"', html)
+        self.assertIn('href="/recipes/static/main.css?v=3"', html)
         self.assertIn('src="/recipes/static/main.js?v=2"', html)
         self.assertIn(f'href="/recipes/recipe/{self.recipe.id}/cook/"', html)
         self.assertIn('href="/recipes/profile/cook/"', html)

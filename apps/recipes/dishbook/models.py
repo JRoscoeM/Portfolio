@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.db.models import Count, Q
 
 
 class Tag(models.Model):
@@ -7,6 +8,23 @@ class Tag(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class RecipeQuerySet(models.QuerySet):
+    def public(self):
+        return self.filter(is_public=True)
+
+    def visible_to(self, user):
+        """Recipes this user may open: every public recipe, plus their own private ones."""
+        return self.filter(_visible_recipe_filter(user))
+
+
+def _visible_recipe_filter(user, prefix=""):
+    # The Recipe.visible_to rule, as a Q usable from a related model through prefix.
+    rule = Q(**{f"{prefix}is_public": True})
+    if user.is_authenticated:
+        rule |= Q(**{f"{prefix}author": user})
+    return rule
 
 
 class Recipe(models.Model):
@@ -19,6 +37,11 @@ class Recipe(models.Model):
     photo = models.ImageField(upload_to="media/", null=True, blank=True)
     is_public = models.BooleanField(default=True)
     tags = models.ManyToManyField(Tag, blank=True)
+
+    objects = RecipeQuerySet.as_manager()
+
+    def is_visible_to(self, user):
+        return self.is_public or (user.is_authenticated and self.author_id == user.id)
 
     def total_time(self):
         return self.prep_time_minutes + self.cook_time_minutes
@@ -91,3 +114,71 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.user.username
+
+
+class SavedRecipe(models.Model):
+    """A bookmark of someone else's recipe. A user's own recipes are listed as theirs, not saved."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_recipes")
+    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name="saves")
+    saved_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-saved_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "recipe"], name="unique_saved_recipe"),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} saved {self.recipe.title}"
+
+
+class RecipeListQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        if user.is_authenticated:
+            return self.filter(Q(is_public=True) | Q(owner=user))
+        return self.filter(is_public=True)
+
+    def with_recipe_counts(self, viewer):
+        """Annotate recipe_count: how many of each list's recipes the viewer can open."""
+        return self.annotate(
+            recipe_count=Count("recipes", filter=_visible_recipe_filter(viewer, "recipes__"), distinct=True)
+        )
+
+
+class RecipeList(models.Model):
+    """A named collection a user keeps, such as "Thanksgiving". Independent of saved recipes."""
+
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recipe_lists")
+    name = models.CharField(max_length=80)
+    is_public = models.BooleanField(
+        default=False, help_text="Public lists appear on the owner's profile."
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    recipes = models.ManyToManyField(Recipe, through="RecipeListEntry", related_name="lists", blank=True)
+
+    objects = RecipeListQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="unique_list_name_per_owner"),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.owner.username})"
+
+
+class RecipeListEntry(models.Model):
+    recipe_list = models.ForeignKey(RecipeList, on_delete=models.CASCADE, related_name="entries")
+    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name="list_entries")
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-added_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["recipe_list", "recipe"], name="unique_recipe_per_list"),
+        ]
+
+    def __str__(self):
+        return f"{self.recipe.title} in {self.recipe_list.name}"

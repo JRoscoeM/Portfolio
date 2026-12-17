@@ -1,14 +1,23 @@
-"""Append the personal recipe collection to seed.json.
+"""Write the personal recipe collection to seed.json.
 
 Run from apps/recipes:  python dishbook/fixtures/build_recipe_seed.py
 
+This script owns seed.json: it rewrites the file from RECIPES below, along with
+the tags those recipes use.
+
 Steps are written in our own words and each recipe credits its source in the
-description. Ingredients are listed as (amount, unit, name); amounts use plain
+description. Each recipe's author is the username of the cook it was collected
+from; those accounts are created by dishbook/seed_authors.py (run
+setup_starter.py), and the fixture refers to them by username so it does not
+depend on user ids.
+
+Ingredients are listed as (amount, unit, name); amounts use plain
 fractions such as "1 1/2" so recipe scaling can parse them, and items without
 a fixed quantity leave the amount blank.
 
-The script is idempotent: it drops any records it added before (by title or
-tag name) and re-adds them after the existing seed data.
+Re-running is safe: every record keeps the id it had in the previous seed.json
+(see IdAllocator), so a database that already holds the seed is updated in
+place rather than duplicated.
 """
 
 import json
@@ -16,19 +25,14 @@ from pathlib import Path
 
 SEED = Path(__file__).with_name("seed.json")
 
-NEW_TAGS = [
-    "dinner", "dessert", "baking", "soup", "side", "sandwich",
-    "slow cooker", "drinks", "make ahead", "high protein",
-]
-
-# (title, description, prep, cook, serves, author, tags, steps)
+# (title, description, prep, cook, serves, author username, tags, steps)
 # steps: [(text, [(amount, unit, name), ...]), ...]
 RECIPES = [
     (
         "Twice-Cooked Baked Beans",
         "Sweet, smoky, and a little spicy baked beans finished low and slow in the oven. "
         "Adapted from Alton Brown's \"The Once and Future Beans\" (Good Eats).",
-        30, 480, 10, 1, ["side", "comfort", "make ahead"],
+        30, 480, 10, "altonbrown", ["side", "comfort", "make ahead"],
         [
             ("Cover the beans with cold water in a large container and soak overnight.",
              [("1", "lb", "dried Great Northern beans")]),
@@ -48,53 +52,10 @@ RECIPES = [
         ],
     ),
     (
-        "Creamy Chicken and Potato Soup",
-        "A cozy weeknight soup built on Better Than Bouillon, with an optional splash of cream.",
-        10, 35, 4, 2, ["soup", "dinner", "comfort"],
-        [
-            ("Heat the butter or oil in a large pot over medium heat. Cook the onion, carrots, and celery "
-             "until soft, 5 to 7 minutes, then add the garlic for 30 seconds.",
-             [("2", "tbsp", "butter or olive oil"), ("1", "small", "onion, diced"),
-              ("2", "", "carrots, sliced"), ("2", "stalks", "celery, chopped"),
-              ("3", "cloves", "garlic, minced")]),
-            ("Add the chicken and cook until lightly browned, 4 to 5 minutes. It doesn't need to be cooked through.",
-             [("1", "lb", "chicken breast, cut into bite-sized pieces")]),
-            ("Add the water, bouillon, potatoes, thyme, and bay leaf. Bring to a boil, then simmer until "
-             "the potatoes are tender and the chicken is cooked, 20 to 25 minutes.",
-             [("5", "cups", "water"), ("2", "tsp", "Better Than Bouillon chicken base"),
-              ("2", "medium", "potatoes, peeled and diced"), ("1", "tsp", "dried thyme"),
-              ("1", "", "bay leaf")]),
-            ("For a creamier soup, mash some of the potatoes in the pot, stir in the milk or cream, and simmer 5 more minutes.",
-             [("1/2", "cup", "milk or cream (optional)")]),
-            ("Season with salt and pepper (go easy on the salt, the bouillon is salty), remove the bay leaf, and garnish.",
-             [("", "", "salt and black pepper, to taste"), ("", "", "parsley or green onion, for garnish")]),
-        ],
-    ),
-    (
-        "Ginger Soy Braised Chicken with Buttered Lo Mein",
-        "A forgiving, crowd-sized braise that holds well and tastes like more work than it is. "
-        "Sized for about 7 people.",
-        20, 50, 7, 3, ["dinner", "comfort"],
-        [
-            ("Season the chicken thighs and brown them in batches in a large pot. Set aside.",
-             [("5", "lb", "chicken thighs"), ("", "", "salt and black pepper")]),
-            ("In the same pot, cook the onions, carrots, and mushrooms until softened, then add the garlic and ginger for a minute.",
-             [("3", "", "onions, sliced"), ("", "", "carrots, sliced"), ("", "", "mushrooms, sliced"),
-              ("", "", "garlic, minced (plenty)"), ("", "", "fresh ginger, minced (plenty)")]),
-            ("Deglaze with the wine, then add the stock, soy sauce, honey, and red pepper flakes.",
-             [("1/2", "cup", "wine"), ("2", "qt", "beef stock"), ("1/2", "cup", "soy sauce"),
-              ("1/4", "cup", "honey"), ("", "pinch", "red pepper flakes")]),
-            ("Return the chicken and braise until it is tender and just starting to fall apart, 30 to 40 minutes.", []),
-            ("Boil the lo mein, then toss with butter, a splash of soy sauce, black pepper, and green onions. "
-             "Serve the chicken over the noodles with plenty of braising liquid.",
-             [("2", "lb", "lo mein noodles"), ("", "", "butter"), ("", "", "green onions, sliced")]),
-        ],
-    ),
-    (
         "Chewy Chocolate Chip Cookies (Alton Brown)",
         "Bread flour, melted butter, and extra brown sugar make these extra chewy. "
         "Adapted from Alton Brown's \"The Chewy\" (Good Eats). Make a full batch and freeze extra dough.",
-        20, 30, 24, 1, ["dessert", "baking"],
+        20, 30, 24, "altonbrown", ["dessert", "baking"],
         [
             ("Heat the oven to 375°F with racks in the top and bottom thirds. Line 4 half-sheet pans with parchment.", []),
             ("Melt the butter over low heat and let it cool slightly.",
@@ -116,7 +77,7 @@ RECIPES = [
         "Chocolate Chip Cookies (Jacques Torres)",
         "Big, bakery-style cookies with a long rest that hydrates the dough. Plan ahead: the dough chills 24 to 36 hours. "
         "Adapted from the New York Times recipe by Jacques Torres and David Leite.",
-        45, 20, 18, 2, ["dessert", "baking", "make ahead"],
+        45, 20, 18, "jacquestorres", ["dessert", "baking", "make ahead"],
         [
             ("Sift both flours, the baking soda, baking powder, and salt into a bowl.",
              [("8 1/2", "oz", "cake flour"), ("8 1/2", "oz", "bread flour"),
@@ -138,7 +99,7 @@ RECIPES = [
         "Chewy Chocolate Chip Cookies (Sally's Baking)",
         "Melted butter and a little cornstarch give soft, thick cookies. Chill the dough at least 2 hours. "
         "Adapted from Sally's Baking Addiction.",
-        15, 13, 16, 3, ["dessert", "baking"],
+        15, 13, 16, "sallymckenney", ["dessert", "baking"],
         [
             ("Whisk the flour, baking soda, cornstarch, and salt together.",
              [("2 1/4", "cups", "all-purpose flour"), ("1", "tsp", "baking soda"),
@@ -160,7 +121,7 @@ RECIPES = [
         "Brown Butter Chocolate Chip Cookies (Food Lab)",
         "Brown butter, whipped eggs, and chopped chocolate for toffee-like depth. Chill the dough overnight. "
         "Adapted from J. Kenji López-Alt at Serious Eats.",
-        20, 30, 28, 1, ["dessert", "baking", "make ahead"],
+        20, 30, 28, "kenjilopezalt", ["dessert", "baking", "make ahead"],
         [
             ("Brown the butter in a saucepan over medium-high heat, swirling, until nutty, about 5 minutes. Move it to a bowl, "
              "whisk in the ice cube, and refrigerate about 20 minutes until cool, whisking now and then.",
@@ -180,31 +141,10 @@ RECIPES = [
         ],
     ),
     (
-        "Lean Beef and Potato Stew",
-        "A high-protein stew using lean bottom round and bone broth. About 410 calories and 48 g protein per serving.",
-        15, 105, 4, 2, ["soup", "dinner", "high protein"],
-        [
-            ("Season the beef with salt and pepper. Sear in the oil in a Dutch oven over medium-high heat, in one layer, "
-             "2 to 3 minutes per side until deeply browned. Set aside.",
-             [("1 1/2", "lb", "lean beef bottom round, 1-inch cubes"), ("1", "tbsp", "olive oil"),
-              ("", "", "salt and black pepper")]),
-            ("Lower the heat to medium. Cook the onion, carrots, and celery about 5 minutes, scraping up the browned bits, "
-             "then stir in the garlic and tomato paste for 1 minute.",
-             [("1", "medium", "yellow onion, diced"), ("3", "large", "carrots, cut into thick coins"),
-              ("2", "stalks", "celery, chopped"), ("3", "cloves", "garlic, minced"),
-              ("2", "tbsp", "tomato paste")]),
-            ("Add the broth, herbs, and the beef with its juices. Bring to a gentle boil, cover, and simmer on low for 1 hour.",
-             [("4", "cups", "beef bone broth"), ("1", "tsp", "dried thyme"), ("1", "tsp", "dried rosemary")]),
-            ("Stir in the potatoes, cover, and simmer 30 to 45 minutes until everything is tender. "
-             "Uncover for the last 10 minutes if you want it thicker.",
-             [("1", "lb", "baby Yukon Gold potatoes, quartered")]),
-        ],
-    ),
-    (
         "French Dip Sandwiches",
         "Slow-roasted rib roast, deeply caramelized onions, a red wine jus, and horseradish mayo. "
         "Roast the beef a day ahead. Adapted from Joshua Weissman.",
-        120, 240, 4, 3, ["dinner", "sandwich", "make ahead"],
+        120, 240, 4, "joshuaweissman", ["dinner", "sandwich", "make ahead"],
         [
             ("Brush the roast with Dijon and season generously. Roast on a rack at 250°F until it reads 115°F inside, about 2 to 2 1/2 hours.",
              [("3 1/2", "lb", "boneless rib roast"), ("1", "tbsp", "Dijon mustard"),
@@ -241,7 +181,7 @@ RECIPES = [
     (
         "Hario Switch Hybrid Brew",
         "Immersion then drawdown in a Hario Switch for a cup with body and clarity, in the style of James Hoffmann's method.",
-        2, 4, 1, 1, ["drinks", "quick"],
+        2, 4, 1, "jameshoffmann", ["drinks", "quick"],
         [
             ("Rinse a paper filter in the Switch with hot water to preheat it, and discard the water.",
              [("1", "", "V60-02 paper filter")]),
@@ -257,7 +197,7 @@ RECIPES = [
         "Crispy Roast Potatoes",
         "Parboiled in alkaline water and roughed up so they roast up glass-crisp with fluffy centers. "
         "Adapted from J. Kenji López-Alt at Serious Eats.",
-        10, 75, 6, 2, ["side", "comfort"],
+        10, 75, 6, "kenjilopezalt", ["side", "comfort"],
         [
             ("Heat the oven to 450°F (400°F convection) with a rack in the center.", []),
             ("Bring the water to a boil with the salt and baking soda. Add the potatoes and simmer until a knife slides in with "
@@ -278,7 +218,7 @@ RECIPES = [
     (
         "All-American Beef Stew",
         "Chuck roast stew with a gelatin-rich, umami-boosted broth. Adapted from J. Kenji López-Alt at Serious Eats.",
-        15, 190, 6, 3, ["soup", "dinner", "comfort"],
+        15, 190, 6, "kenjilopezalt", ["soup", "dinner", "comfort"],
         [
             ("Blend the stock, tomato paste, anchovies, gelatin, soy sauce, and Worcestershire until smooth.",
              [("4", "cups", "low-sodium chicken stock"), ("3", "tbsp", "tomato paste"),
@@ -310,7 +250,7 @@ RECIPES = [
         "Loaded Budget Burritos",
         "Homemade tortillas, cilantro-lime rice, chipotle chicken, bacon black beans, charred peppers, and a smoky aioli. "
         "Adapted from Joshua Weissman.",
-        120, 60, 6, 1, ["dinner", "make ahead"],
+        120, 60, 6, "joshuaweissman", ["dinner", "make ahead"],
         [
             ("For the tortillas, whisk the flour, baking powder, and salt. Add the warm water and oil and mix into a shaggy dough. "
              "Knead 2 to 3 minutes until smooth, cover, and rest 30 to 60 minutes.",
@@ -347,7 +287,7 @@ RECIPES = [
     (
         "Buttermilk Bran Muffins",
         "Moist one-bowl bran muffins with raisins and a honey-butter glaze. Adapted from The Café Sucre Farine.",
-        20, 15, 16, 2, ["breakfast", "baking"],
+        20, 15, 16, "chrisscheuer", ["breakfast", "baking"],
         [
             ("Heat the oven to 400°F and grease 16 regular muffin cups (or 12 for larger muffins).", []),
             ("Whisk the oil, brown sugar, and eggs, then stir in the molasses, buttermilk, and vanilla.",
@@ -366,7 +306,7 @@ RECIPES = [
         "Smoked Pulled Pork",
         "Dry-brined pork shoulder smoked low and slow until it shreds, with plenty of bark. "
         "Adapted from Daniel Gritzer at Serious Eats.",
-        10, 720, 8, 3, ["dinner", "make ahead"],
+        10, 720, 8, "danielgritzer", ["dinner", "make ahead"],
         [
             ("The day before, salt the pork all over and refrigerate it on a rack over a baking sheet for 8 to 24 hours.",
              [("10", "lb", "bone-in pork butt (or 6 lb boneless, tied)"), ("", "", "kosher salt")]),
@@ -385,7 +325,7 @@ RECIPES = [
         "Shakshuka with Urfa Biber Harissa",
         "Eggs baked in a smoky pepper and tomato stew with homemade harissa and preserved lemon. "
         "Adapted from Alton Brown (Good Eats). Start the preserved lemons a month ahead, or use store-bought.",
-        25, 55, 6, 1, ["breakfast", "vegetarian"],
+        25, 55, 6, "altonbrown", ["breakfast", "vegetarian"],
         [
             ("For the harissa, toast the cumin, coriander, and caraway in a dry skillet about 3 minutes. Add the oil, garlic, onion, and salt and cook until the garlic browns.",
              [("2", "tbsp", "cumin seed"), ("1", "tbsp", "coriander seed"), ("1", "tsp", "caraway seeds"),
@@ -413,7 +353,7 @@ RECIPES = [
     (
         "Slow Cooker Pulled Pork",
         "A set-it-and-forget-it pulled pork with a simple paprika rub and orange juice. Adapted from Downshiftology.",
-        5, 480, 8, 2, ["dinner", "slow cooker"],
+        5, 480, 8, "lisabryan", ["dinner", "slow cooker"],
         [
             ("Mix the spices and rub them all over the pork.",
              [("4 1/2", "lb", "pork shoulder"), ("2", "tbsp", "paprika"), ("1", "tsp", "dried oregano"),
@@ -426,7 +366,7 @@ RECIPES = [
     (
         "Vinegar Coleslaw",
         "A tangy, mayo-free slaw with a toasted-spice dressing. Great with pulled pork. Adapted from Alton Brown.",
-        30, 0, 8, 3, ["side", "vegetarian", "make ahead"],
+        30, 0, 8, "altonbrown", ["side", "vegetarian", "make ahead"],
         [
             ("Warm the oil with the celery seed, cumin, and pepper flakes over medium-low until fragrant, about 2 minutes. Cool 10 minutes.",
              [("1/4", "cup", "light olive oil"), ("1", "tsp", "whole celery seed"),
@@ -445,7 +385,7 @@ RECIPES = [
     (
         "Whole Wheat Buttermilk Pancakes",
         "Light whole wheat pancakes that freeze well. Adapted from 100 Days of Real Food.",
-        10, 15, 2, 1, ["breakfast", "vegetarian", "quick"],
+        10, 15, 2, "lisaleake", ["breakfast", "vegetarian", "quick"],
         [
             ("Whisk the flour, baking powder, baking soda, and salt in a large bowl.",
              [("7/8", "cup", "whole-wheat pastry flour"), ("1/2", "tsp", "baking powder"),
@@ -463,53 +403,76 @@ RECIPES = [
 
 def main():
     data = json.loads(SEED.read_text())
-    titles = {r[0] for r in RECIPES}
+    ids = IdAllocator(data)
 
-    # Drop anything a previous run added so the script can be re-run safely.
-    old_recipes = {x["pk"] for x in data if x["model"] == "dishbook.recipe" and x["fields"]["title"] in titles}
-    old_steps = {x["pk"] for x in data if x["model"] == "dishbook.step" and x["fields"]["recipe"] in old_recipes}
-    data = [
-        x for x in data
-        if not (x["model"] == "dishbook.recipe" and x["pk"] in old_recipes)
-        and not (x["model"] == "dishbook.step" and x["pk"] in old_steps)
-        and not (x["model"] == "dishbook.ingredient" and x["fields"]["step"] in old_steps)
-        and not (x["model"] == "dishbook.tag" and x["fields"]["name"] in NEW_TAGS)
-    ]
-
-    def next_pk(model):
-        return max((x["pk"] for x in data if x["model"] == model), default=0) + 1
-
-    tag_ids = {x["fields"]["name"]: x["pk"] for x in data if x["model"] == "dishbook.tag"}
-    pk = next_pk("dishbook.tag")
-    for name in NEW_TAGS:
-        tag_ids[name] = pk
-        data.append({"model": "dishbook.tag", "pk": pk, "fields": {"name": name}})
-        pk += 1
-
-    recipe_pk, step_pk, ing_pk = next_pk("dishbook.recipe"), next_pk("dishbook.step"), next_pk("dishbook.ingredient")
-    recipes, steps, ingredients = [], [], []
-    for title, desc, prep, cook, serves, author, tags, recipe_steps in RECIPES:
+    tags, recipes, steps, ingredients = {}, [], [], []
+    for title, desc, prep, cook, serves, author, tag_names, recipe_steps in RECIPES:
         assert len(title) <= 200
+        for name in tag_names:
+            if name not in tags:
+                tags[name] = {"model": "dishbook.tag", "pk": ids.get("dishbook.tag", name), "fields": {"name": name}}
+        recipe_pk = ids.get("dishbook.recipe", title)
         recipes.append({"model": "dishbook.recipe", "pk": recipe_pk, "fields": {
             "title": title, "description": desc, "prep_time_minutes": prep,
-            "cook_time_minutes": cook, "serves": serves, "author": author, "photo": "",
-            "is_public": True, "tags": [tag_ids[t] for t in tags],
+            "cook_time_minutes": cook, "serves": serves, "author": [author], "photo": "",
+            "is_public": True, "tags": [tags[name]["pk"] for name in tag_names],
         }})
         for order, (text, items) in enumerate(recipe_steps, start=1):
+            step_pk = ids.get("dishbook.step", (title, order))
             steps.append({"model": "dishbook.step", "pk": step_pk, "fields": {
                 "recipe": recipe_pk, "order": order, "description": text}})
-            for amount, unit, name in items:
+            for position, (amount, unit, name) in enumerate(items):
                 assert len(amount) <= 40 and len(unit) <= 40 and len(name) <= 100, name
-                ingredients.append({"model": "dishbook.ingredient", "pk": ing_pk, "fields": {
-                    "step": step_pk, "amount": amount, "unit": unit, "name": name}})
-                ing_pk += 1
-            step_pk += 1
-        recipe_pk += 1
+                ingredients.append({"model": "dishbook.ingredient", "pk": ids.get("dishbook.ingredient", (title, order, position)),
+                                    "fields": {"step": step_pk, "amount": amount, "unit": unit, "name": name}})
 
-    # Existing records keep their order; new ones go at the end, parents before children.
-    out = data + recipes + steps + ingredients
+    # Parents before children, so loaddata can resolve every reference.
+    out = sorted(tags.values(), key=lambda x: x["pk"]) + recipes + steps + ingredients
     SEED.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
-    print(f"{len(recipes)} recipes, {len(steps)} steps, {len(ingredients)} ingredients, {len(NEW_TAGS)} tags added")
+    print(f"{len(recipes)} recipes, {len(steps)} steps, {len(ingredients)} ingredients, {len(tags)} tags written")
+
+
+class IdAllocator:
+    """Hands out primary keys, reusing the one each record had in the previous seed.json.
+
+    Records are matched by what they are rather than by position: a tag by its name, a recipe by
+    its title, a step by (recipe title, order) and an ingredient by (recipe title, step order,
+    position in the step). Adding or removing a recipe therefore never renumbers the others, and
+    loading the new file into a database that holds the old one updates rows in place.
+    """
+
+    def __init__(self, data):
+        titles = {x["pk"]: x["fields"]["title"] for x in data if x["model"] == "dishbook.recipe"}
+        step_keys = {x["pk"]: (titles[x["fields"]["recipe"]], x["fields"]["order"])
+                     for x in data if x["model"] == "dishbook.step"}
+        self.known = {}
+        for x in data:
+            model, fields = x["model"], x["fields"]
+            if model == "dishbook.tag":
+                key = fields["name"]
+            elif model == "dishbook.recipe":
+                key = fields["title"]
+            elif model == "dishbook.step":
+                key = step_keys[x["pk"]]
+            else:
+                continue  # Ingredients are matched by position below.
+            self.known[(model, key)] = x["pk"]
+        siblings = {}
+        for x in sorted((x for x in data if x["model"] == "dishbook.ingredient"), key=lambda x: x["pk"]):
+            step_key = step_keys[x["fields"]["step"]]
+            position = siblings.get(step_key, 0)
+            siblings[step_key] = position + 1
+            self.known[("dishbook.ingredient", (*step_key, position))] = x["pk"]
+        # New records start after the highest id ever written, so a removed record's id is not reused.
+        self.next = {}
+        for x in data:
+            self.next[x["model"]] = max(self.next.get(x["model"], 1), x["pk"] + 1)
+
+    def get(self, model, key):
+        if (model, key) not in self.known:
+            self.known[(model, key)] = self.next.get(model, 1)
+            self.next[model] = self.known[(model, key)] + 1
+        return self.known[(model, key)]
 
 
 if __name__ == "__main__":

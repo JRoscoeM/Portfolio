@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if recipe.pk %}Edit {{ recipe.title }}{% else %}New recipe{% endif %} - Group Cookbook{% endblock %}
+
+{% block content %}
+{% with form=editor.recipe_form formset=editor.step_formset %}
+<section class="intro intro-compact">
+    <p class="eyebrow">{% if recipe.pk %}Edit recipe{% else %}New recipe{% endif %}</p>
+    <h1>{% if recipe.pk %}{{ recipe.title }}{% else %}Add a recipe{% endif %}</h1>
+</section>
+
+<form class="recipe-form" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.errors or formset.total_error_count %}
+    <p class="notice notice-error" role="alert">Please fix the highlighted fields below.</p>
+    {% endif %}
+    {% include "form-errors-partial.html" %}
+
+    <section class="panel form-section">
+        <h2 class="panel-title">About this recipe</h2>
+        {% include "field-partial.html" with field=form.title %}
+        {% include "field-partial.html" with field=form.description %}
+        <div class="field-grid">
+            {% include "field-partial.html" with field=form.prep_time_minutes %}
+            {% include "field-partial.html" with field=form.cook_time_minutes %}
+            {% include "field-partial.html" with field=form.serves %}
+        </div>
+        {% include "field-partial.html" with field=form.tags %}
+        <div class="field">
+            <label class="checkbox-field">{{ form.is_public }} {{ form.is_public.label }}</label>
+            <p class="field-hint">{{ form.is_public.help_text }}</p>
+        </div>
+    </section>
+
+    <section class="panel form-section">
+        <h2 class="panel-title">Steps</h2>
+        <p class="field-hint">List the ingredients each step uses, one per line, amount first. Recipe scaling works best with amounts like <code>1 1/2 cups flour</code>. Leave a step blank to remove it.</p>
+        {{ formset.management_form }}
+        {% for error in formset.non_form_errors %}<p class="notice notice-error">{{ error }}</p>{% endfor %}
+        <ol class="step-form-list" id="step-forms">
+            {% for step_form in formset %}
+            {% include "step-form-partial.html" %}
+            {% endfor %}
+        </ol>
+        <template id="step-form-template">
+            {% include "step-form-partial.html" with step_form=formset.empty_form %}
+        </template>
+        <button class="button button-secondary" type="button" id="add-step" hidden>Add a step</button>
+    </section>
+
+    <div class="form-actions">
+        <button class="button button-large" type="submit">{% if recipe.pk %}Save changes{% else %}Add recipe{% endif %}</button>
+        <a class="button button-quiet" href="{% if recipe.pk %}{% url 'recipe' recipe.id %}{% else %}{% url 'my_recipes' %}{% endif %}">Cancel</a>
+    </div>
+</form>
+{% endwith %}
+{% endblock %}
+
+{% block scripts %}<script src="{% get_static_prefix %}forms.js?v=1"></script>{% endblock %}

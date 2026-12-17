@@ -24,4 +24,20 @@
     </div>
     {% include "recipe-cards-partial.html" with empty_message="No public recipes yet." %}
 </section>
+
+{% if public_lists %}
+<section class="section">
+    <div class="section-header">
+        <h2>Lists</h2>
+    </div>
+    <ul class="list-grid">
+        {% for recipe_list in public_lists %}
+        <li class="list-card">
+            <a class="list-card-title" href="{% url 'recipe_list' recipe_list.id %}">{{ recipe_list.name }}</a>
+            <span class="recipe-card-meta">{{ recipe_list.recipe_count }} recipe{{ recipe_list.recipe_count|pluralize }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
 {% endblock %}

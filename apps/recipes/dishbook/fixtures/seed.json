@@ -28,660 +28,6 @@
     }
   },
   {
-    "model": "dishbook.recipe",
-    "pk": 1,
-    "fields": {
-      "title": "Avocado Toast",
-      "description": "Simple and delicious avocado toast with lemon, salt, and pepper.",
-      "prep_time_minutes": 5,
-      "cook_time_minutes": 5,
-      "serves": 1,
-      "author": 1,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        1,
-        2,
-        3
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 2,
-    "fields": {
-      "title": "Tomato Soup",
-      "description": "A warm and comforting tomato soup for chilly days.",
-      "prep_time_minutes": 10,
-      "cook_time_minutes": 20,
-      "serves": 2,
-      "author": 2,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        2,
-        4
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 3,
-    "fields": {
-      "title": "Scrambled Eggs",
-      "description": "Soft scrambled eggs with butter and chives.",
-      "prep_time_minutes": 3,
-      "cook_time_minutes": 6,
-      "serves": 2,
-      "author": 1,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        1,
-        3
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 4,
-    "fields": {
-      "title": "Secret Garlic Noodles",
-      "description": "A private noodle recipe used for testing ownership and permissions.",
-      "prep_time_minutes": 8,
-      "cook_time_minutes": 12,
-      "serves": 2,
-      "author": 2,
-      "photo": "",
-      "is_public": false,
-      "tags": [
-        3
-      ]
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 1,
-    "fields": {
-      "recipe": 1,
-      "order": 1,
-      "description": "Toast the bread until golden."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 2,
-    "fields": {
-      "recipe": 1,
-      "order": 2,
-      "description": "Mash the avocado with lemon juice, salt, and pepper, then spread on toast."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 3,
-    "fields": {
-      "recipe": 2,
-      "order": 1,
-      "description": "Heat the tomatoes and broth in a pot."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 4,
-    "fields": {
-      "recipe": 2,
-      "order": 2,
-      "description": "Blend until smooth and simmer before serving."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 5,
-    "fields": {
-      "recipe": 3,
-      "order": 1,
-      "description": "Crack the eggs into a bowl and whisk."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 6,
-    "fields": {
-      "recipe": 3,
-      "order": 2,
-      "description": "Cook gently with butter, stirring often, and top with chives."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 7,
-    "fields": {
-      "recipe": 4,
-      "order": 1,
-      "description": "Boil the noodles until tender."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 8,
-    "fields": {
-      "recipe": 4,
-      "order": 2,
-      "description": "Toss with garlic, soy sauce, and butter."
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 1,
-    "fields": {
-      "step": 1,
-      "amount": "2",
-      "unit": "slices",
-      "name": "bread"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 2,
-    "fields": {
-      "step": 2,
-      "amount": "1",
-      "unit": "",
-      "name": "avocado"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 3,
-    "fields": {
-      "step": 2,
-      "amount": "1",
-      "unit": "tsp",
-      "name": "lemon juice"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 4,
-    "fields": {
-      "step": 3,
-      "amount": "2",
-      "unit": "cups",
-      "name": "tomatoes"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 5,
-    "fields": {
-      "step": 3,
-      "amount": "1",
-      "unit": "cup",
-      "name": "vegetable broth"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 6,
-    "fields": {
-      "step": 5,
-      "amount": "4",
-      "unit": "",
-      "name": "eggs"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 7,
-    "fields": {
-      "step": 6,
-      "amount": "1",
-      "unit": "tbsp",
-      "name": "butter"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 8,
-    "fields": {
-      "step": 6,
-      "amount": "1",
-      "unit": "tbsp",
-      "name": "chives"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 9,
-    "fields": {
-      "step": 7,
-      "amount": "8",
-      "unit": "oz",
-      "name": "noodles"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 10,
-    "fields": {
-      "step": 8,
-      "amount": "3",
-      "unit": "cloves",
-      "name": "garlic"
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 5,
-    "fields": {
-      "title": "Chickpea Curry",
-      "description": "A cozy tomato-coconut curry with chickpeas and spinach.",
-      "prep_time_minutes": 12,
-      "cook_time_minutes": 25,
-      "serves": 4,
-      "author": 3,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        2,
-        4
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 6,
-    "fields": {
-      "title": "Sheet Pan Salmon",
-      "description": "Roasted salmon with lemony potatoes and green beans.",
-      "prep_time_minutes": 15,
-      "cook_time_minutes": 22,
-      "serves": 4,
-      "author": 2,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        3
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 7,
-    "fields": {
-      "title": "Blueberry Overnight Oats",
-      "description": "Creamy make-ahead oats with yogurt, blueberries, and maple syrup.",
-      "prep_time_minutes": 10,
-      "cook_time_minutes": 0,
-      "serves": 2,
-      "author": 1,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        1,
-        2,
-        3
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 8,
-    "fields": {
-      "title": "Black Bean Quesadillas",
-      "description": "Crispy quesadillas stuffed with black beans, cheese, and salsa.",
-      "prep_time_minutes": 8,
-      "cook_time_minutes": 12,
-      "serves": 3,
-      "author": 3,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        4,
-        3
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 9,
-    "fields": {
-      "title": "Apple Cinnamon Muffins",
-      "description": "Tender muffins packed with diced apples and warm cinnamon.",
-      "prep_time_minutes": 18,
-      "cook_time_minutes": 20,
-      "serves": 12,
-      "author": 1,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        1,
-        4
-      ]
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 9,
-    "fields": {
-      "recipe": 5,
-      "order": 1,
-      "description": "Saute the onion with curry powder until fragrant, then stir in chickpeas and tomatoes."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 10,
-    "fields": {
-      "recipe": 5,
-      "order": 2,
-      "description": "Pour in coconut milk, simmer until slightly thickened, and fold in spinach before serving."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 11,
-    "fields": {
-      "recipe": 6,
-      "order": 1,
-      "description": "Toss the potatoes with olive oil and roast until they begin to soften."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 12,
-    "fields": {
-      "recipe": 6,
-      "order": 2,
-      "description": "Add the salmon and green beans to the pan, season with lemon, and roast until the fish flakes easily."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 13,
-    "fields": {
-      "recipe": 7,
-      "order": 1,
-      "description": "Combine the oats, milk, yogurt, chia seeds, and maple syrup in a jar."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 14,
-    "fields": {
-      "recipe": 7,
-      "order": 2,
-      "description": "Top with blueberries and chill overnight before serving."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 15,
-    "fields": {
-      "recipe": 8,
-      "order": 1,
-      "description": "Spread the black beans, shredded cheese, and salsa over half of each tortilla."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 16,
-    "fields": {
-      "recipe": 8,
-      "order": 2,
-      "description": "Fold the tortillas and cook in a skillet until golden on both sides, then slice and serve."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 17,
-    "fields": {
-      "recipe": 9,
-      "order": 1,
-      "description": "Whisk the dry ingredients, then stir in the milk, eggs, melted butter, and diced apple."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 18,
-    "fields": {
-      "recipe": 9,
-      "order": 2,
-      "description": "Divide the batter into a muffin tin and bake until the tops spring back."
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 11,
-    "fields": {
-      "step": 9,
-      "amount": "1",
-      "unit": "",
-      "name": "onion"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 12,
-    "fields": {
-      "step": 9,
-      "amount": "2",
-      "unit": "tbsp",
-      "name": "curry powder"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 13,
-    "fields": {
-      "step": 9,
-      "amount": "2",
-      "unit": "cans",
-      "name": "chickpeas"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 14,
-    "fields": {
-      "step": 10,
-      "amount": "1",
-      "unit": "can",
-      "name": "coconut milk"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 15,
-    "fields": {
-      "step": 10,
-      "amount": "3",
-      "unit": "cups",
-      "name": "spinach"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 16,
-    "fields": {
-      "step": 11,
-      "amount": "1 1/2",
-      "unit": "lb",
-      "name": "baby potatoes"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 17,
-    "fields": {
-      "step": 11,
-      "amount": "2",
-      "unit": "tbsp",
-      "name": "olive oil"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 18,
-    "fields": {
-      "step": 12,
-      "amount": "4",
-      "unit": "fillets",
-      "name": "salmon"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 19,
-    "fields": {
-      "step": 12,
-      "amount": "12",
-      "unit": "oz",
-      "name": "green beans"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 20,
-    "fields": {
-      "step": 13,
-      "amount": "1",
-      "unit": "cup",
-      "name": "rolled oats"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 21,
-    "fields": {
-      "step": 13,
-      "amount": "1",
-      "unit": "cup",
-      "name": "milk"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 22,
-    "fields": {
-      "step": 13,
-      "amount": "1/2",
-      "unit": "cup",
-      "name": "yogurt"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 23,
-    "fields": {
-      "step": 14,
-      "amount": "1",
-      "unit": "cup",
-      "name": "blueberries"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 24,
-    "fields": {
-      "step": 14,
-      "amount": "2",
-      "unit": "tbsp",
-      "name": "maple syrup"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 25,
-    "fields": {
-      "step": 15,
-      "amount": "1 1/2",
-      "unit": "cups",
-      "name": "black beans"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 26,
-    "fields": {
-      "step": 15,
-      "amount": "1",
-      "unit": "cup",
-      "name": "shredded cheese"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 27,
-    "fields": {
-      "step": 15,
-      "amount": "1/3",
-      "unit": "cup",
-      "name": "salsa"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 28,
-    "fields": {
-      "step": 16,
-      "amount": "6",
-      "unit": "",
-      "name": "flour tortillas"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 29,
-    "fields": {
-      "step": 17,
-      "amount": "2",
-      "unit": "cups",
-      "name": "flour"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 30,
-    "fields": {
-      "step": 17,
-      "amount": "1",
-      "unit": "cup",
-      "name": "milk"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 31,
-    "fields": {
-      "step": 17,
-      "amount": "2",
-      "unit": "",
-      "name": "eggs"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 32,
-    "fields": {
-      "step": 17,
-      "amount": "2",
-      "unit": "",
-      "name": "apples"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 33,
-    "fields": {
-      "step": 17,
-      "amount": "1/2",
-      "unit": "cup",
-      "name": "melted butter"
-    }
-  },
-  {
     "model": "dishbook.tag",
     "pk": 5,
     "fields": {
@@ -745,13 +91,6 @@
     }
   },
   {
-    "model": "dishbook.tag",
-    "pk": 14,
-    "fields": {
-      "name": "high protein"
-    }
-  },
-  {
     "model": "dishbook.recipe",
     "pk": 10,
     "fields": {
@@ -760,50 +99,15 @@
       "prep_time_minutes": 30,
       "cook_time_minutes": 480,
       "serves": 10,
-      "author": 1,
+      "author": [
+        "altonbrown"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
         9,
         4,
         13
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 11,
-    "fields": {
-      "title": "Creamy Chicken and Potato Soup",
-      "description": "A cozy weeknight soup built on Better Than Bouillon, with an optional splash of cream.",
-      "prep_time_minutes": 10,
-      "cook_time_minutes": 35,
-      "serves": 4,
-      "author": 2,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        8,
-        5,
-        4
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 12,
-    "fields": {
-      "title": "Ginger Soy Braised Chicken with Buttered Lo Mein",
-      "description": "A forgiving, crowd-sized braise that holds well and tastes like more work than it is. Sized for about 7 people.",
-      "prep_time_minutes": 20,
-      "cook_time_minutes": 50,
-      "serves": 7,
-      "author": 3,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        5,
-        4
       ]
     }
   },
@@ -816,7 +120,9 @@
       "prep_time_minutes": 20,
       "cook_time_minutes": 30,
       "serves": 24,
-      "author": 1,
+      "author": [
+        "altonbrown"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -834,7 +140,9 @@
       "prep_time_minutes": 45,
       "cook_time_minutes": 20,
       "serves": 18,
-      "author": 2,
+      "author": [
+        "jacquestorres"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -853,7 +161,9 @@
       "prep_time_minutes": 15,
       "cook_time_minutes": 13,
       "serves": 16,
-      "author": 3,
+      "author": [
+        "sallymckenney"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -871,32 +181,15 @@
       "prep_time_minutes": 20,
       "cook_time_minutes": 30,
       "serves": 28,
-      "author": 1,
+      "author": [
+        "kenjilopezalt"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
         6,
         7,
         13
-      ]
-    }
-  },
-  {
-    "model": "dishbook.recipe",
-    "pk": 17,
-    "fields": {
-      "title": "Lean Beef and Potato Stew",
-      "description": "A high-protein stew using lean bottom round and bone broth. About 410 calories and 48 g protein per serving.",
-      "prep_time_minutes": 15,
-      "cook_time_minutes": 105,
-      "serves": 4,
-      "author": 2,
-      "photo": "",
-      "is_public": true,
-      "tags": [
-        8,
-        5,
-        14
       ]
     }
   },
@@ -909,7 +202,9 @@
       "prep_time_minutes": 120,
       "cook_time_minutes": 240,
       "serves": 4,
-      "author": 3,
+      "author": [
+        "joshuaweissman"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -928,7 +223,9 @@
       "prep_time_minutes": 2,
       "cook_time_minutes": 4,
       "serves": 1,
-      "author": 1,
+      "author": [
+        "jameshoffmann"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -946,7 +243,9 @@
       "prep_time_minutes": 10,
       "cook_time_minutes": 75,
       "serves": 6,
-      "author": 2,
+      "author": [
+        "kenjilopezalt"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -964,7 +263,9 @@
       "prep_time_minutes": 15,
       "cook_time_minutes": 190,
       "serves": 6,
-      "author": 3,
+      "author": [
+        "kenjilopezalt"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -983,7 +284,9 @@
       "prep_time_minutes": 120,
       "cook_time_minutes": 60,
       "serves": 6,
-      "author": 1,
+      "author": [
+        "joshuaweissman"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -1001,7 +304,9 @@
       "prep_time_minutes": 20,
       "cook_time_minutes": 15,
       "serves": 16,
-      "author": 2,
+      "author": [
+        "chrisscheuer"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -1019,7 +324,9 @@
       "prep_time_minutes": 10,
       "cook_time_minutes": 720,
       "serves": 8,
-      "author": 3,
+      "author": [
+        "danielgritzer"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -1037,7 +344,9 @@
       "prep_time_minutes": 25,
       "cook_time_minutes": 55,
       "serves": 6,
-      "author": 1,
+      "author": [
+        "altonbrown"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -1055,7 +364,9 @@
       "prep_time_minutes": 5,
       "cook_time_minutes": 480,
       "serves": 8,
-      "author": 2,
+      "author": [
+        "lisabryan"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -1073,7 +384,9 @@
       "prep_time_minutes": 30,
       "cook_time_minutes": 0,
       "serves": 8,
-      "author": 3,
+      "author": [
+        "altonbrown"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -1092,7 +405,9 @@
       "prep_time_minutes": 10,
       "cook_time_minutes": 15,
       "serves": 2,
-      "author": 1,
+      "author": [
+        "lisaleake"
+      ],
       "photo": "",
       "is_public": true,
       "tags": [
@@ -1136,96 +451,6 @@
       "recipe": 10,
       "order": 4,
       "description": "Drain the beans, saving 2 cups of the soaking water. Add the beans, saved water, and stock to the pot and bring to a boil over high heat. Season with the liquid smoke, cayenne, pepper, salt, and urfa biber, stir, cover, and bake until the beans are tender, 6 to 8 hours."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 23,
-    "fields": {
-      "recipe": 11,
-      "order": 1,
-      "description": "Heat the butter or oil in a large pot over medium heat. Cook the onion, carrots, and celery until soft, 5 to 7 minutes, then add the garlic for 30 seconds."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 24,
-    "fields": {
-      "recipe": 11,
-      "order": 2,
-      "description": "Add the chicken and cook until lightly browned, 4 to 5 minutes. It doesn't need to be cooked through."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 25,
-    "fields": {
-      "recipe": 11,
-      "order": 3,
-      "description": "Add the water, bouillon, potatoes, thyme, and bay leaf. Bring to a boil, then simmer until the potatoes are tender and the chicken is cooked, 20 to 25 minutes."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 26,
-    "fields": {
-      "recipe": 11,
-      "order": 4,
-      "description": "For a creamier soup, mash some of the potatoes in the pot, stir in the milk or cream, and simmer 5 more minutes."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 27,
-    "fields": {
-      "recipe": 11,
-      "order": 5,
-      "description": "Season with salt and pepper (go easy on the salt, the bouillon is salty), remove the bay leaf, and garnish."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 28,
-    "fields": {
-      "recipe": 12,
-      "order": 1,
-      "description": "Season the chicken thighs and brown them in batches in a large pot. Set aside."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 29,
-    "fields": {
-      "recipe": 12,
-      "order": 2,
-      "description": "In the same pot, cook the onions, carrots, and mushrooms until softened, then add the garlic and ginger for a minute."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 30,
-    "fields": {
-      "recipe": 12,
-      "order": 3,
-      "description": "Deglaze with the wine, then add the stock, soy sauce, honey, and red pepper flakes."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 31,
-    "fields": {
-      "recipe": 12,
-      "order": 4,
-      "description": "Return the chicken and braise until it is tender and just starting to fall apart, 30 to 40 minutes."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 32,
-    "fields": {
-      "recipe": 12,
-      "order": 5,
-      "description": "Boil the lo mein, then toss with butter, a splash of soy sauce, black pepper, and green onions. Serve the chicken over the noodles with plenty of braising liquid."
     }
   },
   {
@@ -1460,42 +685,6 @@
       "recipe": 16,
       "order": 6,
       "description": "Sprinkle the hot cookies lightly with flaky salt, rest 2 minutes, then cool on a rack."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 59,
-    "fields": {
-      "recipe": 17,
-      "order": 1,
-      "description": "Season the beef with salt and pepper. Sear in the oil in a Dutch oven over medium-high heat, in one layer, 2 to 3 minutes per side until deeply browned. Set aside."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 60,
-    "fields": {
-      "recipe": 17,
-      "order": 2,
-      "description": "Lower the heat to medium. Cook the onion, carrots, and celery about 5 minutes, scraping up the browned bits, then stir in the garlic and tomato paste for 1 minute."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 61,
-    "fields": {
-      "recipe": 17,
-      "order": 3,
-      "description": "Add the broth, herbs, and the beef with its juices. Bring to a gentle boil, cover, and simmer on low for 1 hour."
-    }
-  },
-  {
-    "model": "dishbook.step",
-    "pk": 62,
-    "fields": {
-      "recipe": 17,
-      "order": 4,
-      "description": "Stir in the potatoes, cover, and simmer 30 to 45 minutes until everything is tender. Uncover for the last 10 minutes if you want it thicker."
     }
   },
   {
@@ -2215,296 +1404,6 @@
   },
   {
     "model": "dishbook.ingredient",
-    "pk": 47,
-    "fields": {
-      "step": 23,
-      "amount": "2",
-      "unit": "tbsp",
-      "name": "butter or olive oil"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 48,
-    "fields": {
-      "step": 23,
-      "amount": "1",
-      "unit": "small",
-      "name": "onion, diced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 49,
-    "fields": {
-      "step": 23,
-      "amount": "2",
-      "unit": "",
-      "name": "carrots, sliced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 50,
-    "fields": {
-      "step": 23,
-      "amount": "2",
-      "unit": "stalks",
-      "name": "celery, chopped"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 51,
-    "fields": {
-      "step": 23,
-      "amount": "3",
-      "unit": "cloves",
-      "name": "garlic, minced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 52,
-    "fields": {
-      "step": 24,
-      "amount": "1",
-      "unit": "lb",
-      "name": "chicken breast, cut into bite-sized pieces"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 53,
-    "fields": {
-      "step": 25,
-      "amount": "5",
-      "unit": "cups",
-      "name": "water"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 54,
-    "fields": {
-      "step": 25,
-      "amount": "2",
-      "unit": "tsp",
-      "name": "Better Than Bouillon chicken base"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 55,
-    "fields": {
-      "step": 25,
-      "amount": "2",
-      "unit": "medium",
-      "name": "potatoes, peeled and diced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 56,
-    "fields": {
-      "step": 25,
-      "amount": "1",
-      "unit": "tsp",
-      "name": "dried thyme"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 57,
-    "fields": {
-      "step": 25,
-      "amount": "1",
-      "unit": "",
-      "name": "bay leaf"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 58,
-    "fields": {
-      "step": 26,
-      "amount": "1/2",
-      "unit": "cup",
-      "name": "milk or cream (optional)"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 59,
-    "fields": {
-      "step": 27,
-      "amount": "",
-      "unit": "",
-      "name": "salt and black pepper, to taste"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 60,
-    "fields": {
-      "step": 27,
-      "amount": "",
-      "unit": "",
-      "name": "parsley or green onion, for garnish"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 61,
-    "fields": {
-      "step": 28,
-      "amount": "5",
-      "unit": "lb",
-      "name": "chicken thighs"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 62,
-    "fields": {
-      "step": 28,
-      "amount": "",
-      "unit": "",
-      "name": "salt and black pepper"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 63,
-    "fields": {
-      "step": 29,
-      "amount": "3",
-      "unit": "",
-      "name": "onions, sliced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 64,
-    "fields": {
-      "step": 29,
-      "amount": "",
-      "unit": "",
-      "name": "carrots, sliced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 65,
-    "fields": {
-      "step": 29,
-      "amount": "",
-      "unit": "",
-      "name": "mushrooms, sliced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 66,
-    "fields": {
-      "step": 29,
-      "amount": "",
-      "unit": "",
-      "name": "garlic, minced (plenty)"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 67,
-    "fields": {
-      "step": 29,
-      "amount": "",
-      "unit": "",
-      "name": "fresh ginger, minced (plenty)"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 68,
-    "fields": {
-      "step": 30,
-      "amount": "1/2",
-      "unit": "cup",
-      "name": "wine"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 69,
-    "fields": {
-      "step": 30,
-      "amount": "2",
-      "unit": "qt",
-      "name": "beef stock"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 70,
-    "fields": {
-      "step": 30,
-      "amount": "1/2",
-      "unit": "cup",
-      "name": "soy sauce"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 71,
-    "fields": {
-      "step": 30,
-      "amount": "1/4",
-      "unit": "cup",
-      "name": "honey"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 72,
-    "fields": {
-      "step": 30,
-      "amount": "",
-      "unit": "pinch",
-      "name": "red pepper flakes"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 73,
-    "fields": {
-      "step": 32,
-      "amount": "2",
-      "unit": "lb",
-      "name": "lo mein noodles"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 74,
-    "fields": {
-      "step": 32,
-      "amount": "",
-      "unit": "",
-      "name": "butter"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 75,
-    "fields": {
-      "step": 32,
-      "amount": "",
-      "unit": "",
-      "name": "green onions, sliced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
     "pk": 76,
     "fields": {
       "step": 34,
@@ -2941,126 +1840,6 @@
       "amount": "",
       "unit": "",
       "name": "coarse sea salt, for garnish"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 120,
-    "fields": {
-      "step": 59,
-      "amount": "1 1/2",
-      "unit": "lb",
-      "name": "lean beef bottom round, 1-inch cubes"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 121,
-    "fields": {
-      "step": 59,
-      "amount": "1",
-      "unit": "tbsp",
-      "name": "olive oil"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 122,
-    "fields": {
-      "step": 59,
-      "amount": "",
-      "unit": "",
-      "name": "salt and black pepper"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 123,
-    "fields": {
-      "step": 60,
-      "amount": "1",
-      "unit": "medium",
-      "name": "yellow onion, diced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 124,
-    "fields": {
-      "step": 60,
-      "amount": "3",
-      "unit": "large",
-      "name": "carrots, cut into thick coins"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 125,
-    "fields": {
-      "step": 60,
-      "amount": "2",
-      "unit": "stalks",
-      "name": "celery, chopped"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 126,
-    "fields": {
-      "step": 60,
-      "amount": "3",
-      "unit": "cloves",
-      "name": "garlic, minced"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 127,
-    "fields": {
-      "step": 60,
-      "amount": "2",
-      "unit": "tbsp",
-      "name": "tomato paste"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 128,
-    "fields": {
-      "step": 61,
-      "amount": "4",
-      "unit": "cups",
-      "name": "beef bone broth"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 129,
-    "fields": {
-      "step": 61,
-      "amount": "1",
-      "unit": "tsp",
-      "name": "dried thyme"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 130,
-    "fields": {
-      "step": 61,
-      "amount": "1",
-      "unit": "tsp",
-      "name": "dried rosemary"
-    }
-  },
-  {
-    "model": "dishbook.ingredient",
-    "pk": 131,
-    "fields": {
-      "step": 62,
-      "amount": "1",
-      "unit": "lb",
-      "name": "baby Yukon Gold potatoes, quartered"
     }
   },
   {

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ recipe_list.name }} - Group Cookbook{% endblock %}
+
+{% block content %}
+<section class="intro intro-compact">
+    <p class="eyebrow">{% if is_owner %}{% if recipe_list.is_public %}Your list · on your profile{% else %}Your list · private{% endif %}{% else %}A list by <a href="{% url 'profile' recipe_list.owner.username %}">{{ recipe_list.owner.get_full_name|default:recipe_list.owner.username }}</a>{% endif %}</p>
+    <h1>{{ recipe_list.name }}</h1>
+    {% if is_owner %}<p class="intro-lede"><a href="{% url 'my_lists' %}">← All your lists</a></p>{% endif %}
+</section>
+
+<section class="section section-tight">
+    <div class="section-header">
+        <h2>Recipes</h2>
+        <span class="result-count">{{ recipes|length }} recipe{{ recipes|length|pluralize }}</span>
+    </div>
+    {% if is_owner %}
+    {% include "recipe-cards-partial.html" with empty_message="This list is empty. Open any recipe and use “Add to a list”." remove_label="Remove" remove_url_name="remove_from_list" %}
+    {% else %}
+    {% include "recipe-cards-partial.html" with empty_message="This list is empty." %}
+    {% endif %}
+</section>
+
+{% if is_owner %}
+<section class="section list-settings">
+    <form class="panel inline-form" method="post" action="{% url 'edit_list' recipe_list.id %}">
+        {% csrf_token %}
+        <h2 class="panel-title">List settings</h2>
+        <div class="field">
+            <label for="{{ edit_form.name.id_for_label }}">Name</label>
+            {{ edit_form.name }}
+        </div>
+        <label class="checkbox-field">{{ edit_form.is_public }} {{ edit_form.is_public.label }}</label>
+        <button class="button button-secondary" type="submit">Save changes</button>
+    </form>
+    <form method="post" action="{% url 'delete_list' recipe_list.id %}" class="danger-zone">
+        {% csrf_token %}
+        <p>Deleting the list doesn't delete its recipes.</p>
+        <button class="button button-danger button-small" type="submit" data-confirm="Delete the list “{{ recipe_list.name }}”?">Delete list</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="{% get_static_prefix %}forms.js?v=1"></script>{% endblock %}
