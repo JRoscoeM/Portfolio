@@ -1,5 +1,8 @@
 # Daily Log: all-in-one organizer plan
 
+**Status: built.** Where the build differs from the plan: notes carry a `version` number for conflict checks, shopping
+items have `cleared_at` (which is what powers suggestions), and the recipe import passes `quantity` as one string.
+
 Daily Log goes from "habits and workouts" to the one place for the day: tasks, shopping, notes, habits, training.
 It's for daily personal use and it's a portfolio piece, so it has to be quick on a phone and look finished in guest mode.
 

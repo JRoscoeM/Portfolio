@@ -252,3 +252,15 @@
   margin-bottom: 14px;
 }
 
+
+/* Today's log sits above habits; History has a fourth tile. */
+.main-column {
+  display: grid;
+  align-content: start;
+  gap: 44px;
+  min-width: 0;
+}
+
+.summary-strip-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}

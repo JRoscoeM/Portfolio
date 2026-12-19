@@ -1,4 +1,4 @@
-// The History tab: past workouts and the 28-day habit grid.
+// The History tab: past workouts, the 28-day habit grid, and finished tasks.
 
 import { COLOR_OPTIONS } from "../core/constants.js";
 import { summaryMetric } from "../core/dom.js";
@@ -6,7 +6,27 @@ import { app } from "../core/store.js";
 import { calculateStreak, habitEntry, habitGoal, isHabitComplete, isHabitDue } from "../habits/schedule.js";
 import { localDateKey, shiftDate } from "../lib/dates.js";
 import { escapeHtml, formatDuration, formatNumber } from "../lib/format.js";
+import { dayLabel } from "../lib/months.js";
+import { entryList } from "../journal/entry-row.js";
 import { calculateWorkoutVolume, workoutSetCount } from "../training/helpers.js";
+
+function completedTasks(days) {
+  const from = localDateKey(shiftDate(new Date(), -(days - 1)));
+  return app.state.tasks
+    .filter((task) => task.kind === "task" && task.status === "done" && task.completedAt && localDateKey(new Date(task.completedAt)) >= from)
+    .sort((a, b) => String(b.completedAt).localeCompare(String(a.completedAt)));
+}
+
+function renderTaskHistory() {
+  const days = new Map();
+  completedTasks(14).forEach((task) => {
+    const day = localDateKey(new Date(task.completedAt));
+    days.set(day, [...(days.get(day) || []), task]);
+  });
+  document.getElementById("task-history").innerHTML = [...days].map(([day, tasks]) => `
+    <section class="month-day"><h3>${escapeHtml(dayLabel(day))}</h3>${entryList(tasks, "")}</section>`).join("")
+    || '<p class="empty-line">Nothing completed in the last two weeks.</p>';
+}
 
 export function renderHistory() {
   const workouts = [...app.state.workouts].sort((a, b) => new Date(b.startedAt || b.completedAt) - new Date(a.startedAt || a.completedAt));
@@ -14,9 +34,11 @@ export function renderHistory() {
   const bestStreak = app.state.habits.filter((habit) => !habitGoal(habit)).reduce((best, habit) => Math.max(best, calculateStreak(habit)), 0);
   document.getElementById("history-highlights").innerHTML = [
     summaryMetric("dumbbell", String(workouts.length), "Recent workouts", "coral"),
-    summaryMetric("weight", `${formatNumber(totalVolume)} lb`, "Recent volume", "gold"),
+    summaryMetric("weight", `${formatNumber(totalVolume)} ${app.state.profile.weightUnit}`, "Recent volume", "gold"),
     summaryMetric("flame", `${bestStreak} days`, "Best active streak", ""),
+    summaryMetric("list-checks", String(completedTasks(30).length), "Tasks done / 30 days", ""),
   ].join("");
+  renderTaskHistory();
 
   const history = document.getElementById("workout-history");
   history.innerHTML = workouts.length
@@ -28,7 +50,7 @@ export function renderHistory() {
           <article class="history-row">
             <time class="history-date" datetime="${escapeHtml(workout.startedAt || workout.completedAt)}"><strong>${date.getDate()}</strong>${new Intl.DateTimeFormat("en-US", { month: "short" }).format(date)}</time>
             <div class="history-main"><h3>${escapeHtml(workout.name || "Workout")}</h3><p>${exerciseCount} exercises · ${sets} sets · ${formatDuration(workout.durationSeconds)}</p></div>
-            <div class="history-volume"><strong>${formatNumber(calculateWorkoutVolume(workout))} lb</strong>volume</div>
+            <div class="history-volume"><strong>${formatNumber(calculateWorkoutVolume(workout))} ${escapeHtml(app.state.profile.weightUnit)}</strong>volume</div>
           </article>`;
       }).join("")
     : `<div class="empty-state"><p>No workouts logged yet.</p><button class="text-button" type="button" data-action="empty-workout">Start one</button></div>`;

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snake + Spotify</title>
+    <link rel="stylesheet" href="static/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  </head>
+  <body class="snake-page">
+    <header class="snake-hero">
+      <nav class="snake-topbar">
+        <a href="/index.html" class="snake-home-link">Back to Portfolio</a>
+        <span class="snake-topbar-status">Phase 1 | v1 Snake Game</span>
+      </nav>
+
+      <div class="snake-hero-copy">
+        <h1>The Arcade Snake Game with a Spotify-Connected Social Component</h1>
+        <p class="hero-summary">
+          # Still in Development #
+        </p>
+        <p class="hero-summary">
+          This project turns my original networked C# Snake game into a hosted room experience.
+          This page handles room setup, player identity, and music state while a dedicated real-time game
+          service will eventually run the authoritative multiplayer loop.
+        </p>
+        <div class="hero-actions">
+          <a href="#room-console" class="primary-action">Launch room console</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="snake-main">
+      <a href="snake-play.html">
+        <button onclick="">This is a fake buttton</button>
+      </a>
+      <section class="snake-grid">
+
+      </section>
+
+      <section id="room-console" class="snake-console">
+        <div class="snake-console-header">
+          <div>
+            <p class="eyebrow">Room console</p>
+            <h2>Prototype of the Control Panel</h2>
+          </div>
+        </div>
+
+        <div class="console-grid">
+          <article class="snake-panel">
+            <h3>Create a room</h3>
+            <form id="create-room-form" class="snake-form">
+              <label>
+                Host name
+                <input id="host-name" name="hostName" maxlength="24" placeholder="Roscoe" required />
+              </label>
+              <label>
+                Room name
+                <input id="room-name" name="roomName" maxlength="40" placeholder="Late night ladder" required />
+              </label>
+              <label>
+                Music mode
+                <select id="music-mode" name="musicMode">
+                  <option value="host-control">Host controls playback</option>
+                  <option value="ambient-only">Ambient presence only</option>
+                </select>
+              </label>
+              <button type="submit" class="primary-action primary-action-button">Create room</button>
+            </form>
+          </article>
+
+          <article class="snake-panel">
+            <h3>Join a room</h3>
+            <form id="join-room-form" class="snake-form">
+              <label>
+                Player name
+                <input id="player-name" name="playerName" maxlength="24" placeholder="Player two" required />
+              </label>
+              <label>
+                Room id
+                <input id="room-id" name="roomId" maxlength="12" placeholder="SNAKE-1234" required />
+              </label>
+              <button type="submit" class="secondary-action secondary-action-button">Join room</button>
+            </form>
+          </article>
+
+          <article class="snake-panel">
+            <h3>Spotify room state</h3>
+            <div id="spotify-status" class="spotify-status">
+              <p class="spotify-line">Connection: checking…</p>
+              <p class="spotify-line">Room mode: host-controlled listening</p>
+            </div>
+            <button id="refresh-status" class="ghost-button" type="button">Refresh status</button>
+          </article>
+        </div>
+
+        <div class="console-grid console-grid-lower">
+          <article class="snake-panel">
+            <h3>Latest room response</h3>
+            <pre id="room-output" class="snake-output">Waiting for room activity…</pre>
+          </article>
+
+          <article class="snake-panel">
+            <h3>Current room snapshot</h3>
+            <div id="room-summary" class="room-summary">
+              <p class="empty-state">Create or join a room to see the active lobby state.</p>
+            </div>
+          </article>
+
+          <article class="snake-panel">
+            <h3>Recent high scores</h3>
+            <div id="scoreboard" class="scoreboard">Loading scores…</div>
+          </article>
+        </div>
+
+        <div class="console-grid console-grid-lower console-grid-history">
+          <article class="snake-panel">
+            <h3>Log a match result</h3>
+            <form id="score-form" class="snake-form">
+              <label>
+                Player name
+                <input id="score-player-name" name="playerName" maxlength="24" placeholder="Roscoe" required />
+              </label>
+              <label>
+                Score
+                <input id="score-value" name="score" type="number" min="0" max="999" placeholder="18" required />
+              </label>
+              <label>
+                Room id
+                <input id="score-room-id" name="roomId" maxlength="12" placeholder="SNAKE-1234" />
+              </label>
+              <button type="submit" class="primary-action primary-action-button">Save match result</button>
+            </form>
+          </article>
+
+          <article class="snake-panel">
+            <h3>Recent match activity</h3>
+            <div id="match-history" class="match-history">Loading recent activity…</div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/snake.js"></script>
+  </body>
+</html>

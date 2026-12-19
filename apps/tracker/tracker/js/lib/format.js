@@ -24,6 +24,11 @@ export function formatNumber(value, maximumFractionDigits = 0) {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits }).format(Number(value) || 0);
 }
 
+// Organizer rows use real UUIDs, picked here so the screen can update before the server answers.
+export function makeUuid() {
+  return window.crypto.randomUUID();
+}
+
 export function makeId(prefix) {
   const value = window.crypto && window.crypto.randomUUID
     ? window.crypto.randomUUID()

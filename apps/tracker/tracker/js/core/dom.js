@@ -10,7 +10,6 @@ export const elements = {
   modeLabel: document.getElementById("mode-label"),
   guestBadge: document.getElementById("guest-badge"),
   guestBanner: document.getElementById("guest-banner"),
-  exitModeLabel: document.getElementById("exit-mode-label"),
   habitDialog: document.getElementById("habit-dialog"),
   habitForm: document.getElementById("habit-form"),
   routineDialog: document.getElementById("routine-dialog"),
@@ -19,6 +18,10 @@ export const elements = {
   exerciseCreateDialog: document.getElementById("exercise-create-dialog"),
   exerciseCreateForm: document.getElementById("exercise-create-form"),
   restTimer: document.getElementById("rest-timer"),
+  entryDialog: document.getElementById("entry-dialog"),
+  itemDialog: document.getElementById("item-dialog"),
+  quickDialog: document.getElementById("quick-dialog"),
+  moreDialog: document.getElementById("more-dialog"),
 };
 
 export function refreshIcons() {

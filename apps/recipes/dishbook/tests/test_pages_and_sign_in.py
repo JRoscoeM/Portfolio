@@ -122,13 +122,18 @@ class UrlPrefixTests(TestCase):
         response = self.client.get(reverse("recipe", args=[self.recipe.id]))
         html = response.content.decode()
         self.assertIn('href="/recipes/static/main.css?v=5"', html)
-        self.assertIn('src="/recipes/static/main.js?v=2"', html)
+        self.assertIn('src="/recipes/static/main.js?v=3"', html)
         self.assertIn(f'href="/recipes/recipe/{self.recipe.id}/cook/"', html)
         self.assertIn('href="/recipes/profile/cook/"', html)
         # No link may point outside /recipes/, or it would leave Group Cookbook when proxied by the portfolio.
         for attribute in ("href", "src", "action"):
             for value in re.findall(rf'{attribute}="(/[^"]*)"', html):
                 self.assertTrue(value.startswith("/recipes/"), f"{attribute}={value}")
+
+    def test_recipe_page_has_the_grocery_list_button(self):
+        html = self.client.get(reverse("recipe", args=[self.recipe.id])).content.decode()
+        # main.js fills in the link with the ingredients as currently scaled.
+        self.assertIn('id="grocery-link"', html)
 
     def test_old_root_urls_redirect_to_the_prefix(self):
         cases = {

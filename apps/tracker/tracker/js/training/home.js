@@ -39,7 +39,7 @@ export function renderTrainingHome() {
   const duration = recent.reduce((sum, workout) => sum + Number(workout.durationSeconds || 0), 0);
   document.getElementById("training-metrics").innerHTML = [
     trainingStat(recent.length, "Workouts"),
-    trainingStat(`${formatNumber(volume)} lb`, "Volume"),
+    trainingStat(`${formatNumber(volume)} ${app.state.profile.weightUnit}`, "Volume"),
     trainingStat(totalSets, "Working sets"),
     trainingStat(`${Math.round(duration / 3600)} hr`, "Training time"),
   ].join("");

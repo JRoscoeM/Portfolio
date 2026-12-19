@@ -17,7 +17,7 @@ require.cache[dbPath] = {
   exports: { getSql: () => (process.env.DATABASE_URL ? fakeSql : null) },
 };
 
-const authHandler = require("../api/tracker/auth");
+const authHandler = require("../api/_lib/routes/auth");
 
 function createResponse() {
   return {

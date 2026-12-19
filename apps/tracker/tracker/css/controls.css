@@ -93,3 +93,100 @@
   font-weight: 700;
 }
 
+
+/* Keyboard users always get a visible ring. */
+a:focus-visible,
+button:focus-visible,
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tabs {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs a {
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-soft);
+  text-decoration: none;
+}
+
+.tabs a.is-active {
+  border-bottom-color: var(--lime);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.narrow-column {
+  max-width: 760px;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.add-row > input[type="date"],
+.add-row > select {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.check-row input {
+  width: 17px;
+  min-height: 17px;
+  accent-color: var(--lime);
+}
+
+.empty-line {
+  padding: 12px 0;
+  color: var(--muted);
+}
+
+.quick-add {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 30;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--lime-ink);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.app-shell.is-hidden ~ .quick-add {
+  display: none;
+}
+
+.quick-types {
+  margin-bottom: 4px;
+}

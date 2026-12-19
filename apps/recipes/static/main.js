@@ -13,6 +13,7 @@
     const scaleFactorChip = document.getElementById("scale-factor-chip");
     const scaleError = document.getElementById("scale-error");
     const cookViewLink = document.getElementById("cook-view-link");
+    const groceryLink = document.getElementById("grocery-link");
     // The server renders the cook-view link with the site's URL prefix; keep that path and only swap the query.
     const cookViewPath = new URL(cookViewLink.getAttribute("href"), window.location.href).pathname;
     const servingsForm = document.getElementById("servings-scale-form");
@@ -153,7 +154,22 @@
         };
     }
 
+    // Hands the ingredients, as currently scaled, to Daily Log's grocery list. It shows them for review first.
+    function updateGroceryLink(scaledRecipe) {
+        if (!groceryLink) {
+            return;
+        }
+        const items = scaledRecipe.steps.flatMap((step) => step.ingredients).map((ingredient) => ({
+            name: ingredient.name,
+            quantity: [ingredient.scaledQuantityText, ingredient.unit].filter(Boolean).join(" "),
+        }));
+        const payload = { recipe: document.querySelector("h1").textContent.trim(), items };
+        groceryLink.href = `/tracker/#/shopping/import?data=${encodeURIComponent(JSON.stringify(payload))}`;
+        groceryLink.classList.toggle("is-hidden", !items.length);
+    }
+
     function renderIngredientList(scaledRecipe) {
+        updateGroceryLink(scaledRecipe);
         ingredientList.innerHTML = "";
 
         scaledRecipe.steps.forEach((step) => {

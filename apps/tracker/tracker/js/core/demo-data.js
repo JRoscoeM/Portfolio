@@ -1,6 +1,7 @@
 // The fake history guests get to poke at. Dates are relative to today so the demo never looks stale.
 
 import { COLOR_OPTIONS } from "./constants.js";
+import { buildOrganizerDemo } from "./demo-organizer.js";
 import { daysAgo, isoAgo } from "../lib/dates.js";
 
 export function buildDemoData() {
@@ -226,5 +227,6 @@ export function buildDemoData() {
     routines,
     exercises,
     workouts,
+    ...buildOrganizerDemo(),
   };
 }

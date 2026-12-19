@@ -1,6 +1,6 @@
 # Tracker Backend
 
-This is the server side of the habit and workout tracker (Daily Log). Anyone can sign in with Google or GitHub and gets a private account; a frontend-only guest demo needs no sign-in.
+This is the server side of Daily Log (tasks, shopping, notes, habits, workouts). Anyone can sign in with Google or GitHub and gets a private account; a frontend-only guest demo needs no sign-in.
 
 ## Accounts and privacy boundary
 
@@ -11,12 +11,12 @@ This is the server side of the habit and workout tracker (Daily Log). Anyone can
 - Every Neon query is scoped to the user id from the session cookie. The API never accepts a browser-supplied user id, and all data routes return `401` without a valid session.
 - Guest mode must use local/demo data in the browser and must not call any `/api/tracker/*` data route.
 - Missing `DATABASE_URL` or `TRACKER_SESSION_SECRET` fails closed with `503`. A provider without both its client id and secret is simply not offered.
-- There is no rate limiting, sign-up cap, or per-user storage limit. Add them before the tracker gets real traffic.
+- Signed-in writes are limited to 120 a minute per user (`429`), and each kind of row has a per-user cap (`409`). See `api/_lib/tracker-limits.js`. There's no sign-up cap.
 - New accounts start with the schema defaults (`America/Denver`, pounds, miles). There is no settings screen yet; change `tracker_users` directly.
 
 ## Neon setup
 
-1. Run [`db/migrations/001_tracker.sql`](../db/migrations/001_tracker.sql), then [`002_habit_intervals.sql`](../db/migrations/002_habit_intervals.sql), in the Neon SQL editor. Both are idempotent and separate from any other schema in the database.
+1. Run [`db/migrations/001_tracker.sql`](../db/migrations/001_tracker.sql), then [`002_habit_intervals.sql`](../db/migrations/002_habit_intervals.sql), then [`003_organizer.sql`](../db/migrations/003_organizer.sql), in the Neon SQL editor. **Run new migrations before deploying the code that needs them.** All are idempotent and separate from any other schema in the database.
 2. Add the values from [`.env.example`](../.env.example) to local development and to the Vercel project settings.
 3. Generate a session secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
 4. Create an OAuth client for at least one provider (below).
@@ -37,7 +37,7 @@ The seeded owner profile uses `America/Denver`, pounds, and miles. Strength is t
 
 ## API
 
-All payloads and responses use camelCase. Error responses have the shape `{ "error": "message" }` and do not expose database errors.
+Every route is served by `api/tracker/[resource].js`, which calls the matching handler in `api/_lib/routes/`. All payloads and responses use camelCase. Error responses have the shape `{ "error": "message" }` and do not expose database errors.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ All payloads and responses use camelCase. Error responses have the shape `{ "err
 | `GET` | `/api/tracker/auth?provider=google\|github` | Redirect to the provider's consent screen |
 | `GET` | `/api/tracker/auth?code=…&state=…` | OAuth callback; redirects to `/tracker/`, or `/tracker/?auth_error=<code>` on failure |
 | `DELETE` | `/api/tracker/auth` | Clear the session cookie |
-| `GET` | `/api/tracker/bootstrap` | Profile, habits and recent entries, exercise catalog, routines, and 12 recent workouts with sets |
+| `GET` | `/api/tracker/bootstrap` | Profile, habits and recent entries, exercise catalog, routines, workouts (the last 31 days, at least 12), journal entries, shopping items, and note summaries |
 | `GET` | `/api/tracker/habits` | List habits; `?includeArchived=true` is optional |
 | `POST` | `/api/tracker/habits` | Create a habit |
 | `PATCH` | `/api/tracker/habits?id=<uuid>` | Update a habit |
@@ -59,6 +59,19 @@ All payloads and responses use camelCase. Error responses have the shape `{ "err
 | `PATCH` | `/api/tracker/routines?id=<uuid>` | Rename a routine and replace its exercise list (same body as `POST`; each exercise may appear once) |
 | `GET` | `/api/tracker/workouts` | Workout history; use `?id=<uuid>` for nested details and `?limit=20` for summaries |
 | `POST` | `/api/tracker/workouts` | Atomically save a completed nested workout |
+| `GET`, `POST` | `/api/tracker/tasks` | List or create journal entries: `kind` (`task`/`event`/`note`), `content`, `status`, and either `logDate` or `logMonth` (`YYYY-MM`) |
+| `PATCH`, `DELETE` | `/api/tracker/tasks?id=<uuid>` | Edit or delete an entry, including `priority`, `dueDate`, `dueTime`, `calendarAddedFor` |
+| `POST` | `/api/tracker/tasks?action=migrate&id=<uuid>` | Mark an open entry `migrated` or `scheduled` and create its copy (`id`, `logDate` or `logMonth`, `status`) |
+| `GET`, `POST` | `/api/tracker/shopping` | List items, or add one item or `{ items: [...] }` (up to 100) |
+| `PATCH`, `DELETE` | `/api/tracker/shopping?id=<uuid>` | Edit, check off (`checked`), move between lists, or delete |
+| `POST` | `/api/tracker/shopping?action=clear&list=<list>` | Hide checked items; they're kept for suggestions |
+| `GET` | `/api/tracker/notes` | Note summaries; `?id=<uuid>` for one with its body, `?q=` for matching ids |
+| `POST` | `/api/tracker/notes` | Create a note (`title`, `body`, `tags`, `pinned`) |
+| `PATCH` | `/api/tracker/notes?id=<uuid>` | Save a note. `version` is required; a stale one returns `409` with the current note |
+| `DELETE` | `/api/tracker/notes?id=<uuid>` | Delete a note |
+| `GET` | `/api/tracker/export` | Everything the signed-in user has, as JSON |
+
+Organizer `POST`s accept a client-generated UUID as `id`, so the screen can update before the server answers.
 
 `GET /api/tracker/bootstrap?from=YYYY-MM-DD` controls the earliest habit-entry date returned. Without it, the API returns roughly 90 days.
 
@@ -161,5 +174,10 @@ Sets can also contain `durationSeconds`, `distance`, and `distanceUnit` (`mi` or
 - `tracker_exercises`: seeded strength, bodyweight, timed, and distance exercise catalog.
 - `tracker_routines` / `tracker_routine_exercises`: ordered templates and targets.
 - `tracker_workouts` / `tracker_workout_exercises` / `tracker_workout_sets`: completed session history, exercise snapshots, sets, reps, load, RPE, time, and distance.
+
+- `tracker_tasks`: journal entries, with `migrated_from` linking a copy to its original.
+- `tracker_shopping_items`: all three lists; `cleared_at` hides ticked items.
+- `tracker_notes`: Markdown notes with tags and a `version` counter.
+- `tracker_rate_limits`: write counts per user per minute.
 
 Child foreign keys include `user_id`, so records cannot be linked across accounts.

@@ -7,9 +7,9 @@ const {
   signInAs,
   useTestEnvironment,
 } = require("./helpers");
-const habitsHandler = require("../api/tracker/habits");
-const exercisesHandler = require("../api/tracker/exercises");
-const routinesHandler = require("../api/tracker/routines");
+const habitsHandler = require("../api/_lib/routes/habits");
+const exercisesHandler = require("../api/_lib/routes/exercises");
+const routinesHandler = require("../api/_lib/routes/routines");
 
 test("data routes only query the signed-in user's rows", async (t) => {
   useTestEnvironment(t);

@@ -1,0 +1,160 @@
+/* The rapid log, the period switcher, the migration review, and the calendar box. */
+.period-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.period-bar h2 {
+  min-width: 190px;
+  text-align: center;
+}
+
+.entry-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 12px 34px minmax(0, 1fr);
+  align-items: start;
+  border-bottom: 1px solid var(--border);
+}
+
+.entry-priority {
+  padding-top: 10px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.entry-bullet,
+.entry-body {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.entry-bullet {
+  min-height: 44px;
+  color: var(--lime);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.entry-bullet:disabled {
+  cursor: default;
+  color: var(--muted);
+}
+
+.entry-body {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 4px;
+  color: var(--text);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.entry-meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.entry-warning,
+.calendar-warning {
+  color: var(--gold);
+}
+
+.is-done .entry-content,
+.is-migrated .entry-content,
+.is-scheduled .entry-content {
+  color: var(--muted);
+}
+
+.is-dropped .entry-content {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.is-kind-note .entry-content {
+  color: var(--text-soft);
+}
+
+.review {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--gold);
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.review-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 0 14px 46px;
+}
+
+.review-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+}
+
+.review-date input {
+  width: auto;
+  min-height: 32px;
+  padding: 3px 8px;
+}
+
+.text-button.is-quiet {
+  color: var(--muted);
+}
+
+.review-link {
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.month-day {
+  margin-top: 20px;
+}
+
+.month-day h3 {
+  margin-bottom: 4px;
+  color: var(--text-soft);
+}
+
+.calendar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.calendar-box {
+  margin-top: 16px;
+}
+
+.calendar-box button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.calendar-box p {
+  margin-bottom: 4px;
+}

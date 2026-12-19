@@ -1,5 +1,5 @@
 // The live workout: starting it, editing sets, finishing it.
-// Heads up: an in-progress workout is only in memory. Refresh the page and it's gone.
+// The session is saved to localStorage as you go (draft.js), so a refresh doesn't lose it.
 
 import { apiFetch } from "../core/api.js";
 import { formatRepRange, persistGuestState, reloadOwnerData } from "../core/data.js";
@@ -7,11 +7,17 @@ import { elements, toast } from "../core/dom.js";
 import { app } from "../core/store.js";
 import { formatNumber, makeId } from "../lib/format.js";
 import { renderAll, switchView } from "../shell/render.js";
+import { clearDraft, saveDraft } from "./draft.js";
 import { renderTrainingHome } from "./home.js";
 import { startRestTimer, startWorkoutClock, stopRestTimer, stopWorkoutClock } from "./timers.js";
 import { renderActiveWorkout } from "./workout-view.js";
 
 export function startWorkout(routineId) {
+  if (app.activeWorkout) {
+    switchView("train");
+    toast("Finish or cancel the current workout first.", true);
+    return;
+  }
   const routine = app.state.routines.find((item) => item.id === routineId) || null;
   app.activeWorkout = {
     id: makeId("active"),
@@ -99,6 +105,7 @@ export function handleWorkoutInput(event) {
   } else {
     set[input.dataset.workoutField] = value;
   }
+  saveDraft();
 }
 
 export function addExerciseToWorkout(exerciseId) {
@@ -174,6 +181,7 @@ export function cancelWorkout() {
     return;
   }
   app.activeWorkout = null;
+  clearDraft();
   stopWorkoutClock();
   stopRestTimer();
   renderTrainingHome();
@@ -226,6 +234,7 @@ export async function finishWorkout() {
       await reloadOwnerData();
     }
     app.activeWorkout = null;
+    clearDraft();
     stopWorkoutClock();
     stopRestTimer();
     renderAll();

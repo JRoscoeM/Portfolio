@@ -102,6 +102,7 @@
                     {% endfor %}
                     {% endif %}
                 </ul>
+                <a id="grocery-link" class="button button-outline is-hidden">Add to grocery list</a>
             </section>
             {% if group_form %}
             <section class="panel" aria-labelledby="groups-heading">
@@ -263,5 +264,5 @@
 
 {% block scripts %}
 {{ base_recipe_payload|json_script:"recipe-base-data" }}
-<script src="{% get_static_prefix %}main.js?v=2"></script>
+<script src="{% get_static_prefix %}main.js?v=3"></script>
 {% endblock %}

@@ -6,7 +6,8 @@ import { buildDemoData } from "./demo-data.js";
 import { app } from "./store.js";
 import { calculateWorkoutVolume } from "../training/helpers.js";
 
-export const DEMO_STORAGE_KEY = "daily-log-guest-v1";
+const DEMO_STORAGE_KEY = "daily-log-guest-v2";
+const LEGACY_STORAGE_KEY = "daily-log-guest-v1";
 
 // Routine exercises carry a rep range; older data (and the guest demo) only has a single `targetReps`.
 function normalizeRepRange(exercise) {
@@ -55,13 +56,30 @@ export function normalizeState(data) {
     durationSeconds: Number(workout.durationSeconds || 0),
     totalVolume: Number(workout.totalVolume || calculateWorkoutVolume(workout)),
   }));
+  normalized.tasks = normalized.tasks || [];
+  normalized.shopping = normalized.shopping || [];
+  normalized.notes = normalized.notes || [];
   return normalized;
+}
+
+function readGuestData() {
+  const saved = window.localStorage.getItem(DEMO_STORAGE_KEY);
+  if (saved) {
+    return JSON.parse(saved);
+  }
+  const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+  // Guests from before the organizer keep their habits and workouts, and get demo data for the new sections.
+  return legacy ? { ...buildDemoData(), ...JSON.parse(legacy) } : buildDemoData();
+}
+
+export function clearGuestState() {
+  window.localStorage.removeItem(DEMO_STORAGE_KEY);
+  window.localStorage.removeItem(LEGACY_STORAGE_KEY);
 }
 
 export function loadGuestState() {
   try {
-    const saved = window.localStorage.getItem(DEMO_STORAGE_KEY);
-    return normalizeState(saved ? JSON.parse(saved) : buildDemoData());
+    return normalizeState(readGuestData());
   } catch (error) {
     console.warn("Could not load guest data", error);
     return normalizeState(buildDemoData());

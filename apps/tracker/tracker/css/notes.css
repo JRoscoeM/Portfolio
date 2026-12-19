@@ -1,0 +1,114 @@
+/* The notes list, editor, Markdown preview, and the pinned list on Today. */
+.notes-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 32px;
+  padding-top: 24px;
+}
+
+.notes-sidebar {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.note-list,
+.rail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-link {
+  display: block;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.note-link.is-active {
+  background: var(--surface-2);
+  border-left: 3px solid var(--lime);
+}
+
+.note-link svg {
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  color: var(--gold);
+}
+
+.note-editor {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.note-back {
+  display: none;
+}
+
+.note-title {
+  font-family: "Manrope", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.note-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.note-editor textarea {
+  min-height: 50vh;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.note-preview {
+  min-height: 50vh;
+  padding: 4px 2px;
+  overflow-wrap: anywhere;
+}
+
+.note-preview a {
+  color: var(--sky);
+}
+
+.note-preview pre {
+  padding: 12px;
+  overflow: auto;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+.note-preview blockquote {
+  margin: 0 0 1em;
+  padding-left: 14px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-soft);
+}
+
+.note-conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 5px;
+}
+
+.note-conflict p {
+  margin: 0;
+}
+
+.rail-list a {
+  display: block;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}

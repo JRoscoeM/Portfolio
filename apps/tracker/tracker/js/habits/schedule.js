@@ -58,6 +58,10 @@ export function isHabitDue(habit, date = new Date()) {
   if (habit.archivedAt) {
     return false;
   }
+  // Days before the habit existed don't count against it, unless something was logged back then.
+  if (habit.startDate && localDateKey(date) < String(habit.startDate).slice(0, 10) && !habitEntry(habit, localDateKey(date))) {
+    return false;
+  }
   const goal = habitGoal(habit);
   if (goal) {
     // Due until the window's goal is met; a day it was done on still counts as due so it shows as complete.
@@ -154,12 +158,15 @@ export function completionRate(habit, days = 7) {
       counted = 1;
       met = 1;
     }
+    const born = habit.startDate ? dayNumber(dateFromKey(habit.startDate)) : -Infinity;
     while (counted < 4) {
       start = shiftDate(start, -goal.days);
+      // A window that ended before the habit existed isn't a miss.
+      if (dayNumber(shiftDate(start, goal.days)) <= born) break;
       counted += 1;
       met += isGoalWindowMet(habit, goal, start) ? 1 : 0;
     }
-    return Math.round((met / counted) * 100);
+    return counted ? Math.round((met / counted) * 100) : 0;
   }
   let due = 0;
   let complete = 0;

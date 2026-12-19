@@ -1,9 +1,8 @@
 // Wires up the page. Most clicks are handled by one delegated listener that reads data-action,
 // so re-rendered buttons keep working without re-binding anything.
 
-import { loadGuestState, persistGuestState } from "../core/data.js";
+import { persistGuestState } from "../core/data.js";
 import { elements } from "../core/dom.js";
-import { app } from "../core/store.js";
 import { setHabitFilter } from "../habits/catalog.js";
 import { changeHabitValue, toggleHabit } from "../habits/entries.js";
 import {
@@ -17,8 +16,16 @@ import {
   syncHabitTargetField,
   toggleWeekday,
 } from "../habits/form.js";
-import { switchView } from "./render.js";
-import { exitCurrentMode, resetDemo, showApp } from "./session.js";
+import { toggleDone } from "../journal/actions.js";
+import { openEntryDialog, setupEntryDialog } from "../journal/dialog.js";
+import { journalActions, setupJournal } from "../journal/view.js";
+import { noteActions, setupNotes } from "../notes/view.js";
+import { setupImport } from "../shopping/import.js";
+import { setupShopping, shoppingActions } from "../shopping/view.js";
+import { exportData } from "./export.js";
+import { setupQuickAdd } from "./quick-add.js";
+import { applyRoute, switchView } from "./render.js";
+import { enterGuestMode, exitCurrentMode, resetDemo } from "./session.js";
 import {
   openExerciseCreateDialog,
   openExerciseDialog,
@@ -43,16 +50,11 @@ import {
   startWorkout,
   toggleWorkoutSet,
 } from "../training/workout.js";
-import { nextRoutine } from "../views/today.js";
+import { nextRoutine, setupToday } from "../views/today.js";
 
 export function setupStaticControls() {
-  document.getElementById("guest-login").addEventListener("click", () => {
-    app.mode = "guest";
-    app.state = loadGuestState();
-    showApp();
-  });
+  document.getElementById("guest-login").addEventListener("click", enterGuestMode);
 
-  document.getElementById("exit-mode").addEventListener("click", exitCurrentMode);
   document.getElementById("reset-demo").addEventListener("click", resetDemo);
   elements.habitForm.addEventListener("submit", saveHabit);
   elements.routineForm.addEventListener("submit", saveRoutine);
@@ -80,6 +82,27 @@ export function setupStaticControls() {
   document.addEventListener("click", handleDelegatedClick);
   document.addEventListener("input", handleWorkoutInput);
   window.addEventListener("beforeunload", persistGuestState);
+
+  window.addEventListener("hashchange", applyRoute);
+  setupToday();
+  setupJournal();
+  setupEntryDialog();
+  setupShopping();
+  setupImport();
+  setupNotes();
+  setupQuickAdd();
+
+  document.getElementById("more-button").addEventListener("click", () => elements.moreDialog.showModal());
+  elements.moreDialog.addEventListener("click", (event) => {
+    if (event.target.closest("button, a")) elements.moreDialog.close();
+  });
+  document.querySelectorAll("[data-export]").forEach((button) => button.addEventListener("click", exportData));
+  document.querySelectorAll("[data-exit]").forEach((button) => button.addEventListener("click", exitCurrentMode));
+
+  document.querySelector("[data-skip]").addEventListener("click", (event) => {
+    event.preventDefault();
+    document.getElementById("workspace").focus();
+  });
 
   buildWeekdayPicker();
   buildColorPicker();
@@ -116,7 +139,19 @@ function handleDelegatedClick(event) {
   }
 }
 
+const organizerActions = {
+  ...journalActions,
+  ...shoppingActions,
+  ...noteActions,
+  "toggle-entry": ({ id }) => toggleDone(id),
+  "edit-entry": ({ id }) => openEntryDialog(id),
+};
+
 function handleAction(action, data) {
+  if (organizerActions[action]) {
+    organizerActions[action](data);
+    return;
+  }
   switch (action) {
     case "new-habit":
       openHabitDialog();

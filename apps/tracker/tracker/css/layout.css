@@ -138,3 +138,32 @@
   border-bottom: 1px solid var(--border);
 }
 
+
+/* "More" only exists on the phone's bottom bar. */
+.primary-nav .nav-more {
+  display: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 12px;
+  z-index: 120;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.workspace:focus {
+  outline: none;
+}
+
+.more-menu {
+  display: grid;
+  gap: 4px;
+}

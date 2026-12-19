@@ -3,6 +3,7 @@
 import { refreshIcons } from "../core/dom.js";
 import { app } from "../core/store.js";
 import { escapeHtml } from "../lib/format.js";
+import { saveDraft } from "./draft.js";
 import { updateWorkoutClock } from "./timers.js";
 
 export function renderActiveWorkout() {
@@ -30,6 +31,7 @@ export function renderActiveWorkout() {
     </div>`;
   updateWorkoutClock();
   refreshIcons();
+  saveDraft();
 }
 
 function renderWorkoutExercise(exercise, exerciseIndex) {

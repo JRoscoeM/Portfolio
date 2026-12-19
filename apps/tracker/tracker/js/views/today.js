@@ -1,4 +1,4 @@
-// The Today dashboard.
+// The Today dashboard: today's log first, then habits, with the rest down the side.
 
 import { COLOR_OPTIONS } from "../core/constants.js";
 import { summaryMetric } from "../core/dom.js";
@@ -13,7 +13,10 @@ import {
 } from "../habits/schedule.js";
 import { localDateKey, shiftDate } from "../lib/dates.js";
 import { escapeHtml, formatNumber } from "../lib/format.js";
-import { calculateWorkoutVolume } from "../training/helpers.js";
+import { addEntry } from "../journal/actions.js";
+import { entryList } from "../journal/entry-row.js";
+import { entriesForDay, parseRapid, reviewQueue } from "../journal/rules.js";
+import { noteTitle, sortedNotes } from "../notes/list.js";
 
 export function renderToday() {
   const today = new Date();
@@ -25,16 +28,20 @@ export function renderToday() {
 
   const dueHabits = app.state.habits.filter((habit) => isHabitDue(habit, today));
   const completed = dueHabits.filter((habit) => isHabitComplete(habit, habitEntry(habit))).length;
+  const todayKey = localDateKey(today);
+  const todaysTasks = app.state.tasks.filter((task) => task.kind === "task" && task.logDate === todayKey && ["open", "done"].includes(task.status));
   const weekStart = shiftDate(today, -6);
   const recentWorkouts = app.state.workouts.filter((workout) => new Date(workout.startedAt || workout.completedAt) >= weekStart);
-  const recentVolume = recentWorkouts.reduce((total, workout) => total + calculateWorkoutVolume(workout), 0);
 
   document.getElementById("summary-strip").innerHTML = [
+    summaryMetric("list-checks", `${todaysTasks.filter((task) => task.status === "done").length}/${todaysTasks.length}`, "Tasks done", "gold"),
     summaryMetric("circle-check-big", `${completed}/${dueHabits.length}`, "Habits complete", ""),
-    summaryMetric("dumbbell", String(recentWorkouts.length), "Workouts / 7 days", "coral"),
-    summaryMetric("trending-up", `${formatNumber(recentVolume)} lb`, "7-day volume", "gold"),
+    summaryMetric("dumbbell", String(recentWorkouts.length), "Workouts this week", "coral"),
   ].join("");
 
+  renderTodayLog(todayKey);
+  renderGroceries();
+  renderPinnedNotes();
   renderTodayHabits(dueHabits);
   renderNextSession();
   renderWeekActivity();
@@ -71,6 +78,45 @@ function renderTodayHabits(habits) {
         ${habit.trackingType === "boolean" ? "" : progress}
       </article>`;
   }).join("");
+}
+
+function renderTodayLog(todayKey) {
+  document.getElementById("today-entries").innerHTML = entryList(entriesForDay(app.state.tasks, todayKey), "Nothing logged yet today.");
+  const waiting = reviewQueue(app.state.tasks, todayKey).length;
+  const link = document.getElementById("today-review");
+  link.classList.toggle("is-hidden", !waiting);
+  link.textContent = `> ${waiting} to migrate`;
+}
+
+function renderGroceries() {
+  const open = (list) => app.state.shopping.filter((item) => item.list === list && !item.checkedAt && !item.clearedAt);
+  const groceries = open("groceries");
+  const preview = groceries.slice(0, 4).map((item) => item.name).join(" · ");
+  document.getElementById("today-groceries").innerHTML = `
+    <a class="rail-card" href="#/shopping/groceries">
+      <strong>${groceries.length} item${groceries.length === 1 ? "" : "s"} to get</strong>
+      <span>${escapeHtml(preview || "The list is empty.")}${groceries.length > 4 ? ` +${groceries.length - 4}` : ""}</span>
+    </a>
+    <p class="rail-counts"><a href="#/shopping/buy">Buy it: ${open("buy").length}</a> <a href="#/shopping/think">Think about it: ${open("think").length}</a></p>`;
+}
+
+function renderPinnedNotes() {
+  const pinned = sortedNotes(app.state.notes).filter((note) => note.pinned && !note.archived).slice(0, 5);
+  document.getElementById("today-notes").innerHTML = pinned.length
+    ? `<ul class="rail-list">${pinned.map((note) => `<li><a href="#/notes/${escapeHtml(note.id)}">${escapeHtml(noteTitle(note))}</a></li>`).join("")}</ul>`
+    : '<p class="empty-line">Pin a note to keep it here.</p>';
+}
+
+export function setupToday() {
+  document.getElementById("today-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = document.getElementById("today-input");
+    const entry = parseRapid(input.value);
+    if (!entry.content) return;
+    addEntry({ ...entry, logDate: localDateKey() });
+    input.value = "";
+    input.focus();
+  });
 }
 
 // Routines rotate: whatever comes after the one you did last.
