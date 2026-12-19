@@ -37,11 +37,11 @@
     },
     {
       "source": "/tracker/:path(.*)",
-      "destination": "https://REPLACE-WITH-TRACKER-DOMAIN.invalid/tracker/:path"
+      "destination": "https://daily-log-ebon.vercel.app/tracker/:path"
     },
     {
       "source": "/api/tracker/:path(.*)",
-      "destination": "https://REPLACE-WITH-TRACKER-DOMAIN.invalid/api/tracker/:path"
+      "destination": "https://daily-log-ebon.vercel.app/api/tracker/:path"
     }
   ]
 }
