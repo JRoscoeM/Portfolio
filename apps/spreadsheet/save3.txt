@@ -1,4 +1,0 @@
-{
-  "Cells": {},
-  "Version": "default"
-}

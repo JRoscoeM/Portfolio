@@ -2,8 +2,7 @@
 
 The seed fixture names its author by username, so this account must exist before ``loaddata``
 runs. It stands in for Roscoe Moedl, who collected the recipes; each recipe's description credits
-the cook it was adapted from. In production the recipes belong to Roscoe's real (Google sign-in)
-account instead: see the clean_seed_data command.
+the cook it was adapted from.
 """
 
 from django.contrib.auth.models import User

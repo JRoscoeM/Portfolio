@@ -23,12 +23,25 @@
       "source": "/recipes",
       "destination": "/recipes/",
       "permanent": true
+    },
+    {
+      "source": "/tracker",
+      "destination": "/tracker/",
+      "permanent": false
     }
   ],
   "rewrites": [
     {
       "source": "/recipes/:path(.*)",
       "destination": "https://dishbook-recipes.vercel.app/recipes/:path"
+    },
+    {
+      "source": "/tracker/:path(.*)",
+      "destination": "https://REPLACE-WITH-TRACKER-DOMAIN.invalid/tracker/:path"
+    },
+    {
+      "source": "/api/tracker/:path(.*)",
+      "destination": "https://REPLACE-WITH-TRACKER-DOMAIN.invalid/api/tracker/:path"
     }
   ]
 }

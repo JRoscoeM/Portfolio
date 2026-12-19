@@ -1,0 +1,6 @@
+# Keeps repo-only files off the live site. Anything not listed here is publicly downloadable.
+/tests/
+/docs/
+/db/
+*.md
+.env*
