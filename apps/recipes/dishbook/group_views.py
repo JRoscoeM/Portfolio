@@ -57,7 +57,13 @@ def _share_links(request, invitation):
     link = public_url(request, reverse("accept_invitation", args=[invitation.token]))
     inviter = request.user.get_full_name() or request.user.username
     subject = f"Join “{invitation.group.name}” on Group Cookbook"
-    body = f"{inviter} invited you to the “{invitation.group.name}” cookbook. Join here: {link}"
+    # Plain text is all mailto: and sms: can carry, so the recipient's app decides whether the link
+    # is clickable. Apps turn a URL into a link most reliably when it stands alone on its own line.
+    body = (
+        f"{inviter} invited you to the “{invitation.group.name}” cookbook on Group Cookbook.\n\n"
+        f"Join here:\n{link}\n\n"
+        "The link works once and expires in 14 days."
+    )
     contact = invitation.contact
     return {
         "link": link,

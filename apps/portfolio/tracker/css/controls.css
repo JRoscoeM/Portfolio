@@ -1,0 +1,95 @@
+/* Buttons and section headings. */
+.section-kicker {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.button,
+.icon-button,
+.text-button,
+.habit-check,
+.stepper-button,
+.set-check,
+.remove-set,
+.routine-start,
+.exercise-option {
+  cursor: pointer;
+}
+
+.button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.button-primary {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+.button-primary:hover {
+  background: #c6fa68;
+}
+
+.button-secondary {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.button-secondary:hover {
+  border-color: var(--muted);
+}
+
+.button-danger {
+  border-color: rgba(255, 120, 111, 0.35);
+  background: transparent;
+  color: var(--danger);
+}
+
+.icon-button {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  flex: 0 0 38px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+.icon-button:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+}
+
+.icon-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.text-button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--lime);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+

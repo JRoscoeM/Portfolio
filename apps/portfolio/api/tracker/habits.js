@@ -1,3 +1,4 @@
+// Habit CRUD. DELETE archives, so history survives.
 const { getTrackerServices, noStore, requireUser } = require("../_lib/tracker-auth");
 const {
   cleanText,

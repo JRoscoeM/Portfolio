@@ -1,0 +1,117 @@
+/* Sign-in screen and branding. */
+.access-screen {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 32px clamp(20px, 5vw, 72px);
+  background:
+    linear-gradient(90deg, transparent 49.9%, rgba(255, 255, 255, 0.025) 50%, transparent 50.1%),
+    var(--bg);
+}
+
+.back-link {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-soft);
+  text-decoration: none;
+}
+
+.back-link svg {
+  width: 17px;
+}
+
+.access-panel {
+  width: min(100%, 520px);
+  align-self: center;
+  justify-self: center;
+  padding: clamp(28px, 5vw, 48px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand-lockup-large {
+  margin-bottom: 64px;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+.brand-mark svg {
+  width: 21px;
+}
+
+.brand-name,
+.brand-subtitle {
+  margin: 0;
+}
+
+.brand-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.brand-subtitle {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.access-copy h1 {
+  max-width: 420px;
+  margin-bottom: 16px;
+  font-size: clamp(2.25rem, 8vw, 4.35rem);
+}
+
+.access-copy > p:last-child {
+  max-width: 390px;
+  color: var(--text-soft);
+  font-size: 1.05rem;
+}
+
+.access-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-top: 32px;
+}
+
+.access-actions .button {
+  text-decoration: none;
+}
+
+.guest-note {
+  justify-self: center;
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.field > span,
+.fieldset-reset > legend {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+

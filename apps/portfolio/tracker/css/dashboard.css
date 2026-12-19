@@ -1,0 +1,254 @@
+/* Today view: summary tiles, habit rows, week chart, empty states. */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+}
+
+.summary-metric {
+  min-height: 118px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 4px;
+}
+
+.summary-metric + .summary-metric {
+  padding-left: 28px;
+  border-left: 1px solid var(--border);
+}
+
+.metric-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--lime);
+}
+
+.metric-icon.coral {
+  color: var(--coral);
+}
+
+.metric-icon.gold {
+  color: var(--gold);
+}
+
+.metric-icon svg {
+  width: 18px;
+}
+
+.metric-value,
+.metric-label {
+  margin: 0;
+}
+
+.metric-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.metric-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
+  gap: 44px;
+  padding-top: 36px;
+}
+
+.content-section {
+  min-width: 0;
+}
+
+.section-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.section-heading-row .section-kicker {
+  margin-bottom: 4px;
+}
+
+.section-icon {
+  width: 20px;
+  color: var(--coral);
+}
+
+.habit-list {
+  border-top: 1px solid var(--border);
+}
+
+.habit-row {
+  position: relative;
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.habit-check {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+}
+
+.habit-check:hover {
+  border-color: var(--habit-color, var(--lime));
+}
+
+.habit-row.is-complete .habit-check {
+  border-color: var(--habit-color, var(--lime));
+  background: var(--habit-color, var(--lime));
+  color: #13150f;
+}
+
+.habit-check svg {
+  width: 17px;
+  stroke-width: 3;
+}
+
+.habit-main {
+  min-width: 0;
+}
+
+.habit-name,
+.habit-meta {
+  margin: 0;
+}
+
+.habit-name {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.habit-row.is-complete .habit-name {
+  color: var(--text-soft);
+  text-decoration: line-through;
+}
+
+.habit-meta {
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+
+.habit-progress {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stepper-button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.stepper-button svg {
+  width: 14px;
+}
+
+.progress-value {
+  min-width: 66px;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.right-rail {
+  display: grid;
+  align-content: start;
+  gap: 44px;
+}
+
+.next-session-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--coral);
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.next-session-card h3 {
+  margin-bottom: 5px;
+}
+
+.next-session-card p {
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.next-session-card .button {
+  width: 100%;
+}
+
+.week-activity {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.week-day {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+}
+
+.week-bar {
+  width: 100%;
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.week-bar-fill {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 1px;
+  background: var(--lime);
+}
+
+.empty-state {
+  padding: 28px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty-state p {
+  margin-bottom: 14px;
+}
+

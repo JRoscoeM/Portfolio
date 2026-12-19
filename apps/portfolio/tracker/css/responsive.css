@@ -1,0 +1,228 @@
+/* Every breakpoint, in one place. Keep this file loaded last. */
+@media (max-width: 980px) {
+  .dashboard-grid,
+  .history-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .right-rail {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .routine-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --sidebar-width: 0px;
+  }
+
+  body {
+    padding-bottom: 70px;
+  }
+
+  .app-shell {
+    display: block;
+  }
+
+  .sidebar {
+    inset: auto 0 0;
+    width: 100%;
+    height: 66px;
+    display: block;
+    padding: 7px 10px max(7px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    border-right: 0;
+  }
+
+  .sidebar > .brand-lockup,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .primary-nav {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    margin: 0;
+  }
+
+  .nav-item {
+    min-height: 50px;
+    display: grid;
+    justify-items: center;
+    gap: 1px;
+    padding: 5px;
+    font-size: 0.65rem;
+  }
+
+  .nav-item svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .workspace {
+    margin-left: 0;
+    padding: 0 18px 36px;
+  }
+
+  .guest-banner {
+    margin-inline: -18px;
+  }
+
+  .view-header {
+    min-height: 124px;
+    align-items: flex-end;
+    padding-top: 28px;
+  }
+
+  .view-header .button {
+    min-width: 42px;
+    padding-inline: 11px;
+  }
+
+  .view-header .button svg + * {
+    display: none;
+  }
+
+  .summary-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-metric {
+    min-height: 78px;
+    padding: 14px 0;
+  }
+
+  .summary-metric + .summary-metric {
+    padding-left: 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .dashboard-grid,
+  .history-grid {
+    gap: 36px;
+    padding-top: 28px;
+  }
+
+  .right-rail {
+    grid-template-columns: 1fr;
+  }
+
+  .habit-catalog,
+  .routine-list {
+    grid-template-columns: 1fr;
+  }
+
+  .training-metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 0;
+  }
+
+  .training-stat:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .workout-header {
+    margin-inline: -18px;
+    padding-inline: 18px;
+  }
+
+  .workout-header-actions .button-secondary span {
+    display: none;
+  }
+
+  .set-table th:nth-child(4),
+  .set-table td:nth-child(4) {
+    display: none;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .field-grid,
+  .field-grid-three {
+    grid-template-columns: 1fr;
+  }
+
+  .access-screen {
+    padding: 22px 16px;
+  }
+
+  .access-panel {
+    padding: 26px 22px;
+  }
+
+  .brand-lockup-large {
+    margin-bottom: 44px;
+  }
+
+  .access-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .rest-timer {
+    right: 14px;
+    bottom: 82px;
+  }
+}
+
+@media (max-width: 430px) {
+  .habit-row {
+    grid-template-columns: 42px minmax(0, 1fr);
+    padding-block: 9px;
+  }
+
+  .habit-progress {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .history-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .history-volume {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .heat-grid {
+    grid-template-columns: repeat(14, 9px);
+  }
+
+  .heat-cell {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+@media (max-width: 520px) {
+  .exercise-choice-row {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+
+  .exercise-choice-row .exercise-choice {
+    flex-basis: 100%;
+  }
+
+  .exercise-choice-row .rep-range-inputs {
+    padding: 0 12px 10px 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

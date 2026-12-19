@@ -1,3 +1,4 @@
+// Input validation, unit conversion, and row-to-JSON mapping for the tracker routes.
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -79,6 +80,7 @@ function finiteNumber(value, { minimum = -Infinity, maximum = Infinity, integer 
   return number;
 }
 
+// The database only stores kilograms and meters. Convert on the way in and on the way out.
 function poundsToKilograms(value, unit) {
   return value === null ? null : unit === "lb" ? value * 0.45359237 : value;
 }

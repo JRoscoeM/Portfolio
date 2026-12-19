@@ -1,0 +1,95 @@
+/* History tab. */
+.history-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.75fr);
+  gap: 44px;
+  padding-top: 36px;
+}
+
+.workout-history {
+  border-top: 1px solid var(--border);
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 82px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-date {
+  display: grid;
+  justify-items: center;
+  color: var(--muted);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+}
+
+.history-date strong {
+  color: var(--text);
+  font-family: "Manrope", sans-serif;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.history-main h3,
+.history-main p {
+  margin: 0;
+}
+
+.history-main p,
+.history-volume {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.history-volume {
+  text-align: right;
+}
+
+.history-volume strong {
+  display: block;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.habit-history {
+  display: grid;
+  gap: 16px;
+}
+
+.consistency-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.consistency-row p {
+  overflow: hidden;
+  margin: 0;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heat-grid {
+  display: grid;
+  grid-template-columns: repeat(14, 11px);
+  gap: 3px;
+}
+
+.heat-cell {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+
+.heat-cell.is-done {
+  background: var(--habit-color, var(--lime));
+}
+

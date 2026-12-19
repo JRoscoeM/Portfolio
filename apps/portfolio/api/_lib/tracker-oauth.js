@@ -1,3 +1,4 @@
+// Google and GitHub sign-in (authorization code + PKCE).
 const crypto = require("node:crypto");
 const { cookieSecurityAttribute, parseCookies } = require("./tracker-auth");
 const { OWNER_ID } = require("./tracker-users");

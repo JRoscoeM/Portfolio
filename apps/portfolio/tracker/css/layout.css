@@ -1,0 +1,140 @@
+/* App shell: sidebar, workspace, view headers. */
+.app-shell {
+  min-height: 100vh;
+  display: block;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 14px 18px;
+  border-right: 1px solid var(--border);
+  background: var(--sidebar);
+}
+
+.sidebar > .brand-lockup {
+  padding: 0 8px;
+}
+
+.primary-nav {
+  display: grid;
+  gap: 4px;
+  margin-top: 52px;
+}
+
+.nav-item {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-soft);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-item svg {
+  width: 19px;
+  height: 19px;
+}
+
+.nav-item:hover,
+.nav-item:focus-visible {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.nav-item.is-active {
+  background: var(--lime);
+  color: var(--lime-ink);
+  font-weight: 700;
+}
+
+.nav-item-muted {
+  min-height: 38px;
+  padding-block: 7px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.sidebar-footer {
+  display: grid;
+  gap: 3px;
+  margin-top: auto;
+}
+
+.guest-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 8px 12px;
+  padding: 9px 10px;
+  border: 1px solid rgba(120, 189, 232, 0.34);
+  border-radius: 5px;
+  color: var(--sky);
+  font-size: 0.78rem;
+}
+
+.guest-badge svg {
+  width: 16px;
+}
+
+.workspace {
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  padding: 0 clamp(22px, 4vw, 64px) 64px;
+}
+
+.guest-banner {
+  width: min(100%, 1260px);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 auto;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(120, 189, 232, 0.28);
+  color: var(--sky);
+  font-size: 0.77rem;
+}
+
+.guest-banner div {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.guest-banner span {
+  color: var(--muted);
+}
+
+.view {
+  display: none;
+  width: min(100%, 1260px);
+  margin: 0 auto;
+}
+
+.view.is-active {
+  display: block;
+}
+
+.view-header {
+  min-height: 148px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 40px 0 28px;
+  border-bottom: 1px solid var(--border);
+}
+

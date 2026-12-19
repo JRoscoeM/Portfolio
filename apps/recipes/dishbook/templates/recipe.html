@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static recipe_format %}
 
 {% block title %}{{ recipe.title }} - Group Cookbook{% endblock %}
 
@@ -28,15 +28,15 @@
             <dl class="recipe-stats">
                 <div class="recipe-stat">
                     <dt>Prep</dt>
-                    <dd>{{ recipe.prep_time_minutes }} min</dd>
+                    <dd>{{ recipe.prep_time_minutes|duration }}</dd>
                 </div>
                 <div class="recipe-stat">
                     <dt>Cook</dt>
-                    <dd>{{ recipe.cook_time_minutes }} min</dd>
+                    <dd>{{ recipe.cook_time_minutes|duration }}</dd>
                 </div>
                 <div class="recipe-stat">
                     <dt>Total</dt>
-                    <dd>{{ recipe.total_time }} min</dd>
+                    <dd>{{ recipe.total_time|duration }}</dd>
                 </div>
                 <div class="recipe-stat">
                     <dt>Serves</dt>

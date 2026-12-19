@@ -1,3 +1,4 @@
+// Neon client, or null when DATABASE_URL isn't set.
 const { neon } = require("@neondatabase/serverless");
 
 function getSql() {

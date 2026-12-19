@@ -7,7 +7,7 @@ The Vercel-hosted portfolio site: static pages at the project root plus serverle
 | Path | What it is |
 | --- | --- |
 | `index.html`, `static/` | Home page, its script, styles, and profile images |
-| `tracker/` | Daily Log, the habit and workout tracker (served at `/tracker/`) |
+| `tracker/` | Daily Log, the habit and workout tracker (served at `/tracker/`); see [tracker/README.md](tracker/README.md) |
 | `vercel.json` | Headers for the WebAssembly build, and the proxy that serves Group Cookbook (`apps/recipes`, its own Vercel project) at `/recipes/` |
 | `A7.html`, `A7.js`, `A7.wasm`, `qtloader.js` | Sprite Editor WebAssembly build (served at `/A7.html`); built from `apps/sprite-editor` |
 | `snake.html`, `snake.js`, `snake-play.html`, `snake-play.js` | Snake + Spotify room console (in development) |
@@ -16,7 +16,7 @@ The Vercel-hosted portfolio site: static pages at the project root plus serverle
 | `api/_lib/` | Shared server-side helpers; not deployed as routes |
 | `db/` | SQL: `migrations/001_tracker.sql` (tracker) and `snake-schema.sql` (Snake) |
 | `docs/` | `TRACKER.md` and the Snake docs in `docs/snake/` |
-| `tests/` | Node test suite for the tracker API |
+| `tests/` | Node test suite for the tracker API and habit scheduling |
 
 Page and asset paths at the project root are public URLs, so moving them changes the live site.
 
@@ -24,7 +24,7 @@ Page and asset paths at the project root are public URLs, so moving them changes
 
 ```bash
 npm install
-npm test          # tracker API tests
+npm test          # tracker tests
 npm run check     # syntax check + tests
 ```
 

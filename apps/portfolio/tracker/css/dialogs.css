@@ -1,0 +1,327 @@
+/* Modals, form fields, and the exercise pickers. */
+.modal {
+  width: min(calc(100% - 28px), 540px);
+  max-height: min(86vh, 760px);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.modal-wide {
+  width: min(calc(100% - 28px), 680px);
+}
+
+.modal::backdrop {
+  background: rgba(6, 7, 5, 0.76);
+  backdrop-filter: blur(3px);
+}
+
+.modal > form,
+.modal:not(:has(> form)) {
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.field {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field-grid-three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  outline: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(183, 237, 85, 0.12);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #676d63;
+}
+
+.inline-fields {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 8px;
+}
+
+.fieldset-reset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.schedule-mode {
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.schedule-mode button {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.interval-fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.interval-fields input {
+  width: 72px;
+}
+
+.schedule-hint {
+  margin-top: 8px;
+}
+
+.weekday-picker {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.weekday-button {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.weekday-button.is-active {
+  border-color: var(--lime);
+  background: rgba(183, 237, 85, 0.12);
+  color: var(--lime);
+}
+
+.color-picker {
+  display: flex;
+  gap: 10px;
+}
+
+.color-swatch {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 0 0 2px var(--surface);
+  cursor: pointer;
+}
+
+.color-swatch.is-active {
+  border-color: var(--surface);
+  box-shadow: 0 0 0 2px var(--swatch);
+}
+
+.form-message {
+  min-height: 20px;
+  margin: 5px 0 0;
+  color: var(--danger);
+  font-size: 0.78rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-spacer {
+  flex: 1;
+}
+
+.exercise-picker,
+.exercise-library {
+  max-height: 310px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.exercise-choice,
+.exercise-option {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.exercise-choice:last-child,
+.exercise-option:last-child {
+  border-bottom: 0;
+}
+
+.exercise-choice input {
+  width: 17px;
+  min-height: 17px;
+  accent-color: var(--lime);
+}
+
+.exercise-choice-text,
+.exercise-option-text {
+  min-width: 0;
+}
+
+.exercise-choice strong,
+.exercise-choice span,
+.exercise-option strong,
+.exercise-option span {
+  display: block;
+}
+
+.exercise-choice span,
+.exercise-option span {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.exercise-option {
+  width: 100%;
+}
+
+.exercise-option:hover {
+  background: var(--surface-2);
+}
+
+.exercise-option:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.exercise-option:disabled:hover {
+  background: transparent;
+}
+
+.exercise-option-status {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.rep-range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.rep-range-inputs input {
+  min-width: 0;
+  width: 100%;
+}
+
+.picker-hint {
+  margin-bottom: 8px;
+}
+
+.exercise-choice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.exercise-choice-row:last-child {
+  border-bottom: 0;
+}
+
+.exercise-choice-row.is-selected {
+  background: var(--surface-2);
+}
+
+.exercise-choice-row.is-last-selected {
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.exercise-choice-row .exercise-choice {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.exercise-choice-row .rep-range-inputs {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+}
+
+.exercise-choice-row .rep-range-inputs input {
+  width: 46px;
+  min-height: 32px;
+  padding: 4px 6px;
+}
+
+.picker-create-button {
+  margin-top: 10px;
+}
+
+.search-field {
+  position: relative;
+  display: block;
+  margin-bottom: 14px;
+}
+
+.search-field svg {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 17px;
+  color: var(--muted);
+}
+
+.search-field input {
+  padding-left: 39px;
+}
+

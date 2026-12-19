@@ -1,3 +1,4 @@
+// Signed session cookies. Every data route calls requireUser before touching the database.
 const crypto = require("node:crypto");
 const { getSql } = require("./db");
 

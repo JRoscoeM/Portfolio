@@ -105,7 +105,7 @@ class InvitationTests(GroupTestCase):
         link = f"https://www.roscoemoedl.com/recipes/invite/{invitation.token}/"
         self.assertIn(f'value="{link}"', page)
         mailto = unquote(re.search(r'href="(mailto:aunt%40example.com\?[^"]*)"', page).group(1))
-        self.assertIn(link, mailto)
+        self.assertIn(f"\n{link}\n", mailto)  # On a line of its own, so mail apps make it a link.
         self.assertIn("Join “Family” on Group Cookbook", mailto)
         sms = unquote(re.search(r'href="(sms:%2B15551234567\?&amp;body=[^"]*)"', page).group(1))
         self.assertIn(f"/recipes/invite/{texted.token}/", sms)
