@@ -8,6 +8,7 @@ import { app } from "../core/store.js";
 import { send } from "../core/sync.js";
 import { makeUuid } from "../lib/format.js";
 import { navigate } from "../shell/render.js";
+import { continueList, formatEdit } from "./format.js";
 import { renderNoteList } from "./list.js";
 import { renderMarkdown } from "./markdown.js";
 
@@ -205,7 +206,39 @@ function removeNote(session) {
   else session.chain = session.chain.then(() => send("DELETE", `${API}?id=${session.id}`)).catch((error) => toast(error.message, true));
 }
 
+// Goes through insertText so Ctrl+Z still works.
+function applyEdit({ from, to, insert, selectStart, selectEnd }) {
+  const body = byId("note-body");
+  body.focus();
+  body.setSelectionRange(from, to);
+  const typed = insert ? document.execCommand("insertText", false, insert) : document.execCommand("delete");
+  if (!typed) {
+    body.setRangeText(insert, from, to);
+    edited();
+  }
+  body.setSelectionRange(selectStart, selectEnd);
+}
+
+function setupFormatting() {
+  const body = byId("note-body");
+  document.querySelectorAll("[data-format]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!open) return;
+      if (body.classList.contains("is-hidden")) setPreview(false);
+      applyEdit(formatEdit(body.value, body.selectionStart, body.selectionEnd, button.dataset.format));
+    });
+  });
+  body.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+    const edit = continueList(body.value, body.selectionStart, body.selectionEnd);
+    if (!edit) return;
+    event.preventDefault();
+    applyEdit(edit);
+  });
+}
+
 export function setupNoteEditor() {
+  setupFormatting();
   ["note-title", "note-body", "note-tags"].forEach((id) => byId(id).addEventListener("input", edited));
   byId("note-preview-toggle").addEventListener("click", () => setPreview(byId("note-preview").classList.contains("is-hidden")));
   const toggle = (key) => () => {

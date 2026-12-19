@@ -30,7 +30,8 @@ function syncCalendar() {
   byId("entry-calendar-buttons").querySelectorAll("button").forEach((button) => { button.disabled = !task.dueDate; });
 }
 
-export function openEntryDialog(id) {
+// Opened from the calendar icon, the due date starts as the day the entry is on.
+export function openEntryDialog(id, { calendar = false } = {}) {
   const task = findEntry(id);
   if (!task) return;
   editingId = id;
@@ -40,11 +41,15 @@ export function openEntryDialog(id) {
   byId("entry-priority").checked = task.priority;
   byId("entry-date").value = task.logDate || "";
   byId("entry-month").innerHTML = monthOptions(task.logMonth || "", "—");
-  byId("entry-due-date").value = task.dueDate || "";
+  byId("entry-due-date").value = task.dueDate || (calendar ? task.logDate || "" : "");
   byId("entry-due-time").value = task.dueTime || "";
   byId("entry-error").textContent = "";
   syncCalendar();
   elements.entryDialog.showModal();
+  if (calendar) {
+    byId("entry-due-date").focus();
+    byId("entry-calendar-buttons").scrollIntoView({ block: "nearest" });
+  }
 }
 
 // Returns true when the form was good and the changes are on their way.

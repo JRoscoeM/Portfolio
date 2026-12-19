@@ -90,6 +90,6 @@
 }
 
 .heat-cell.is-done {
-  background: var(--habit-color, var(--lime));
+  background: var(--habit-color, var(--accent));
 }
 

@@ -52,8 +52,8 @@
   flex: 0 0 38px;
   place-items: center;
   border-radius: 6px;
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .brand-mark svg {

@@ -15,7 +15,7 @@
 }
 
 .modal::backdrop {
-  background: rgba(6, 7, 5, 0.76);
+  background: rgba(4, 8, 12, 0.76);
   backdrop-filter: blur(3px);
 }
 
@@ -63,13 +63,13 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--lime);
-  box-shadow: 0 0 0 3px rgba(183, 237, 85, 0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(95, 212, 196, 0.12);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #676d63;
+  color: #5f7184;
 }
 
 .inline-fields {
@@ -130,9 +130,9 @@ textarea::placeholder {
 }
 
 .weekday-button.is-active {
-  border-color: var(--lime);
-  background: rgba(183, 237, 85, 0.12);
-  color: var(--lime);
+  border-color: var(--accent);
+  background: rgba(95, 212, 196, 0.12);
+  color: var(--accent);
 }
 
 .color-picker {
@@ -205,7 +205,7 @@ textarea::placeholder {
 .exercise-choice input {
   width: 17px;
   min-height: 17px;
-  accent-color: var(--lime);
+  accent-color: var(--accent);
 }
 
 .exercise-choice-text,

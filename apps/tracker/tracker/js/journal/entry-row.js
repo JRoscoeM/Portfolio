@@ -23,6 +23,7 @@ export function entryRow(task, { showDate = false } = {}) {
         ${details ? `<span class="entry-meta">${escapeHtml(details)}</span>` : ""}
         ${calendarWarning(task) ? '<span class="entry-meta entry-warning">Calendar copy is out of date</span>' : ""}
       </button>
+      ${task.kind !== "note" && task.status === "open" ? `<button class="entry-calendar" type="button" data-action="calendar-entry" data-id="${id}" aria-label="Add ${escapeHtml(task.content)} to a calendar" title="Add to calendar"><i data-lucide="calendar-plus" aria-hidden="true"></i></button>` : ""}
     </li>`;
 }
 

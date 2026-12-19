@@ -29,7 +29,7 @@
 
 .note-link.is-active {
   background: var(--surface-2);
-  border-left: 3px solid var(--lime);
+  border-left: 3px solid var(--accent);
 }
 
 .note-link svg {

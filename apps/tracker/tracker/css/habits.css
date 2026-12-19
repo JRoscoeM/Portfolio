@@ -49,7 +49,7 @@
   min-width: 0;
   padding: 19px;
   border: 1px solid var(--border);
-  border-top: 3px solid var(--habit-color, var(--lime));
+  border-top: 3px solid var(--habit-color, var(--accent));
   border-radius: 5px;
   background: var(--surface);
 }
@@ -102,6 +102,6 @@
 }
 
 .mini-day.is-done {
-  background: var(--habit-color, var(--lime));
+  background: var(--habit-color, var(--accent));
 }
 

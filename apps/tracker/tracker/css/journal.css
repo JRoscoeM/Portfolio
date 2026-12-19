@@ -18,7 +18,7 @@
 
 .entry {
   display: grid;
-  grid-template-columns: 12px 34px minmax(0, 1fr);
+  grid-template-columns: 12px 34px minmax(0, 1fr) auto;
   align-items: start;
   border-bottom: 1px solid var(--border);
 }
@@ -38,7 +38,7 @@
 
 .entry-bullet {
   min-height: 44px;
-  color: var(--lime);
+  color: var(--accent);
   font-size: 1.25rem;
   line-height: 1;
 }
@@ -157,4 +157,70 @@
 
 .calendar-box p {
   margin-bottom: 4px;
+}
+
+.entry-calendar {
+  width: 40px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.entry-calendar:hover,
+.entry-calendar:focus-visible {
+  color: var(--accent);
+}
+
+.entry-calendar svg {
+  width: 17px;
+}
+
+.help-button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: 700 0.8rem "DM Sans", sans-serif;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.help-button:hover {
+  color: var(--text);
+}
+
+.help-body {
+  padding: 24px;
+}
+
+.help-body h3 {
+  margin: 18px 0 8px;
+}
+
+.help-list {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 4px 8px;
+}
+
+.help-list dt {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.help-list dd {
+  margin: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }

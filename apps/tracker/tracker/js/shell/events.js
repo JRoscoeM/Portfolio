@@ -145,6 +145,7 @@ const organizerActions = {
   ...noteActions,
   "toggle-entry": ({ id }) => toggleDone(id),
   "edit-entry": ({ id }) => openEntryDialog(id),
+  "calendar-entry": ({ id }) => openEntryDialog(id, { calendar: true }),
 };
 
 function handleAction(action, data) {

@@ -18,7 +18,7 @@
 
 .rest-time {
   font-family: "Manrope", sans-serif;
-  color: var(--lime);
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
@@ -47,7 +47,7 @@
   width: min(340px, calc(100vw - 40px));
   padding: 12px 14px;
   border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--lime);
+  border-left: 3px solid var(--accent);
   border-radius: 5px;
   background: var(--surface-2);
   box-shadow: var(--shadow);

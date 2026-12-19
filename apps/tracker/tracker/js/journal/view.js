@@ -105,6 +105,7 @@ export function setupJournal() {
 }
 
 export const journalActions = {
+  "journal-help": () => document.getElementById("help-dialog").showModal(),
   "review-today": ({ id }) => moveEntry(id, { logDate: localDateKey() }),
   "review-drop": ({ id }) => updateEntry(id, { status: "dropped" }),
   "day-prev": () => navigate(`journal/daily/${localDateKey(shiftDate(dateFromKey(currentDay()), -1))}`),

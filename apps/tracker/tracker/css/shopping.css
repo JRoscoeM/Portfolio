@@ -38,9 +38,9 @@
 }
 
 .is-checked .item-check {
-  border-color: var(--lime);
-  background: var(--lime);
-  color: var(--lime-ink);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .item-body {
@@ -68,7 +68,7 @@
   margin-bottom: 24px;
   padding: 18px;
   border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--lime);
+  border-left: 3px solid var(--accent);
   border-radius: 5px;
   background: var(--surface);
 }
@@ -84,7 +84,7 @@
 .import-item input {
   width: 17px;
   min-height: 17px;
-  accent-color: var(--lime);
+  accent-color: var(--accent);
 }
 
 .rail-card {

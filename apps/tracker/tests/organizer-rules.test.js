@@ -102,3 +102,18 @@ test("markdown renders basics and never lets HTML or script links through", asyn
   const hostile = renderMarkdown('<img src=x onerror=alert(1)>\n[go](javascript:alert(1))\n[q](https://a.com/"onmouseover="x)');
   assert.ok(!/<img|href="javascript|" onmouseover|"onmouseover/.test(hostile), hostile);
 });
+
+test("note formatting buttons add and remove styles, and Enter continues lists", async () => {
+  const { formatEdit, continueList } = await import("../tracker/js/notes/format.js");
+  const apply = (value, edit) => edit && value.slice(0, edit.from) + edit.insert + value.slice(edit.to);
+  const run = (value, start, end, kind) => apply(value, formatEdit(value, start, end, kind));
+  assert.equal(run("a\nb", 0, 3, "number"), "1. a\n2. b");
+  assert.equal(run("1. a\n2. b", 0, 9, "bullet"), "- a\n- b");
+  assert.equal(run("- a\n- b", 0, 7, "bullet"), "a\nb");
+  assert.equal(run("title\nrest", 2, 2, "heading"), "# title\nrest");
+  assert.equal(run("", 0, 0, "bullet"), "- ");
+  assert.equal(run("say hi", 4, 6, "bold"), "say **hi**");
+  assert.equal(apply("2. two", continueList("2. two", 6, 6)), "2. two\n3. ");
+  assert.equal(apply("- a\n- ", continueList("- a\n- ", 6, 6)), "- a\n");
+  assert.equal(continueList("plain", 5, 5), null);
+});

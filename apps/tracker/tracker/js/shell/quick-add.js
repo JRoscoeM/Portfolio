@@ -10,7 +10,7 @@ import { parseEntry } from "../shopping/rules.js";
 import { navigate } from "./render.js";
 
 const byId = (id) => document.getElementById(id);
-const PLACEHOLDERS = { task: "Call the bank (o for an event, - for a note)", grocery: "2 lb chicken", note: "Note title" };
+const PLACEHOLDERS = { task: "What needs doing?", grocery: "2 lb chicken", note: "Note title" };
 let type = "task";
 
 function setType(next) {

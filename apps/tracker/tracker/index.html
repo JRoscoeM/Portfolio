@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#111310" />
+    <meta name="theme-color" content="#0e141b" />
     <title>Daily Log | Tasks, Lists, Notes, and Training</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -163,13 +163,13 @@
                 <div class="section-heading-row">
                   <div>
                     <p class="section-kicker">Journal</p>
-                    <h2 id="today-log-title">Today's log</h2>
+                    <h2 id="today-log-title">Today's log <button class="help-button" type="button" data-action="journal-help" aria-label="How the journal works" title="How the journal works">?</button></h2>
                   </div>
                   <a id="today-review" class="review-link is-hidden" href="#/journal/daily"></a>
                 </div>
                 <div id="today-entries"></div>
                 <form id="today-form" class="add-row">
-                  <input id="today-input" type="text" maxlength="500" placeholder="Add a task (o event, - note, * priority)" aria-label="Add to today's log" autocomplete="off" />
+                  <input id="today-input" type="text" maxlength="500" placeholder="Type a task and press Enter" aria-label="Add to today's log" autocomplete="off" />
                   <button class="button button-secondary" type="submit">Add</button>
                 </form>
               </section>
@@ -237,7 +237,10 @@
           <header class="view-header">
             <div>
               <p class="section-kicker">Bullet journal</p>
-              <h1 id="journal-title">Journal</h1>
+              <div class="title-row">
+                <h1 id="journal-title">Journal</h1>
+                <button class="help-button" type="button" data-action="journal-help" aria-label="How the journal works" title="How the journal works">?</button>
+              </div>
             </div>
           </header>
           <nav class="tabs" aria-label="Journal logs">
@@ -259,7 +262,7 @@
             </section>
             <div id="day-entries"></div>
             <form id="day-form" class="add-row">
-              <input type="text" maxlength="500" placeholder="Add an entry (o event, - note, * priority)" aria-label="New entry" autocomplete="off" />
+              <input type="text" maxlength="500" placeholder="Type a task and press Enter" aria-label="New entry" autocomplete="off" />
               <button class="button button-secondary" type="submit">Add</button>
             </form>
           </div>
@@ -272,7 +275,7 @@
             </div>
             <form id="month-form" class="add-row">
               <input id="month-entry-date" type="date" aria-label="Day" />
-              <input type="text" maxlength="500" placeholder="Add to this month" aria-label="New entry" autocomplete="off" />
+              <input type="text" maxlength="500" placeholder="Type a task and press Enter" aria-label="New entry" autocomplete="off" />
               <button class="button button-secondary" type="submit">Add</button>
             </form>
             <div id="month-entries"></div>
@@ -281,7 +284,7 @@
           <div id="journal-future" class="narrow-column is-hidden">
             <form id="future-form" class="add-row">
               <select id="future-entry-month" aria-label="Month"></select>
-              <input type="text" maxlength="500" placeholder="Park something for later" aria-label="New entry" autocomplete="off" />
+              <input type="text" maxlength="500" placeholder="Type a task for later and press Enter" aria-label="New entry" autocomplete="off" />
               <button class="button button-secondary" type="submit">Add</button>
             </form>
             <div id="future-entries"></div>
@@ -356,7 +359,14 @@
                 <button id="note-delete" class="button button-danger" type="button" data-note-control>Delete</button>
                 <span id="note-status" class="muted-copy" role="status"></span>
               </div>
-              <textarea id="note-body" maxlength="50000" placeholder="Write in Markdown" aria-label="Note body"></textarea>
+              <div class="note-toolbar" role="group" aria-label="Formatting">
+                <button class="icon-button" type="button" data-format="heading" data-note-control aria-label="Heading" title="Heading"><i data-lucide="heading" aria-hidden="true"></i></button>
+                <button class="icon-button" type="button" data-format="bold" data-note-control aria-label="Bold" title="Bold"><i data-lucide="bold" aria-hidden="true"></i></button>
+                <button class="icon-button" type="button" data-format="italic" data-note-control aria-label="Italic" title="Italic"><i data-lucide="italic" aria-hidden="true"></i></button>
+                <button class="icon-button" type="button" data-format="bullet" data-note-control aria-label="Bulleted list" title="Bulleted list"><i data-lucide="list" aria-hidden="true"></i></button>
+                <button class="icon-button" type="button" data-format="number" data-note-control aria-label="Numbered list" title="Numbered list"><i data-lucide="list-ordered" aria-hidden="true"></i></button>
+              </div>
+              <textarea id="note-body" maxlength="50000" placeholder="Write your note. The buttons above add headings and lists." aria-label="Note body"></textarea>
               <div id="note-preview" class="note-preview is-hidden"></div>
             </div>
           </div>
@@ -760,6 +770,39 @@
           <button class="button button-primary" type="submit">Save</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog id="help-dialog" class="modal" aria-labelledby="help-title">
+      <div class="help-body">
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Bullet journal</p>
+            <h2 id="help-title">How the journal works</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog="help-dialog" aria-label="Close" title="Close">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p>Type something and press Enter. That adds a task. To add something else, start with a symbol and a space:</p>
+        <dl class="help-list">
+          <dt><code>o</code></dt><dd>Event: <code>o dentist at 3</code></dd>
+          <dt><code>-</code></dt><dd>Note: <code>- the new route is faster</code></dd>
+          <dt><code>*</code></dt><dd>Priority: <code>* pay rent</code></dd>
+        </dl>
+        <h3>In the log</h3>
+        <dl class="help-list">
+          <dt>•</dt><dd>Open task. Tap the bullet to finish it.</dd>
+          <dt>×</dt><dd>Done</dd>
+          <dt>○</dt><dd>Event</dd>
+          <dt>–</dt><dd>Note</dd>
+          <dt>&gt;</dt><dd>Migrated: moved to today</dd>
+          <dt>&lt;</dt><dd>Scheduled: moved to a later date</dd>
+        </dl>
+        <h3>The habit that makes it work</h3>
+        <p>Each day, look at what's still open from before. Move it to today, schedule it, or drop it. If it isn't worth moving, it probably isn't worth doing.</p>
+        <p><strong>Daily</strong> is for today, <strong>Monthly</strong> shows the month's dates, and <strong>Future</strong> holds things for later months.</p>
+        <p class="muted-copy">Tap an entry to edit it or give it a due date.</p>
+      </div>
     </dialog>
 
     <dialog id="item-dialog" class="modal" aria-label="Edit item">

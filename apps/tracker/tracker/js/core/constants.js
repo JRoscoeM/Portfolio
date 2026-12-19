@@ -1,6 +1,6 @@
 // Values more than one section needs.
 
-export const COLOR_OPTIONS = ["#b7ed55", "#ff806d", "#f3c969", "#78bde8", "#ca8ff0"];
+export const COLOR_OPTIONS = ["#5fd4c4", "#ff8f7a", "#f2c76b", "#86b9ff", "#ca8ff0"];
 
 export const WEEKDAYS = [
   { value: 0, short: "S", label: "Sunday" },
