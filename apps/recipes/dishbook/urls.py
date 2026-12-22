@@ -5,6 +5,7 @@ from . import editing_views, group_views, library_views, views
 urlpatterns = [
     path("", views.index, name="index"),
     path("recipe/new/", editing_views.new_recipe, name="new_recipe"),
+    path("recipe/import/", editing_views.import_from_url, name="import_recipe"),
     path("recipe/<int:recipe_id>/", views.recipe, name="recipe"),
     path("recipe/<int:recipe_id>/cook/", views.cooking, name="cooking"),
     path("recipe/<int:recipe_id>/edit/", editing_views.edit_recipe, name="edit_recipe"),

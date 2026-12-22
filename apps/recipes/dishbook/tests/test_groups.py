@@ -196,7 +196,7 @@ class SharingAndVisibilityTests(GroupTestCase):
         # Still never public: not on the home page or in search.
         self.client.force_login(self.owner)
         self.assertNotContains(self.client.get(reverse("index")), "Secret Chili")
-        self.assertNotContains(self.client.get(reverse("search"), {"q": "chili"}), "Secret Chili")
+        self.assertContains(self.client.get(reverse("search"), {"q": "chili"}), "Secret Chili")
 
     def test_group_members_can_save_and_list_a_shared_private_recipe(self):
         self.share(self.member_private, self.member)

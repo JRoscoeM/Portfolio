@@ -27,6 +27,7 @@
             {% elif current != 'signin' %}
             <a class="button button-outline button-small" href="{% url 'signin' %}">Sign in</a>
             {% endif %}
+            {% if not user.is_authenticated %}<a class="button button-quiet button-small" href="/">← Portfolio</a>{% endif %}
         </div>
     </div>
 </header>

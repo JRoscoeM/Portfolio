@@ -756,7 +756,7 @@ a.tag:hover {
 
 .ingredient-list li {
     position: relative;
-    padding: 0.6rem 0 0.6rem 1.35rem;
+    padding: 0.6rem 0;
     border-bottom: 1px dashed var(--cream-300);
 }
 
@@ -764,17 +764,6 @@ a.tag:hover {
     border-bottom: 0;
 }
 
-.ingredient-list li::before {
-    content: "";
-    position: absolute;
-    top: 1.05rem;
-    left: 0.2rem;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green-700);
-    opacity: 0.6;
-}
 
 .ingredient-list small {
     display: block;
@@ -1580,4 +1569,36 @@ a.tag:hover {
     * {
         transition: none !important;
     }
+}
+
+[data-ingredient-id] label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    cursor: pointer;
+}
+
+[data-ingredient-id] input {
+    flex: none;
+    accent-color: var(--green-800);
+}
+
+[data-ingredient-id] input:checked + span {
+    color: var(--ink-faint);
+    text-decoration: line-through;
+}
+
+.ingredient-list small {
+    margin-left: 1.6rem;
+}
+
+.scale-popup {
+    max-width: min(24rem, calc(100vw - 2rem));
+    border: 1px solid var(--cream-300);
+    border-radius: 1rem;
+    color: var(--ink);
+}
+
+.scale-popup::backdrop {
+    background: rgb(0 0 0 / 0.45);
 }

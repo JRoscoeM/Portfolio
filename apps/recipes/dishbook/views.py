@@ -19,6 +19,7 @@ from .scaling import (
     build_scale_context_for_servings,
     build_scaled_recipe,
     parse_amount_string,
+    too_small_message,
 )
 
 logger = logging.getLogger(__name__)
@@ -60,6 +61,7 @@ def _build_scaling_context(request, recipe):
     scale_context = None
     scaled_recipe = None
     scale_error = None
+    too_small = None
 
     if scale_mode == "servings":
         servings_value = request.GET.get("servings", "").strip()
@@ -88,12 +90,18 @@ def _build_scaling_context(request, recipe):
             scale_error = "Choose a valid ingredient and target amount."
 
     if scale_context is not None:
+        too_small = too_small_message(recipe, scale_context.factor)
+        if too_small:
+            scale_error, scale_context = too_small, None
+
+    if scale_context is not None:
         scaled_recipe = build_scaled_recipe(recipe, scale_context.factor)
 
     return {
         "scale_context": scale_context,
         "scaled_recipe": scaled_recipe,
         "scale_error": scale_error,
+        "too_small": too_small,
     }
 
 
@@ -144,7 +152,7 @@ def cooking(request, recipe_id):
 def search(request):
     # Read the search query from the URL, like /s?q=toast. An empty query lists every recipe.
     query = request.GET.get("q", "").strip()
-    recipes = Recipe.objects.public().search(query).select_related("author").prefetch_related("tags")
+    recipes = Recipe.objects.visible_to(request.user).search(query).select_related("author").prefetch_related("tags")
     page = Paginator(recipes, RECIPES_PER_PAGE).get_page(request.GET.get("page"))
 
     # The query goes back to the template so the search box and page links keep it.

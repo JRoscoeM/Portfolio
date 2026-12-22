@@ -121,14 +121,15 @@ class UrlPrefixTests(TestCase):
 
         response = self.client.get(reverse("recipe", args=[self.recipe.id]))
         html = response.content.decode()
-        self.assertIn('href="/recipes/static/main.css?v=5"', html)
-        self.assertIn('src="/recipes/static/main.js?v=3"', html)
+        self.assertIn('href="/recipes/static/main.css?v=6"', html)
+        self.assertIn('src="/recipes/static/main.js?v=4"', html)
         self.assertIn(f'href="/recipes/recipe/{self.recipe.id}/cook/"', html)
         self.assertIn('href="/recipes/profile/cook/"', html)
-        # No link may point outside /recipes/, or it would leave Group Cookbook when proxied by the portfolio.
+        # Apart from the deliberate link back to the portfolio's home page, no link may point outside
+        # /recipes/, or it would leave Group Cookbook when proxied by the portfolio.
         for attribute in ("href", "src", "action"):
             for value in re.findall(rf'{attribute}="(/[^"]*)"', html):
-                self.assertTrue(value.startswith("/recipes/"), f"{attribute}={value}")
+                self.assertTrue(value == "/" or value.startswith("/recipes/"), f"{attribute}={value}")
 
     def test_recipe_page_has_the_grocery_list_button(self):
         html = self.client.get(reverse("recipe", args=[self.recipe.id])).content.decode()

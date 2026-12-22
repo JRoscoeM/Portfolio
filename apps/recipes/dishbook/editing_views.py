@@ -3,13 +3,17 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from .forms import RecipeEditor
 from .models import Recipe
+from .recipe_import import ImportFailed, import_recipe
+
+IMPORT_LIMIT, IMPORT_WINDOW_SECONDS = 10, 600
 
 
-def _render_editor(request, editor):
-    return render(request, "recipe-form.html", {"editor": editor, "recipe": editor.recipe})
+def _render_editor(request, editor, imported=False):
+    return render(request, "recipe-form.html", {"editor": editor, "recipe": editor.recipe, "imported": imported})
 
 
 @login_required
@@ -20,6 +24,34 @@ def new_recipe(request):
         messages.success(request, f"Added “{recipe.title}”.")
         return redirect("recipe", recipe_id=recipe.id)
     return _render_editor(request, editor)
+
+
+def _too_many_imports(request):
+    # Kept in the session, which lives in the database, so it holds across serverless instances.
+    now = timezone.now().timestamp()
+    recent = [at for at in request.session.get("recent_imports", []) if now - at < IMPORT_WINDOW_SECONDS]
+    if len(recent) >= IMPORT_LIMIT:
+        return True
+    request.session["recent_imports"] = recent + [now]
+    return False
+
+
+@login_required
+def import_from_url(request):
+    """Fetch a recipe page and show it in the new-recipe form. Nothing is saved until that is submitted."""
+    url = request.POST.get("url", "").strip()[:2000]
+    error = None
+    if request.method == "POST" and url:
+        if _too_many_imports(request):
+            error = "That's a lot of imports at once. Try again in a few minutes."
+        else:
+            try:
+                imported = import_recipe(url)
+            except ImportFailed as failure:
+                error = str(failure)
+            else:
+                return _render_editor(request, RecipeEditor(user=request.user, imported=imported), imported=True)
+    return render(request, "recipe-import.html", {"url": url, "error": error})
 
 
 def _own_recipe(request, recipe_id):

@@ -82,12 +82,12 @@
         <aside class="recipe-sidebar">
             <section class="panel" aria-labelledby="ingredients-heading">
                 <h2 id="ingredients-heading" class="panel-title">Ingredients</h2>
-                <ul id="ingredient-list" class="ingredient-list">
+                <ul id="ingredient-list" class="ingredient-list" data-recipe-id="{{ recipe.id }}">
                     {% if scaled_recipe %}
                     {% for step in scaled_recipe.steps %}
                     {% for ingredient in step.ingredients %}
-                    <li>
-                        <span>{{ ingredient.display_text }}</span>
+                    <li data-ingredient-id="{{ ingredient.id }}">
+                        <label><input type="checkbox"> <span>{{ ingredient.display_text }}</span></label>
                         {% if ingredient.original_quantity_text != ingredient.scaled_quantity_text %}
                         <small>Original: {{ ingredient.original_quantity_text }} {{ ingredient.unit }}</small>
                         {% endif %}
@@ -97,7 +97,7 @@
                     {% else %}
                     {% for step in recipe.steps.all %}
                     {% for ingredient in step.ingredients.all %}
-                    <li>{{ ingredient.amount }} {{ ingredient.unit }} {{ ingredient.name }}</li>
+                    <li data-ingredient-id="{{ ingredient.id }}"><label><input type="checkbox"> <span>{{ ingredient.amount }} {{ ingredient.unit }} {{ ingredient.name }}</span></label></li>
                     {% endfor %}
                     {% endfor %}
                     {% endif %}
@@ -260,9 +260,11 @@
         </section>
     </div>
 </article>
+{% include "scale-popup-partial.html" %}
 {% endblock %}
 
 {% block scripts %}
 {{ base_recipe_payload|json_script:"recipe-base-data" }}
-<script src="{% get_static_prefix %}main.js?v=3"></script>
+<script src="{% get_static_prefix %}recipe-tools.js?v=1"></script>
+<script src="{% get_static_prefix %}main.js?v=4"></script>
 {% endblock %}

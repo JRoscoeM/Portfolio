@@ -134,9 +134,11 @@ class RecipeEditor:
 
     BLANK_STEPS_FOR_NEW_RECIPE = 3
 
-    def __init__(self, data=None, instance=None, *, user):
+    def __init__(self, data=None, instance=None, *, user, imported=None):
         self.recipe = instance or Recipe()
-        self.recipe_form = RecipeForm(data, instance=self.recipe, user=user)
+        self.recipe_form = RecipeForm(
+            data, instance=self.recipe, user=user, initial=imported["recipe"] if imported else None
+        )
         if self.recipe.pk:
             initial = [
                 {
@@ -147,6 +149,8 @@ class RecipeEditor:
                 }
                 for step in self.recipe.steps.all()
             ] + [{}]  # A spare blank step, for adding one without JavaScript.
+        elif imported:
+            initial = imported["steps"] + [{}]
         else:
             initial = [{}] * self.BLANK_STEPS_FOR_NEW_RECIPE
         self.step_formset = StepFormSet(data, initial=initial, prefix="steps")

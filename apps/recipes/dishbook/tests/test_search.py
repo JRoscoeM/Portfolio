@@ -47,10 +47,12 @@ class SearchTests(TestCase):
         # "b" is in the stew's title, so it leads; each recipe matches several ingredients but shows once.
         self.assertEqual(self.search("b"), ["Beef Stew", "Carrot Salad", "Chewy Cookies"])
 
-    def test_private_recipes_never_appear(self):
-        self.client.force_login(self.cook)
+    def test_private_recipes_appear_only_for_people_who_can_open_them(self):
         self.assertNotIn("Secret Carrot Cake", self.search("carrot"))
-        self.assertNotIn("Secret Carrot Cake", self.search(""))
+        self.client.force_login(User.objects.create_user(username="stranger"))
+        self.assertNotIn("Secret Carrot Cake", self.search("carrot"))
+        self.client.force_login(self.cook)
+        self.assertIn("Secret Carrot Cake", self.search("carrot"))
 
     def test_empty_query_lists_every_public_recipe_newest_first(self):
         self.assertEqual(self.search(""), ["Carrot Salad", "Chewy Cookies", "Beef Stew"])

@@ -31,7 +31,8 @@ edit the recipes there and re-run it rather than editing `seed.json` by hand.
 ## Features
 
 - **Home** (`/recipes/`): every public recipe, newest first, for everyone, signed in or not.
-- **Search** (`/recipes/s?q=…`): matches every word against titles, descriptions, ingredients,
+- **Search** (`/recipes/s?q=…`): covers every recipe the visitor can open (public ones, plus their own
+  private and group-shared ones when signed in). Matches every word against titles, descriptions, ingredients,
   tags, authors and "original recipe by" credits, ignoring case; title matches come first.
   `tag:dinner` lists one tag's recipes.
 - **My recipes** (`/recipes/mine/`): a signed-in user's own corner, in three tabs: recipes they
@@ -39,6 +40,10 @@ edit the recipes there and re-run it rather than editing `seed.json` by hand.
 - **New / edit / delete recipe**: any signed-in user can add a recipe; only its author can edit or
   delete it. Each step lists the ingredients it uses, one per line ("1 1/2 cups flour"), and
   `dishbook/ingredient_text.py` splits those lines into the amount, unit and name that scaling uses.
+- **Import from a web address** (`/recipes/recipe/import/`): reads the recipe data most recipe
+  pages publish and fills in the new-recipe form for review. Imports start private, credit the
+  author and site, and keep the source link in the description. `dishbook/recipe_import.py` only
+  fetches public web addresses. Some sites block automated requests and can't be imported.
 - **Original recipe by**: an optional credit for the cook a recipe was adapted from, shown under
   its description and on its card. The recipe's author is whoever posted it to Group Cookbook.
 - **Save**: a bookmark of someone else's recipe. A saved recipe its author later makes private

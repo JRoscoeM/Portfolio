@@ -1,0 +1,7 @@
+<dialog id="scale-popup" class="scale-popup" aria-labelledby="scale-popup-title"{% if too_small %} data-open{% endif %}>
+    <form method="dialog">
+        <h2 id="scale-popup-title">Too small to scale</h2>
+        <p id="scale-popup-message">{{ too_small|default_if_none:"" }}</p>
+        <button class="button">OK</button>
+    </form>
+</dialog>
