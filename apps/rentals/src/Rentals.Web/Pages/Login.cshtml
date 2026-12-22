@@ -1,0 +1,10 @@
+@page
+@model LoginModel
+@{ ViewData["Title"] = "Sign in"; }
+<h1>Plan your move</h1>
+<p>Compare apartments across different versions of your next home.</p>
+@if (Request.Query.ContainsKey("failed"))
+{
+    <p class="check">That sign-in didn't work, or this account hasn't been given access.</p>
+}
+<form method="post" asp-route-returnUrl="@Request.Query["returnUrl"]"><button>Sign in with Google</button></form>

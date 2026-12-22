@@ -1,7 +1,7 @@
 // The new/edit habit dialog.
 
 import { apiFetch } from "../core/api.js";
-import { COLOR_OPTIONS, WEEKDAYS } from "../core/constants.js";
+import { COLOR_OPTIONS, WEEKDAYS, displayColor } from "../core/constants.js";
 import { persistGuestState, reloadOwnerData } from "../core/data.js";
 import { elements, toast } from "../core/dom.js";
 import { app } from "../core/store.js";
@@ -37,7 +37,7 @@ function renderWeekdayPicker() {
 
 export function buildColorPicker() {
   document.getElementById("color-picker").innerHTML = COLOR_OPTIONS.map((color, index) => `
-    <button class="color-swatch" style="--swatch:${color}" type="button" data-habit-color="${color}" aria-label="Color ${index + 1}"></button>`).join("");
+    <button class="color-swatch" style="--swatch:${displayColor(color)}" type="button" data-habit-color="${color}" aria-label="Color ${index + 1}"></button>`).join("");
 }
 
 function renderColorPicker() {

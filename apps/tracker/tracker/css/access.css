@@ -5,7 +5,7 @@
   grid-template-rows: auto 1fr auto;
   padding: 32px clamp(20px, 5vw, 72px);
   background:
-    linear-gradient(90deg, transparent 49.9%, rgba(255, 255, 255, 0.025) 50%, transparent 50.1%),
+    linear-gradient(90deg, transparent 49.9%, color-mix(in srgb, var(--color-text) 3%, transparent) 50%, transparent 50.1%),
     var(--bg);
 }
 

@@ -110,7 +110,7 @@
   margin: -32px calc(clamp(22px, 4vw, 64px) * -1) 30px;
   padding: 18px clamp(22px, 4vw, 64px);
   border-bottom: 1px solid var(--border);
-  background: rgba(14, 20, 27, 0.96);
+  background: color-mix(in srgb, var(--color-bg) 96%, transparent);
   backdrop-filter: blur(10px);
 }
 
@@ -185,7 +185,7 @@
 }
 
 .set-table tbody tr {
-  border-top: 1px solid rgba(43, 58, 74, 0.66);
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 66%, transparent);
 }
 
 .set-table th:first-child,
@@ -215,7 +215,7 @@
 }
 
 .set-input:focus {
-  outline: 2px solid rgba(95, 212, 196, 0.25);
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
   border-color: var(--accent);
 }
 

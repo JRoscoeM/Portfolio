@@ -15,7 +15,7 @@
 }
 
 .modal::backdrop {
-  background: rgba(4, 8, 12, 0.76);
+  background: var(--color-overlay);
   backdrop-filter: blur(3px);
 }
 
@@ -64,12 +64,12 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(95, 212, 196, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #5f7184;
+  color: var(--color-muted);
 }
 
 .inline-fields {
@@ -131,7 +131,7 @@ textarea::placeholder {
 
 .weekday-button.is-active {
   border-color: var(--accent);
-  background: rgba(95, 212, 196, 0.12);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
   color: var(--accent);
 }
 

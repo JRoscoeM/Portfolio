@@ -78,7 +78,7 @@
   gap: 8px;
   margin: 0 8px 12px;
   padding: 9px 10px;
-  border: 1px solid rgba(134, 185, 255, 0.34);
+  border: 1px solid color-mix(in srgb, var(--color-sky) 34%, transparent);
   border-radius: 5px;
   color: var(--sky);
   font-size: 0.78rem;
@@ -103,7 +103,7 @@
   gap: 18px;
   margin: 0 auto;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(134, 185, 255, 0.28);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-sky) 28%, transparent);
   color: var(--sky);
   font-size: 0.77rem;
 }

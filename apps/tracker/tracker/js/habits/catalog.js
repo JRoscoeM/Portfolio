@@ -1,6 +1,6 @@
 // The Habits tab.
 
-import { COLOR_OPTIONS } from "../core/constants.js";
+import { displayColor } from "../core/constants.js";
 import { refreshIcons } from "../core/dom.js";
 import { app } from "../core/store.js";
 import {
@@ -34,7 +34,7 @@ export function renderHabitCatalog() {
       weekCells.push(`<span class="mini-day ${isHabitComplete(habit, habitEntry(habit, localDateKey(date))) ? "is-done" : ""}" title="${localDateKey(date)}"></span>`);
     }
     return `
-      <article class="habit-card" style="--habit-color:${escapeHtml(habit.color || COLOR_OPTIONS[0])}">
+      <article class="habit-card" style="--habit-color:${displayColor(habit.color)}">
         <div class="habit-card-header">
           <div>
             <h3>${escapeHtml(habit.name)}</h3>

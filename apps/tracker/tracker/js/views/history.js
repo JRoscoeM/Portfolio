@@ -1,6 +1,6 @@
 // The History tab: past workouts, the 28-day habit grid, and finished tasks.
 
-import { COLOR_OPTIONS } from "../core/constants.js";
+import { displayColor } from "../core/constants.js";
 import { summaryMetric } from "../core/dom.js";
 import { app } from "../core/store.js";
 import { calculateStreak, habitEntry, habitGoal, isHabitComplete, isHabitDue } from "../habits/schedule.js";
@@ -65,7 +65,7 @@ export function renderHistory() {
           const done = isHabitComplete(habit, habitEntry(habit, localDateKey(date)));
           cells.push(`<span class="heat-cell ${done ? "is-done" : ""}" style="${due ? "" : "opacity:.3"}" title="${localDateKey(date)}${due ? (done ? ": complete" : ": incomplete") : ": not scheduled"}"></span>`);
         }
-        return `<div class="consistency-row" style="--habit-color:${escapeHtml(habit.color || COLOR_OPTIONS[0])}"><p>${escapeHtml(habit.name)}</p><div class="heat-grid">${cells.join("")}</div></div>`;
+        return `<div class="consistency-row" style="--habit-color:${displayColor(habit.color)}"><p>${escapeHtml(habit.name)}</p><div class="heat-grid">${cells.join("")}</div></div>`;
       }).join("")
     : `<div class="empty-state"><p>No active habits.</p></div>`;
 }

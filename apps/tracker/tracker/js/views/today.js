@@ -1,6 +1,6 @@
 // The Today dashboard: today's log first, then habits, with the rest down the side.
 
-import { COLOR_OPTIONS } from "../core/constants.js";
+import { displayColor } from "../core/constants.js";
 import { summaryMetric } from "../core/dom.js";
 import { app } from "../core/store.js";
 import {
@@ -67,7 +67,7 @@ function renderTodayHabits(habits) {
           <button class="stepper-button" type="button" data-action="habit-increment" data-id="${escapeHtml(habit.id)}" aria-label="Increase ${escapeHtml(habit.name)}"><i data-lucide="plus" aria-hidden="true"></i></button>
         </div>`;
     return `
-      <article class="habit-row ${complete ? "is-complete" : ""}" style="--habit-color:${escapeHtml(habit.color || COLOR_OPTIONS[0])}">
+      <article class="habit-row ${complete ? "is-complete" : ""}" style="--habit-color:${displayColor(habit.color)}">
         <button class="habit-check" type="button" data-action="toggle-habit" data-id="${escapeHtml(habit.id)}" aria-label="${complete ? "Undo" : "Complete"} ${escapeHtml(habit.name)}">
           <i data-lucide="check" aria-hidden="true"></i>
         </button>

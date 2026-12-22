@@ -9,16 +9,15 @@ html {
 }
 
 :root {
-    --bg: #0f172a;
-    --surface: rgba(15, 23, 42, 0.78);
-    --surface-strong: rgba(15, 23, 42, 0.92);
-    --text: #94a3b8;
-    --heading: #e2e8f0;
-    --muted: #64748b;
-    --accent: #5eead4;
-    --accent-strong: #14b8a6;
-    --outline: rgba(148, 163, 184, 0.18);
-    --glow: rgba(94, 234, 212, 0.18);
+    --bg: var(--color-bg);
+    --surface: color-mix(in srgb, var(--color-bg) 78%, transparent);
+    --text: var(--color-text-soft);
+    --heading: var(--color-text);
+    --muted: var(--color-muted);
+    --accent: var(--color-accent);
+    --accent-strong: var(--color-accent-strong);
+    --outline: var(--color-border);
+    --glow: color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
 
 body {
@@ -152,8 +151,8 @@ h2 {
     border-radius: 0.5rem;
     object-fit: cover;
     object-position: center;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    box-shadow: 0 18px 42px rgba(2, 6, 23, 0.32);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 18px 42px var(--color-shadow);
 }
 
 .info {
@@ -215,7 +214,7 @@ h2 {
 
 .card-link:hover .card,
 .card-link:focus-visible .card {
-    background-color: rgba(30, 41, 59, 0.5);
+    background-color: color-mix(in srgb, var(--color-surface-2) 55%, transparent);
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
@@ -263,8 +262,8 @@ h2 {
 }
 
 .tech-stack li {
-    background-color: rgba(148, 163, 184, 0.08);
-    border: 1px solid rgba(148, 163, 184, 0.12);
+    background-color: color-mix(in srgb, var(--color-text-soft) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-text-soft) 12%, transparent);
     color: var(--text);
     padding: 0.18rem 0.55rem;
     border-radius: 0.35rem;
@@ -287,10 +286,10 @@ h2 {
 }
 
 .project-card-featured {
-    border: 1px solid rgba(94, 234, 212, 0.18);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
     background:
-      linear-gradient(135deg, rgba(20, 184, 166, 0.08), rgba(15, 23, 42, 0.02)),
-      rgba(15, 23, 42, 0.18);
+      linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 9%, transparent), color-mix(in srgb, var(--color-bg) 2%, transparent)),
+      color-mix(in srgb, var(--color-bg) 18%, transparent);
 }
 
 .card-cta {
@@ -338,9 +337,9 @@ h2 {
 
 .snake-page {
     background:
-      radial-gradient(circle at top left, rgba(20, 184, 166, 0.25), transparent 30%),
-      radial-gradient(circle at top right, rgba(251, 191, 36, 0.12), transparent 20%),
-      linear-gradient(180deg, #07111f 0%, #0f172a 55%, #111827 100%);
+      radial-gradient(circle at top left, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 30%),
+      radial-gradient(circle at top right, color-mix(in srgb, var(--color-gold) 10%, transparent), transparent 20%),
+      linear-gradient(180deg, var(--color-bg-sunken) 0%, var(--color-bg) 55%, var(--color-bg) 100%);
     color: var(--text);
     font-family: "Space Grotesk", sans-serif;
 }
@@ -379,7 +378,7 @@ h2 {
     letter-spacing: 0.16em;
     text-transform: uppercase;
     font-size: 0.78rem;
-    color: #fbbf24;
+    color: var(--color-gold);
     margin-bottom: 0.75rem;
 }
 
@@ -393,7 +392,7 @@ h2 {
 .hero-summary {
     max-width: 720px;
     font-size: 1.1rem;
-    color: #cbd5e1;
+    color: var(--color-text-soft);
     margin-bottom: 2rem;
 }
 
@@ -416,8 +415,8 @@ h2 {
 
 .primary-action,
 .primary-action-button {
-    background: linear-gradient(135deg, #5eead4, #14b8a6);
-    color: #05222a;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-strong));
+    color: var(--color-accent-ink);
     box-shadow: 0 16px 40px var(--glow);
 }
 
@@ -429,7 +428,7 @@ h2 {
 }
 
 .ghost-button {
-    background: rgba(15, 23, 42, 0.45);
+    background: color-mix(in srgb, var(--color-bg) 45%, transparent);
     color: var(--heading);
     border-color: var(--outline);
     cursor: pointer;
@@ -498,8 +497,8 @@ h2 {
 
 .docs-link-panel:hover {
     transform: translateY(-2px);
-    border-color: rgba(94, 234, 212, 0.28);
-    background: rgba(15, 23, 42, 0.9);
+    border-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
+    background: color-mix(in srgb, var(--color-bg) 90%, transparent);
 }
 
 .docs-kicker {
@@ -521,7 +520,7 @@ h2 {
     justify-content: space-between;
     gap: 1rem;
     padding: 0.8rem 0;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text-soft) 12%, transparent);
 }
 
 .metric-row:last-child {
@@ -570,8 +569,8 @@ h2 {
 
 .snake-form input,
 .snake-form select {
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+    border: 1px solid var(--color-border);
     border-radius: 0.9rem;
     padding: 0.9rem 1rem;
     color: var(--heading);
@@ -589,7 +588,7 @@ h2 {
     overflow: auto;
     white-space: pre-wrap;
     word-break: break-word;
-    color: #dbeafe;
+    color: var(--color-text);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -614,11 +613,11 @@ h2 {
     align-items: center;
     padding: 0.8rem 0.9rem;
     border-radius: 1rem;
-    background: rgba(15, 23, 42, 0.55);
+    background: color-mix(in srgb, var(--color-bg) 55%, transparent);
 }
 
 .score-rank {
-    color: #fbbf24;
+    color: var(--color-gold);
     font-weight: 700;
 }
 
@@ -636,8 +635,8 @@ h2 {
     gap: 1rem;
     padding: 1rem;
     border-radius: 1.1rem;
-    background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(15, 23, 42, 0.48));
-    border: 1px solid rgba(94, 234, 212, 0.18);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 12%, transparent), color-mix(in srgb, var(--color-bg) 48%, transparent));
+    border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
 
 .summary-kicker,
@@ -684,13 +683,13 @@ h2 {
     gap: 1rem;
     padding: 0.95rem 1rem;
     border-radius: 1rem;
-    background: rgba(15, 23, 42, 0.55);
+    background: color-mix(in srgb, var(--color-bg) 55%, transparent);
 }
 
 .history-badge {
     border-radius: 999px;
     padding: 0.35rem 0.7rem;
-    background: rgba(94, 234, 212, 0.12);
+    background: color-mix(in srgb, var(--color-accent) 14%, transparent);
     color: var(--accent);
     font-size: 0.78rem;
     font-weight: 700;

@@ -1,5 +1,7 @@
-"""A signed-in user's own corner of the cookbook: the recipes they added, the ones they saved, and
-their lists. Everything here acts only on the requesting user's own data."""
+"""
+These methods handle the views for a signed-in user's personal library in the 
+cookbook application, including their added recipes, saved recipes, and recipe lists.
+"""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required

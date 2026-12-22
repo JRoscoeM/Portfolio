@@ -1,24 +1,24 @@
 /* Color tokens, resets, and the boot screen. */
 :root {
   color-scheme: dark;
-  --bg: #0e141b;
-  --sidebar: #121a23;
-  --surface: #16202b;
-  --surface-2: #1d2936;
-  --surface-3: #263443;
-  --border: #2b3a4a;
-  --border-strong: #40546a;
-  --text: #eaf1f7;
-  --text-soft: #b4c3d1;
-  --muted: #8496a8;
-  --accent: #5fd4c4;
-  --accent-strong: #3fb8a8;
-  --accent-ink: #06221e;
-  --coral: #ff8f7a;
-  --gold: #f2c76b;
-  --sky: #86b9ff;
-  --danger: #ff786f;
-  --shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  --bg: var(--color-bg);
+  --sidebar: var(--color-bg-sunken);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-2);
+  --surface-3: var(--color-surface-3);
+  --border: var(--color-border);
+  --border-strong: var(--color-border-strong);
+  --text: var(--color-text);
+  --text-soft: var(--color-text-soft);
+  --muted: var(--color-muted);
+  --accent: var(--color-accent);
+  --accent-strong: var(--color-accent-strong);
+  --accent-ink: var(--color-accent-ink);
+  --coral: var(--color-coral);
+  --gold: var(--color-gold);
+  --sky: var(--color-sky);
+  --danger: var(--color-danger);
+  --shadow: 0 20px 50px var(--color-shadow);
   --sidebar-width: 232px;
 }
 

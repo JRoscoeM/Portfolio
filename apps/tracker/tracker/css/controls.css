@@ -43,7 +43,7 @@
 }
 
 .button-primary:hover {
-  background: #7ee0d3;
+  background: var(--color-accent-hover);
 }
 
 .button-secondary {
@@ -57,7 +57,7 @@
 }
 
 .button-danger {
-  border-color: rgba(255, 120, 111, 0.35);
+  border-color: color-mix(in srgb, var(--color-danger) 35%, transparent);
   background: transparent;
   color: var(--danger);
 }
