@@ -49,7 +49,7 @@
     },
     { 
       "source": "/rentals/:path(.*)", 
-      "destination": "https://rental-project-plum.vercel.app/:path" }
-
+      "destination": "https://rental-project-plum.vercel.app/rentals/:path" 
+    }
   ]
 }
