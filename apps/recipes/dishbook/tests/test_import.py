@@ -9,6 +9,7 @@ from dishbook import recipe_import
 from dishbook.ingredient_text import parse_ingredient_line
 from dishbook.models import Recipe
 from dishbook.recipe_import import ImportFailed, fetch_page, parse_recipe
+from dishbook.step_matching import assign_ingredients
 
 PAGE_DATA = {
     "@context": "https://schema.org",
@@ -39,6 +40,7 @@ class ParseRecipeTests(SimpleTestCase):
         self.assertIn("Source: https://www.some-blog.example/toast", parsed["recipe"]["description"])
         self.assertEqual([step["description"] for step in parsed["steps"]], ["Mix.", "Bake: Bake it."])
         self.assertEqual(parsed["steps"][0]["ingredients"], "1 ½ cups flour\n2 eggs")
+        self.assertEqual(parsed["guessed"], ["1 ½ cups flour", "2 eggs"])
 
     def test_ingredient_lines_are_tidied_so_their_amounts_can_be_scaled(self):
         cases = {
@@ -55,6 +57,25 @@ class ParseRecipeTests(SimpleTestCase):
     def test_a_page_without_a_recipe_is_refused(self):
         with self.assertRaises(ImportFailed):
             parse_recipe("<html><body>Hello</body></html>", "https://example.com/")
+
+
+class StepMatchingTests(SimpleTestCase):
+    def test_each_ingredient_goes_to_the_step_that_names_it(self):
+        steps = ["Whisk the flour and salt.", "Heat the olive oil.", "Stir in the eggs, then drizzle with sesame oil."]
+        lines = ["1 cup all-purpose flour", "2 large eggs", "1 tsp sesame oil", "1 tbsp olive oil", "1/2 tsp salt"]
+        assigned, guessed = assign_ingredients([(None, lines)], steps)
+        self.assertEqual(assigned, [[lines[0], lines[4]], [lines[3]], [lines[1], lines[2]]])
+        self.assertEqual(guessed, [])
+
+    def test_a_named_group_goes_where_the_group_is_used(self):
+        steps = ["Brown the beef.", "Add the beans and all of the ingredients for the chili seasoning.", "Adjust the salt."]
+        groups = [(None, ["1 lb ground beef", "1 can beans"]), ("Chili Seasoning", ["1 tsp cumin", "1 tsp salt"])]
+        assigned, _ = assign_ingredients(groups, steps)
+        self.assertEqual(assigned, [["1 lb ground beef"], ["1 can beans", "1 tsp cumin", "1 tsp salt"], []])
+
+    def test_an_ingredient_listed_twice_goes_to_two_steps(self):
+        assigned, _ = assign_ingredients([(None, ["1 tsp vanilla", "2 tsp vanilla"])], ["Add vanilla.", "Beat in vanilla."])
+        self.assertEqual(assigned, [["1 tsp vanilla"], ["2 tsp vanilla"]])
 
 
 class FetchSafetyTests(SimpleTestCase):

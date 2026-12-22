@@ -41,7 +41,8 @@ edit the recipes there and re-run it rather than editing `seed.json` by hand.
   delete it. Each step lists the ingredients it uses, one per line ("1 1/2 cups flour"), and
   `dishbook/ingredient_text.py` splits those lines into the amount, unit and name that scaling uses.
 - **Import from a web address** (`/recipes/recipe/import/`): reads the recipe data most recipe
-  pages publish and fills in the new-recipe form for review. Imports start private, credit the
+  pages publish and fills in the new-recipe form for review, placing each ingredient on the step that
+  names it (`dishbook/step_matching.py`). Imports start private, credit the
   author and site, and keep the source link in the description. `dishbook/recipe_import.py` only
   fetches public web addresses. Some sites block automated requests and can't be imported.
 - **Original recipe by**: an optional credit for the cook a recipe was adapted from, shown under

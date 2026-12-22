@@ -18,7 +18,7 @@
     {% endif %}
     {% include "form-errors-partial.html" %}
     {% if imported %}
-    <p class="notice" role="status">Imported, but not saved yet. Check it over: all the ingredients are under step 1, so move each to the step that uses it.</p>
+    <p class="notice" role="status">Imported, but not saved yet. Ingredients were matched to steps by their names, so check that each is where it belongs.{% if imported.guessed %} No step named these, so their placement is a guess: {{ imported.guessed|join:"; " }}.{% endif %}</p>
     {% endif %}
 
     <section class="panel form-section">

@@ -12,7 +12,7 @@ from .recipe_import import ImportFailed, import_recipe
 IMPORT_LIMIT, IMPORT_WINDOW_SECONDS = 10, 600
 
 
-def _render_editor(request, editor, imported=False):
+def _render_editor(request, editor, imported=None):
     return render(request, "recipe-form.html", {"editor": editor, "recipe": editor.recipe, "imported": imported})
 
 
@@ -50,7 +50,7 @@ def import_from_url(request):
             except ImportFailed as failure:
                 error = str(failure)
             else:
-                return _render_editor(request, RecipeEditor(user=request.user, imported=imported), imported=True)
+                return _render_editor(request, RecipeEditor(user=request.user, imported=imported), imported)
     return render(request, "recipe-import.html", {"url": url, "error": error})
 
 

@@ -20,6 +20,8 @@ from urllib.parse import quote, urljoin, urlsplit
 
 from recipe_scrapers import scrape_html
 
+from .step_matching import assign_ingredients
+
 logger = logging.getLogger(__name__)
 
 TIMEOUT_SECONDS = 8
@@ -180,7 +182,7 @@ def _steps(instructions):
     """Instruction lines as steps, with section headings ("For the sauce") joined to the next one."""
     steps, heading = [], ""
     for line in map(_one_line, instructions):
-        if not line:
+        if not line or line.startswith(("Copyright", "©")):
             continue
         if len(line) <= 40 and not line.endswith((".", "!", "?")):
             heading += line.rstrip(":") + ": "
@@ -194,8 +196,22 @@ def _steps(instructions):
     return steps
 
 
+def _groups(scraper, ingredients):
+    """The page's ingredient lines under their headings ("For the sauce"), where it has them."""
+    try:
+        groups = [
+            (group.purpose, [line for line in map(_ingredient, group.ingredients) if line])
+            for group in scraper.ingredient_groups()
+        ]
+    except Exception:  # Site-specific grouping breaks when a site changes its layout.
+        groups = []
+    if sorted(line for _, lines in groups for line in lines) != sorted(ingredients):
+        return [(None, ingredients)]
+    return groups
+
+
 def parse_recipe(html, url):
-    """Return {"recipe": form fields, "steps": [...]} from a page, or raise ImportFailed."""
+    """Return {"recipe": form fields, "steps": [...], "guessed": [...]} from a page, or raise ImportFailed."""
     try:
         scraper = scrape_html(html, org_url=url, supported_only=False)
     except Exception as error:
@@ -215,9 +231,11 @@ def parse_recipe(html, url):
     credit = f"{author} ({site})" if author and author.lower() != site else site
     description = str(_field(scraper, "description", "")).strip()
 
-    # Pages list ingredients for the whole recipe, not per step, so they all start on the first.
-    step_forms = [{"description": text, "ingredients": ""} for text in steps] or [{"description": "", "ingredients": ""}]
-    step_forms[0]["ingredients"] = "\n".join(ingredients)
+    steps = steps or [""]
+    assigned, guessed = assign_ingredients(_groups(scraper, ingredients), steps)
+    step_forms = [
+        {"description": text, "ingredients": "\n".join(lines)} for text, lines in zip(steps, assigned)
+    ]
 
     return {
         "recipe": {
@@ -231,6 +249,7 @@ def parse_recipe(html, url):
             "is_public": False,
         },
         "steps": step_forms,
+        "guessed": guessed,
     }
 
 
