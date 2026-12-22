@@ -9,6 +9,10 @@ export function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+export function plural(count, word) {
+  return `${count} ${word}${Number(count) === 1 ? "" : "s"}`;
+}
+
 export function formatDuration(totalSeconds) {
   const seconds = Math.max(0, Number(totalSeconds) || 0);
   const hours = Math.floor(seconds / 3600);

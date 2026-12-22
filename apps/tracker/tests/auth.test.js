@@ -72,30 +72,6 @@ test("any other account, or an unverified owner address, gets its own separate a
   assert.deepEqual(provisionedUserIds(), ["google:3003"]);
 });
 
-test("the GitHub owner is matched by numeric account id, never by login", async (t) => {
-  useEnvironment(t, {
-    ...process.env,
-    ...TEST_ENV,
-    TRACKER_GITHUB_CLIENT_ID: "github-client-id",
-    TRACKER_GITHUB_CLIENT_SECRET: "github-client-secret",
-    TRACKER_OWNER_GITHUB_ID: "4242",
-  });
-
-  async function signInWithGitHub(profile) {
-    database.queries = [];
-    mockProvider(t, profile);
-    const start = createResponse();
-    await authHandler({ method: "GET", query: { provider: "github" }, headers: {} }, start);
-    const state = new URL(start.headers.location).searchParams.get("state");
-    await finishSignIn(cookieHeader(start.headers["set-cookie"][0]), { code: "auth-code", state });
-    return provisionedUserIds();
-  }
-
-  assert.deepEqual(await signInWithGitHub({ id: 4242, login: "renamed-since" }), ["owner"]);
-  // Someone who registers the owner's id as an all-digit login is still a different account.
-  assert.deepEqual(await signInWithGitHub({ id: 9001, login: "4242" }), ["github:9001"]);
-});
-
 test("a sign-in without a provider account id is refused", async (t) => {
   t.mock.method(console, "error", () => {});
   useTestEnvironment(t);
@@ -130,7 +106,7 @@ test("OAuth provider failures and unconfigured providers do not sign in", async 
   assert.equal(failed.headers.location, "/tracker/?auth_error=failed");
 
   const unconfigured = createResponse();
-  await authHandler({ method: "GET", query: { provider: "github" }, headers: {} }, unconfigured);
+  await authHandler({ method: "GET", query: { provider: "unknown" }, headers: {} }, unconfigured);
   assert.equal(unconfigured.statusCode, 404);
 });
 

@@ -73,7 +73,7 @@ function mockProvider(t, profile) {
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
     calls.push({ url: String(url), options });
-    const body = /\/token$|\/access_token$/.test(String(url)) ? { access_token: "provider-access-token" } : profile;
+    const body = /\/token$/.test(String(url)) ? { access_token: "provider-access-token" } : profile;
     return { ok: true, status: 200, json: async () => body };
   });
   return calls;

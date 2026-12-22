@@ -3,10 +3,9 @@
 
 import { persistGuestState } from "../core/data.js";
 import { elements } from "../core/dom.js";
-import { setHabitFilter } from "../habits/catalog.js";
 import { changeHabitValue, toggleHabit } from "../habits/entries.js";
 import {
-  archiveCurrentHabit,
+  deleteCurrentHabit,
   buildColorPicker,
   buildWeekdayPicker,
   openHabitDialog,
@@ -67,7 +66,7 @@ export function setupStaticControls() {
       event.preventDefault();
     }
   });
-  document.getElementById("archive-habit").addEventListener("click", archiveCurrentHabit);
+  document.getElementById("delete-habit").addEventListener("click", deleteCurrentHabit);
   document.getElementById("habit-tracking-type").addEventListener("change", syncHabitTargetField);
   document.getElementById("exercise-search").addEventListener("input", renderExerciseLibrary);
 
@@ -121,11 +120,6 @@ function handleDelegatedClick(event) {
     return;
   }
 
-  const filter = event.target.closest("[data-habit-filter]");
-  if (filter) {
-    setHabitFilter(filter);
-    return;
-  }
 
   const weekday = event.target.closest("[data-weekday]");
   if (weekday) {

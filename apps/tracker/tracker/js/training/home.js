@@ -2,7 +2,7 @@
 
 import { app } from "../core/store.js";
 import { shiftDate } from "../lib/dates.js";
-import { escapeHtml, formatNumber } from "../lib/format.js";
+import { escapeHtml, formatNumber, plural } from "../lib/format.js";
 import { calculateWorkoutVolume, workoutSetCount } from "./helpers.js";
 
 export function renderTrainingHome() {
@@ -27,7 +27,7 @@ export function renderTrainingHome() {
           </button>
         </div>
         <h3>${escapeHtml(routine.name)}</h3>
-        <p>${routine.exercises.length} exercises · ${escapeHtml(routine.exercises.slice(0, 2).map((exercise) => exercise.name).join(" · "))}</p>
+        <p>${plural(routine.exercises.length, "exercise")} · ${escapeHtml(routine.exercises.slice(0, 2).map((exercise) => exercise.name).join(" · "))}</p>
         <button class="routine-start" type="button" data-action="start-routine" data-id="${escapeHtml(routine.id)}">Start routine</button>
       </article>`).join("");
   }

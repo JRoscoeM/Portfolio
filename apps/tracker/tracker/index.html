@@ -54,10 +54,6 @@
             <i data-lucide="log-in" aria-hidden="true"></i>
             Sign in with Google
           </a>
-          <a class="button button-primary is-hidden" href="/api/tracker/auth?provider=github" data-auth-provider="github">
-            <i data-lucide="log-in" aria-hidden="true"></i>
-            Sign in with GitHub
-          </a>
           <button id="guest-login" class="button button-secondary" type="button">
             <i data-lucide="user-round" aria-hidden="true"></i>
             Continue as guest
@@ -384,10 +380,6 @@
             </button>
           </header>
           <div class="toolbar-row">
-            <div class="segmented-control" role="group" aria-label="Habit status">
-              <button class="is-active" type="button" data-habit-filter="active">Active</button>
-              <button type="button" data-habit-filter="archived">Archived</button>
-            </div>
             <p id="habit-count" class="muted-copy"></p>
           </div>
           <div id="habit-catalog" class="habit-catalog"></div>
@@ -532,7 +524,7 @@
         </fieldset>
         <p id="habit-form-error" class="form-message" role="alert"></p>
         <div class="modal-actions">
-          <button id="archive-habit" class="button button-danger is-hidden" type="button">Archive</button>
+          <button id="delete-habit" class="button button-danger is-hidden" type="button">Delete</button>
           <span class="modal-spacer"></span>
           <button class="button button-secondary" type="button" data-close-dialog="habit-dialog">Cancel</button>
           <button class="button button-primary" type="submit">Save habit</button>

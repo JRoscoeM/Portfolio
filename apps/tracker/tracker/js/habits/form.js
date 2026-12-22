@@ -88,7 +88,7 @@ export function openHabitDialog(habitId = null) {
   document.getElementById("habit-interval-count").value = habit?.intervalCount || 3;
   document.getElementById("habit-interval-days").value = habit?.intervalDays || 7;
   selectedHabitDays = new Set((habit?.daysOfWeek || [0, 1, 2, 3, 4, 5, 6]).map(Number));
-  document.getElementById("archive-habit").classList.toggle("is-hidden", !habit || Boolean(habit.archivedAt));
+  document.getElementById("delete-habit").classList.toggle("is-hidden", !habit);
   syncHabitTargetField();
   setScheduleMode(selectedScheduleMode);
   renderWeekdayPicker();
@@ -164,14 +164,14 @@ export async function saveHabit(event) {
   }
 }
 
-export async function archiveCurrentHabit() {
+export async function deleteCurrentHabit() {
   const id = document.getElementById("habit-id").value;
-  if (!id) {
+  if (!id || !window.confirm("Delete this habit and all of its history? This can't be undone.")) {
     return;
   }
   try {
     if (app.mode === "guest") {
-      app.state.habits.find((habit) => habit.id === id).archivedAt = new Date().toISOString();
+      app.state.habits = app.state.habits.filter((habit) => habit.id !== id);
       persistGuestState();
     } else {
       await apiFetch(`/api/tracker/habits?id=${encodeURIComponent(id)}`, { method: "DELETE" });
@@ -179,7 +179,7 @@ export async function archiveCurrentHabit() {
     }
     elements.habitDialog.close();
     renderAll();
-    toast("Habit archived.");
+    toast("Habit deleted.");
   } catch (error) {
     document.getElementById("habit-form-error").textContent = error.message;
   }

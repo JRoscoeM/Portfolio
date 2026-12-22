@@ -5,7 +5,7 @@ import { summaryMetric } from "../core/dom.js";
 import { app } from "../core/store.js";
 import { calculateStreak, habitEntry, habitGoal, isHabitComplete, isHabitDue } from "../habits/schedule.js";
 import { localDateKey, shiftDate } from "../lib/dates.js";
-import { escapeHtml, formatDuration, formatNumber } from "../lib/format.js";
+import { escapeHtml, formatDuration, formatNumber, plural } from "../lib/format.js";
 import { dayLabel } from "../lib/months.js";
 import { entryList } from "../journal/entry-row.js";
 import { calculateWorkoutVolume, workoutSetCount } from "../training/helpers.js";
@@ -35,7 +35,7 @@ export function renderHistory() {
   document.getElementById("history-highlights").innerHTML = [
     summaryMetric("dumbbell", String(workouts.length), "Recent workouts", "coral"),
     summaryMetric("weight", `${formatNumber(totalVolume)} ${app.state.profile.weightUnit}`, "Recent volume", "gold"),
-    summaryMetric("flame", `${bestStreak} days`, "Best active streak", ""),
+    summaryMetric("flame", plural(bestStreak, "day"), "Best active streak", ""),
     summaryMetric("list-checks", String(completedTasks(30).length), "Tasks done / 30 days", ""),
   ].join("");
   renderTaskHistory();
@@ -49,7 +49,7 @@ export function renderHistory() {
         return `
           <article class="history-row">
             <time class="history-date" datetime="${escapeHtml(workout.startedAt || workout.completedAt)}"><strong>${date.getDate()}</strong>${new Intl.DateTimeFormat("en-US", { month: "short" }).format(date)}</time>
-            <div class="history-main"><h3>${escapeHtml(workout.name || "Workout")}</h3><p>${exerciseCount} exercises · ${sets} sets · ${formatDuration(workout.durationSeconds)}</p></div>
+            <div class="history-main"><h3>${escapeHtml(workout.name || "Workout")}</h3><p>${plural(exerciseCount, "exercise")} · ${plural(sets, "set")} · ${formatDuration(workout.durationSeconds)}</p></div>
             <div class="history-volume"><strong>${formatNumber(calculateWorkoutVolume(workout))} ${escapeHtml(app.state.profile.weightUnit)}</strong>volume</div>
           </article>`;
       }).join("")

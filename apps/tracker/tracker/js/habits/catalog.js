@@ -15,18 +15,16 @@ import {
 import { localDateKey, shiftDate } from "../lib/dates.js";
 import { escapeHtml } from "../lib/format.js";
 
-let habitFilter = "active";
-
 export function renderHabitCatalog() {
   const container = document.getElementById("habit-catalog");
   if (!container || !app.state) {
     return;
   }
-  const showArchived = habitFilter === "archived";
-  const habits = app.state.habits.filter((habit) => Boolean(habit.archivedAt) === showArchived);
+  // Habits archived before archiving was removed stay hidden.
+  const habits = app.state.habits.filter((habit) => !habit.archivedAt);
   document.getElementById("habit-count").textContent = `${habits.length} ${habits.length === 1 ? "habit" : "habits"}`;
   if (!habits.length) {
-    container.innerHTML = `<div class="empty-state"><p>${showArchived ? "No archived habits." : "Start with one habit you want to see every day."}</p>${showArchived ? "" : '<button class="text-button" type="button" data-action="new-habit">Create a habit</button>'}</div>`;
+    container.innerHTML = `<div class="empty-state"><p>Start with one habit you want to see every day.</p><button class="text-button" type="button" data-action="new-habit">Create a habit</button></div>`;
     return;
   }
   container.innerHTML = habits.map((habit) => {
@@ -54,12 +52,4 @@ export function renderHabitCatalog() {
       </article>`;
   }).join("");
   refreshIcons();
-}
-
-export function setHabitFilter(selected) {
-  habitFilter = selected.dataset.habitFilter;
-  document.querySelectorAll("[data-habit-filter]").forEach((button) => {
-    button.classList.toggle("is-active", button === selected);
-  });
-  renderHabitCatalog();
 }

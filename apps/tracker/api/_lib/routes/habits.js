@@ -1,4 +1,4 @@
-// Habit CRUD. DELETE archives, so history survives.
+// Habit CRUD. DELETE is permanent; the database removes the habit's entries with it.
 const { getTrackerServices, noStore, requireUser } = require("../tracker-auth");
 const {
   cleanText,
@@ -157,12 +157,8 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "DELETE") {
-      await services.sql`
-        UPDATE tracker_habits
-        SET archived_at = NOW(), updated_at = NOW()
-        WHERE id = ${id}::uuid AND user_id = ${userId}
-      `;
-      return res.status(200).json({ ok: true, id, archived: true });
+      await services.sql`DELETE FROM tracker_habits WHERE id = ${id}::uuid AND user_id = ${userId}`;
+      return res.status(200).json({ ok: true, id });
     }
 
     const body = readBody(req);

@@ -1,4 +1,4 @@
-// Google and GitHub sign-in (authorization code + PKCE).
+// Google sign-in (authorization code + PKCE).
 const crypto = require("node:crypto");
 const { cookieSecurityAttribute, parseCookies } = require("./tracker-auth");
 const { OWNER_ID } = require("./tracker-users");
@@ -25,24 +25,6 @@ const PROVIDERS = {
     // Only a verified address counts; an unverified one proves nothing about who signed in.
     isOwner(profile, owner) {
       return profile.email_verified === true && typeof profile.email === "string" && sameText(profile.email, owner);
-    },
-  },
-  github: {
-    env: "GITHUB",
-    authorizeUrl: "https://github.com/login/oauth/authorize",
-    tokenUrl: "https://github.com/login/oauth/access_token",
-    profileUrl: "https://api.github.com/user",
-    scope: "",
-    ownerEnv: "TRACKER_OWNER_GITHUB_ID",
-    // The numeric id is stable; a login can be renamed and later claimed by someone else.
-    identify(profile) {
-      return Number.isInteger(profile.id)
-        ? { subject: String(profile.id), displayName: typeof profile.login === "string" ? profile.login : "GitHub user" }
-        : null;
-    },
-    // Matches the numeric account id only: a login can be renamed away and claimed by someone else.
-    isOwner(profile, owner) {
-      return Number.isInteger(profile.id) && String(profile.id) === owner.trim();
     },
   },
 };
@@ -103,9 +85,7 @@ function beginSignIn(req, provider) {
   url.searchParams.set("state", state);
   url.searchParams.set("code_challenge", challenge);
   url.searchParams.set("code_challenge_method", "S256");
-  if (provider.scope) {
-    url.searchParams.set("scope", provider.scope);
-  }
+  url.searchParams.set("scope", provider.scope);
 
   return { location: url.toString(), cookie: stateCookie(`${provider.name}.${state}.${verifier}`, STATE_TTL_SECONDS) };
 }
@@ -160,7 +140,6 @@ async function completeSignIn(req, provider, verifier, code) {
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${token.access_token}`,
-      "User-Agent": "daily-log-tracker",
     },
   });
   const identity = profile && provider.identify(profile);

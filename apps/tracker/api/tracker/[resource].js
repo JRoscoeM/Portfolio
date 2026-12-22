@@ -37,7 +37,9 @@ module.exports = async function router(req, res) {
           res.setHeader("Retry-After", "60");
           return res.status(429).json({ error: "Too many changes at once. Give it a minute." });
         }
-        if (req.method === "POST") {
+        // Clearing a shopping list is a POST that adds nothing, and is how a full list gets emptied.
+        const clearing = resource === "shopping" && oneQueryValue(req.query.action) === "clear";
+        if (req.method === "POST" && !clearing) {
           const body = readBody(req) || {};
           const adding = Array.isArray(body.items) ? body.items.length : 1;
           if (!(await roomToCreate(services.sql, userId, resource, adding))) {
