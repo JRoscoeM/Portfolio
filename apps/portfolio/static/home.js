@@ -75,3 +75,23 @@
 
   requestAnimationFrame(updateFromPosition);
 })();
+
+// Play project previews only while on screen; reduced-motion visitors keep the still image.
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (isIntersecting) {
+        // Autoplay can be refused (e.g. battery saver); the poster stays visible.
+        target.play().catch(() => {});
+      } else {
+        target.pause();
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.project-preview').forEach(video => observer.observe(video));
+})();
