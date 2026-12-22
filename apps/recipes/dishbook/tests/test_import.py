@@ -54,6 +54,16 @@ class ParseRecipeTests(SimpleTestCase):
             with self.subTest(line=line):
                 self.assertEqual(parse_ingredient_line(recipe_import._ingredient(line)), parts)
 
+    def test_a_long_ingredient_line_is_shortened_and_kept_in_full_on_its_step(self):
+        line = ("6 ounces crisp lettuce leaves, such as baby green leaf or romaine, "
+                "chopped or torn into bite-size pieces (about 6 cups)")
+        step = recipe_import._step_form("Toss the lettuce.", [line])
+        amount, unit, name = parse_ingredient_line(step["ingredients"])
+        self.assertEqual((amount, unit), ("6", "ounces"))
+        self.assertTrue(name.startswith("crisp lettuce leaves"))
+        self.assertLessEqual(len(name), 100)
+        self.assertEqual(step["description"], f"Toss the lettuce.\n\nIngredient note: {line}")
+
     def test_a_page_without_a_recipe_is_refused(self):
         with self.assertRaises(ImportFailed):
             parse_recipe("<html><body>Hello</body></html>", "https://example.com/")

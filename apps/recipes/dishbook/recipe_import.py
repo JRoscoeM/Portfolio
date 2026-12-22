@@ -20,6 +20,8 @@ from urllib.parse import quote, urljoin, urlsplit
 
 from recipe_scrapers import scrape_html
 
+from .ingredient_text import parse_ingredient_line
+from .models import Ingredient
 from .step_matching import assign_ingredients
 
 logger = logging.getLogger(__name__)
@@ -174,6 +176,24 @@ def _ingredient(line):
     return re.sub(rf"^((?:\d+ ?)?{number} (?:tsp|tbsp|oz|lb|lbs|g|ml))\.", r"\1", line, flags=re.IGNORECASE)
 
 
+def _fit(line):
+    """Shorten a line until its ingredient name fits the database, cutting at a natural break."""
+    limit = Ingredient._meta.get_field("name").max_length
+    while len(parse_ingredient_line(line)[2]) > limit or line.count("(") > line.count(")"):
+        cut = max(line.rfind(", "), line.rfind(" ("))
+        if cut <= 0:
+            cut = line.rfind(" ")
+        line = line[:cut] if cut > 0 else line[:limit]
+    return line
+
+
+def _step_form(description, lines):
+    short = [_fit(line) if len(parse_ingredient_line(line)[2]) > 100 else line for line in lines]
+    # Keep the page's full wording with the step wherever a line had to be cut.
+    notes = [f"Ingredient note: {line}" for line, cut in zip(lines, short) if line != cut]
+    return {"description": "\n\n".join([description, *notes]).strip(), "ingredients": "\n".join(short)}
+
+
 def _minutes(value):
     return value if isinstance(value, int) and value > 0 else 0
 
@@ -233,9 +253,7 @@ def parse_recipe(html, url):
 
     steps = steps or [""]
     assigned, guessed = assign_ingredients(_groups(scraper, ingredients), steps)
-    step_forms = [
-        {"description": text, "ingredients": "\n".join(lines)} for text, lines in zip(steps, assigned)
-    ]
+    step_forms = [_step_form(text, lines) for text, lines in zip(steps, assigned)]
 
     return {
         "recipe": {
