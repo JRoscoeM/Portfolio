@@ -83,9 +83,6 @@ class Recipe(models.Model):
     photo = models.ImageField(upload_to="media/", null=True, blank=True)
     is_public = models.BooleanField(default=True)
     tags = models.ManyToManyField(Tag, blank=True)
-    # Flattened title, description, credit and ingredient names, so search can match a single
-    # column instead of a correlated subquery per recipe. Kept up to date on save.
-    search_text = models.TextField(default="", editable=False)
 
     objects = RecipeQuerySet.as_manager()
 
