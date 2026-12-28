@@ -78,7 +78,7 @@ class Recipe(models.Model):
     original_author = models.CharField("original recipe by", max_length=200, blank=True)
     prep_time_minutes = models.IntegerField(default=0)
     cook_time_minutes = models.IntegerField(default=0)
-    serves = models.IntegerField(default=1)
+    serves = models.BigIntegerField(default=1)
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     photo = models.ImageField(upload_to="media/", null=True, blank=True)
     is_public = models.BooleanField(default=True)

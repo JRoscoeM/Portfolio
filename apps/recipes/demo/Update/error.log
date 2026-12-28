@@ -1,1 +1,0 @@
-psql:demo/Update/session2.sql:4: ERROR:  canceling statement due to lock timeout
