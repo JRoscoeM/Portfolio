@@ -1,0 +1,37 @@
+@page "{id:int}"
+@using Rentals.Core
+@model ListingModel
+@{
+    ViewData["Title"] = Model.Listing.Title;
+    var answers = Html.GetEnumSelectList<Answer>();
+}
+
+@if (Request.Query.ContainsKey("saved"))
+{
+    <form method="post" asp-page-handler="Remove" class="notice row">
+        <span>Saved. Fill in anything it missed, or leave it.</span>
+        <button class="quiet">Undo</button>
+    </form>
+}
+<h1>@Model.Listing.Title</h1>
+@if (Model.Listing.Url is not null)
+{
+    <p><a href="@Model.Listing.Url" target="_blank" rel="noopener noreferrer">Original post ↗</a></p>
+}
+
+<form method="post" class="panel fields">
+    <div asp-validation-summary="All"></div>
+    <label>Title <input asp-for="Listing.Title"></label>
+    <label>Link <input asp-for="Listing.Url"></label>
+    <label>Address <input asp-for="Listing.Address"></label>
+    <label>Monthly rent $<input asp-for="Listing.Rent"></label>
+    <label>Bedrooms <input asp-for="Listing.Beds"></label>
+    <label>Bathrooms <input asp-for="Listing.Baths"></label>
+    <label>Square feet <input asp-for="Listing.SquareFeet"></label>
+    <label>Dogs <select asp-for="Listing.Dogs" asp-items="answers"></select></label>
+    <label>Cats <select asp-for="Listing.Cats" asp-items="answers"></select></label>
+    <label>Parking <select asp-for="Listing.Parking" asp-items="answers"></select></label>
+    <label>In-unit laundry <select asp-for="Listing.Laundry" asp-items="answers"></select></label>
+    <button>Save changes</button>
+</form>
+<form method="post" asp-page-handler="Remove"><button class="quiet">Delete listing</button></form>

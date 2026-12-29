@@ -1,0 +1,54 @@
+@page
+@model ToolsModel
+@{ ViewData["Title"] = "Save button"; }
+<h1>Add the save button</h1>
+<p>It's a bookmark that sends the listing you're looking at to Rentals. It doesn't appear on Zillow
+   or any other site's page; it lives in your own browser. You set it up once on each device.</p>
+
+<section class="panel">
+    <h2>On a computer (Chrome, Edge, Firefox, Safari)</h2>
+    <ol>
+        <li>Show your bookmarks bar: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>, or <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> on a Mac.</li>
+        <li>Drag this button up onto that bar: <a class="button" href="@Model.Bookmarklet">Save to Rentals</a></li>
+        <li>That's it. Clicking the button here does nothing useful; it's meant to be dragged.</li>
+    </ol>
+</section>
+
+<section class="panel">
+    <h2>Using it</h2>
+    <ol>
+        <li>Open one listing's own page, not a page of search results.</li>
+        <li>Press <strong>Save to Rentals</strong> in your bookmarks bar.</li>
+        <li>A new tab opens. Press <strong>Save</strong>.</li>
+        <li>Check what was filled in. Fix anything wrong, or press <strong>Undo</strong>.</li>
+    </ol>
+    <p><a href="~/sample-listing.html" target="_blank">Practice on a sample listing</a> first.</p>
+    <p class="muted">If the price or size is wrong, highlight the listing's details with your mouse and
+       press the button again: only the highlighted part is read. Delete the first copy.</p>
+</section>
+
+<section class="panel">
+    <h2>On a phone or tablet</h2>
+    <ol>
+        <li>Press and hold the code below, then copy all of it.</li>
+        <li>Bookmark any page and name it <strong>Save to Rentals</strong>.</li>
+        <li>Edit that bookmark and replace its address with the code.</li>
+        <li>On a listing: in Chrome, type <em>Save to Rentals</em> in the address bar and tap the bookmark. In Safari, pick it from Bookmarks.</li>
+    </ol>
+    <textarea readonly rows="4" aria-label="Save button code">@Model.Bookmarklet</textarea>
+</section>
+
+<details class="panel">
+    <summary>Share-menu options for iPhone and Android</summary>
+    <p><strong>iPhone:</strong> in Shortcuts, make a shortcut that runs in the share sheet for Safari web pages:
+       "Run JavaScript on Webpage" with the code below, then "Open URLs".</p>
+    <textarea readonly rows="4" aria-label="Shortcut code">@Model.Shortcut</textarea>
+    <p><strong>Android:</strong> choose "Install app" or "Add to Home screen" in Chrome. Rentals then
+       appears when you share a link. It receives the link only, so price and size stay blank.</p>
+</details>
+
+<section class="panel">
+    <h2>If the button doesn't work on a site</h2>
+    <p>Select everything on the listing page (<kbd>Ctrl</kbd>+<kbd>A</kbd>), copy it, and
+       <a asp-page="/Add">paste it here</a>.</p>
+</section>

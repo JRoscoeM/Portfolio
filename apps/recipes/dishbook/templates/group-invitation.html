@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Join a group - Group Cookbook{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+
+{% block content %}
+<section class="sign-in-card">
+    <p class="eyebrow">Group Cookbook invitation</p>
+    {% if unusable %}
+    <h1>This invitation can't be used</h1>
+    <p class="sign-in-copy">
+        {% if invitation and invitation.accepted_at %}It has already been used.{% elif invitation %}It has expired.{% else %}The link may have been revoked or mistyped.{% endif %}
+        Ask whoever invited you for a new link.
+    </p>
+    {% else %}
+    <h1>Join “{{ invitation.group.name }}”</h1>
+    <p class="sign-in-copy">{{ invitation.invited_by.get_full_name|default:invitation.invited_by.username }} invited you to share recipes in this group cookbook.{% if invitation.group.description %} {{ invitation.group.description }}{% endif %}</p>
+    {% if user.is_authenticated %}
+    <form method="post">
+        {% csrf_token %}
+        <button class="button button-large" type="submit">Join as {{ user.get_full_name|default:user.username }}</button>
+    </form>
+    {% else %}
+    <a class="button button-large" href="{{ sign_in_url }}">Sign in with Google to join</a>
+    <p class="field-hint">New here? Signing in creates your account.</p>
+    {% endif %}
+    {% endif %}
+    <a class="text-link sign-in-back" href="{% url 'index' %}">← Browse recipes</a>
+</section>
+{% endblock %}

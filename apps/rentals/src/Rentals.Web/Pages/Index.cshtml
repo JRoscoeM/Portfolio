@@ -1,0 +1,138 @@
+@page
+@using Rentals.Core
+@model IndexModel
+@{ ViewData["Title"] = "Your move"; }
+
+<h1>Your move</h1>
+
+@if (Model.Listings.Count == 0)
+{
+    <div class="notice">
+        <strong>Start here</strong>
+        <ol>
+            <li><a asp-page="/Tools">Add the save button</a> to your browser (about a minute, once).</li>
+            <li>Open a listing on any site and press it. Or <a asp-page="/Add">paste a listing</a>.</li>
+            <li><a asp-page="/Category">Make a category</a> or two, such as "alone" and "with 1 roommate".</li>
+        </ol>
+    </div>
+}
+
+<form method="post" asp-page-handler="DealBreakers" class="panel">
+    <div class="row">
+        <strong>Deal breakers</strong>
+        <label><input type="checkbox" name="dogs" value="true" checked="@Model.Move.NeedsDogs"> Allows dogs</label>
+        <label><input type="checkbox" name="cats" value="true" checked="@Model.Move.NeedsCats"> Allows cats</label>
+        <label><input type="checkbox" name="parking" value="true" checked="@Model.Move.NeedsParking"> Parking</label>
+        <label><input type="checkbox" name="laundry" value="true" checked="@Model.Move.NeedsLaundry"> In-unit laundry</label>
+        <label>Utilities per month $<input type="number" name="utilities" min="0" value="@Model.Move.Utilities"></label>
+    </div>
+    <div class="row">
+        <label>Work address <input name="workAddress" value="@Model.Move.WorkAddress" maxlength="300" size="36" autocomplete="street-address"></label>
+        <label>Getting there by
+            <select name="travelMode">
+                @foreach (var mode in Enum.GetValues<TravelMode>())
+                {
+                    <option value="@mode" selected="@(mode == Model.Move.TravelMode)">@mode</option>
+                }
+            </select>
+        </label>
+        <button>Save</button>
+    </div>
+    @if (!Model.MapsConfigured)
+    {
+        <p class="muted">Distances need a Google Maps key, which isn't set up yet.</p>
+    }
+    else if (Model.Move.WorkAddress.Length > 0 && Model.Move.WorkLatitude is null && Model.MapsProblem is null)
+    {
+        <p class="check">Google Maps couldn't find that work address.</p>
+    }
+    @if (Model.MapsProblem is not null)
+    {
+        <p class="check">Distances are unavailable right now: @Model.MapsProblem.</p>
+    }
+</form>
+
+<div class="row heading">
+    <h2>Categories</h2>
+    <a class="button" asp-page="/Category">New category</a>
+</div>
+<p class="muted">Each category is a version of your move. Listings are sorted into every one they fit.</p>
+
+@if (Model.Scenarios.Count > 0)
+{
+    <div class="panel table">
+        <table>
+            <tr><th>Category</th><th>Fit</th><th>To check</th><th>Cheapest each</th><th>Largest</th><th>Closest</th></tr>
+            @foreach (var view in Model.Scenarios)
+            {
+                <tr>
+                    <td><a href="#category-@view.Scenario.Id">@view.Scenario.Name</a></td>
+                    <td>@view.Confirmed</td>
+                    <td>@(view.Matches.Count - view.Confirmed)</td>
+                    <td>@(view.Cheapest is int cheap ? $"${cheap:N0}" : "—")</td>
+                    <td>@(view.Largest is int large ? $"{large:N0} sq ft" : "—")</td>
+                    <td>@(view.Quickest is int quick ? $"{quick} min" : view.Closest is double near ? $"{near:0.#} mi" : "—")</td>
+                </tr>
+            }
+        </table>
+    </div>
+}
+
+@if (Model.MapsConfigured && !Model.ShowingMinutes && Model.Move.WorkLatitude is not null && Model.Listings.Count > 0)
+{
+    <p><a asp-page="/Index" asp-route-times="true">Show commute times</a></p>
+}
+
+@foreach (var view in Model.Scenarios)
+{
+    var s = view.Scenario;
+    <section id="category-@s.Id">
+        <div class="row heading">
+            <h2>@s.Name</h2>
+            <span class="muted">@CategoryModel.Describe(s)</span>
+            <a asp-page="/Category" asp-route-id="@s.Id">Edit</a>
+        </div>
+        @if (view.Matches.Count == 0) { <p class="muted">Nothing matches yet.</p> }
+        <div class="cards">
+            @foreach (var item in view.Matches) { <partial name="_Card" model="item" /> }
+        </div>
+        @if (view.Excluded.Count > 0)
+        {
+            <details>
+                <summary>@view.Excluded.Count ruled out</summary>
+                <ul>
+                    @foreach (var result in view.Excluded)
+                    {
+                        <li><a asp-page="/Listing" asp-route-id="@result.Listing.Id">@result.Listing.Title</a>: @string.Join(", ", result.Reasons)</li>
+                    }
+                </ul>
+            </details>
+        }
+    </section>
+}
+
+@if (Model.Finalists.Count > 0)
+{
+    <section>
+        <h2>Best of each category, compared</h2>
+        <div class="cards">
+            @foreach (var finalist in Model.Finalists)
+            {
+                <div><p class="label">@finalist.Scenario</p><partial name="_Card" model="finalist.Item" /></div>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Listings.Count > 0)
+{
+    <details>
+        <summary>All @Model.Listings.Count listings</summary>
+        <ul>
+            @foreach (var listing in Model.Listings)
+            {
+                <li><a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a></li>
+            }
+        </ul>
+    </details>
+}

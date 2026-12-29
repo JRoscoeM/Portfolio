@@ -10,18 +10,23 @@ language or runtime.
 
 ## Applications
 
-- `apps/portfolio`: Vercel-hosted portfolio site, the Daily Log tracker, and lightweight API routes
+Deployed, each as its own Vercel project:
+
+- `apps/portfolio`: the portfolio site
+- `apps/tracker`: Daily Log, the habit and workout tracker
 - `apps/recipes`: Django recipe-sharing application (Group Cookbook)
-- `apps/snake`: C# and Blazor Snake application source
-- `apps/spreadsheet`: C# spreadsheet engine and Blazor WebAssembly frontend
-- `apps/sprite-editor`: C++/Qt sprite editor, including the WebAssembly target
+
+Not deployed (see [archive/README.md](archive/README.md)):
+
+- `archive/spreadsheet`: C# spreadsheet engine and Blazor WebAssembly frontend
+- `archive/snake`: C# and Blazor Snake application, plus notes for a web version
+- `archive/sprite-editor`: C++/Qt sprite editor
 
 ## Database ownership
 
 Each set of tables has one migration owner:
 
 - Django migrations own the recipe and Django authentication tables.
-- `apps/portfolio/db/snake-schema.sql` owns the Snake room, player, and match-history tables.
-- `apps/portfolio/db/migrations/` owns the tracker tables.
+- `apps/tracker/db/migrations/` owns the tracker tables.
 
 Hand-written SQL must not redefine tables already managed by Django.

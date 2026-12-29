@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ recipe.title }} - Group Cookbook{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+
+{% block content %}
+<section class="sign-in-card">
+    <p class="eyebrow">Delete recipe</p>
+    <h1>Delete “{{ recipe.title }}”?</h1>
+    <p class="sign-in-copy">This can't be undone. It will also disappear from anyone who saved it or put it in a list.</p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button class="button button-danger" type="submit">Delete recipe</button>
+        <a class="button button-quiet" href="{% url 'recipe' recipe.id %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

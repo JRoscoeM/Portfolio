@@ -7,7 +7,7 @@
     <h1>Search recipes</h1>
     <form class="search-form" action="{% url 'search' %}" method="get" role="search">
         <label class="visually-hidden" for="big-search">Search</label>
-        <input id="big-search" type="search" name="q" value="{{ query }}" placeholder="Search by recipe name, or tag:breakfast">
+        <input id="big-search" type="search" name="q" value="{{ query }}" placeholder="Search by name, ingredient, cook, or tag:breakfast">
         <button class="button" type="submit">Search</button>
     </form>
 </section>
@@ -15,8 +15,9 @@
 <section class="section">
     <div class="section-header">
         <h2>{% if query %}Results for “{{ query }}”{% else %}All recipes{% endif %}</h2>
-        <span class="result-count">{{ recipes|length }} recipe{{ recipes|length|pluralize }}</span>
+        <span class="result-count">{{ page.paginator.count }} recipe{{ page.paginator.count|pluralize }}</span>
     </div>
-    {% include "recipe-cards-partial.html" with empty_message="No recipes match that search." %}
+    {% include "recipe-cards-partial.html" with empty_message="No recipes match that search. Try fewer words, or one ingredient." %}
+    {% include "pagination-partial.html" %}
 </section>
 {% endblock %}

@@ -1,35 +1,13 @@
-/* Group Cookbook
-   Green and cream, tuned: a deep herb green for actions and headings, warm parchment
-   creams for surfaces, and a little honey for small labels. */
+/* Group Cookbook. Colors come from theme.css (shared by every project). */
 
 :root {
-    --cream-50: #fffcf5;
-    --cream-100: #f7f2e6;
-    --cream-200: #efe6d1;
-    --cream-300: #e0d3b6;
-
-    --green-900: #1c3326;
-    --green-800: #24422f;
-    --green-700: #2f5a3d;
-    --green-200: #cfdcc8;
-    --green-100: #e5ede0;
-    --green-50: #f1f6ee;
-
-    --ink: #2a2924;
-    --ink-soft: #57534a;
-    --ink-faint: #857e6e;
-    --honey: #9a6a24;
-
-    --danger: #9c3b28;
-    --danger-bg: #faebe6;
-
     --font-display: "Fraunces", Georgia, "Times New Roman", serif;
     --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 
     --radius: 16px;
     --radius-small: 10px;
-    --shadow: 0 1px 2px rgba(42, 41, 36, 0.04), 0 8px 24px rgba(60, 50, 25, 0.06);
-    --shadow-raised: 0 2px 4px rgba(42, 41, 36, 0.05), 0 14px 32px rgba(60, 50, 25, 0.1);
+    --shadow: 0 8px 24px var(--color-shadow);
+    --shadow-raised: 0 14px 32px var(--color-shadow);
 }
 
 *,
@@ -39,15 +17,15 @@
 }
 
 html {
-    background: var(--cream-100);
+    background: var(--color-bg);
     -webkit-text-size-adjust: 100%;
 }
 
 body {
     margin: 0;
     min-height: 100vh;
-    background: var(--cream-100);
-    color: var(--ink);
+    background: var(--color-bg);
+    color: var(--color-text);
     font-family: var(--font-body);
     font-size: 1rem;
     line-height: 1.6;
@@ -64,7 +42,7 @@ h1,
 h2,
 h3 {
     margin: 0;
-    color: var(--green-900);
+    color: var(--color-text);
     font-family: var(--font-display);
     font-weight: 600;
     line-height: 1.15;
@@ -76,17 +54,17 @@ p {
 }
 
 a {
-    color: var(--green-700);
+    color: var(--color-accent);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
 }
 
 a:hover {
-    color: var(--green-900);
+    color: var(--color-text);
 }
 
 :focus-visible {
-    outline: 2px solid var(--green-700);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
     border-radius: 4px;
 }
@@ -106,7 +84,7 @@ a:hover {
 
 .eyebrow {
     margin-bottom: 0.5rem;
-    color: var(--honey);
+    color: var(--color-gold);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -133,10 +111,10 @@ a:hover {
     gap: 0.5rem;
     min-height: 44px;
     padding: 0.6rem 1.15rem;
-    border: 1px solid var(--green-700);
+    border: 1px solid var(--color-accent);
     border-radius: 999px;
-    background: var(--green-700);
-    color: var(--cream-50);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
     font: inherit;
     font-weight: 600;
     line-height: 1.2;
@@ -147,36 +125,36 @@ a:hover {
 }
 
 .button:hover {
-    border-color: var(--green-900);
-    background: var(--green-900);
-    color: var(--cream-50);
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
+    color: var(--color-accent-ink);
 }
 
 .button-secondary,
 .button-secondary:link,
 .button-secondary:visited {
-    border-color: var(--green-100);
-    background: var(--green-100);
-    color: var(--green-800);
+    border-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    color: var(--color-text);
 }
 
 .button-secondary:hover {
-    border-color: var(--green-200);
-    background: var(--green-200);
-    color: var(--green-900);
+    border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+    color: var(--color-text);
 }
 
 .button-outline,
 .button-outline:link,
 .button-outline:visited {
-    border-color: var(--green-700);
+    border-color: var(--color-accent);
     background: transparent;
-    color: var(--green-700);
+    color: var(--color-accent);
 }
 
 .button-outline:hover {
-    background: var(--green-700);
-    color: var(--cream-50);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
 }
 
 .button-quiet,
@@ -184,13 +162,13 @@ a:hover {
 .button-quiet:visited {
     border-color: transparent;
     background: transparent;
-    color: var(--ink-soft);
+    color: var(--color-text-soft);
 }
 
 .button-quiet:hover {
-    border-color: var(--cream-300);
-    background: var(--cream-200);
-    color: var(--ink);
+    border-color: var(--color-border);
+    background: var(--color-surface-2);
+    color: var(--color-text);
 }
 
 .button-small {
@@ -210,27 +188,36 @@ a:hover {
 input[type="text"],
 input[type="search"],
 input[type="number"],
-select {
+select,
+textarea {
     width: 100%;
     min-height: 44px;
     padding: 0.55rem 0.8rem;
-    border: 1px solid var(--cream-300);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-small);
-    background: #fff;
-    color: var(--ink);
+    background: var(--color-surface);
+    color: var(--color-text);
     font: inherit;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-input::placeholder {
-    color: var(--ink-faint);
+textarea {
+    min-height: auto;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--color-muted);
 }
 
 input:focus,
-select:focus {
-    border-color: var(--green-700);
+select:focus,
+textarea:focus {
+    border-color: var(--color-accent);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(47, 90, 61, 0.18);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 /* Site header */
@@ -239,8 +226,8 @@ select:focus {
     position: sticky;
     top: 0;
     z-index: 10;
-    border-bottom: 1px solid var(--cream-300);
-    background: rgba(247, 242, 230, 0.92);
+    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
     backdrop-filter: saturate(1.4) blur(10px);
     -webkit-backdrop-filter: saturate(1.4) blur(10px);
 }
@@ -261,7 +248,7 @@ select:focus {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    color: var(--green-900);
+    color: var(--color-text);
     font-family: var(--font-display);
     font-size: 1.2rem;
     font-weight: 600;
@@ -272,7 +259,7 @@ select:focus {
 .wordmark-mark {
     width: 28px;
     height: 28px;
-    color: var(--green-700);
+    color: var(--color-accent);
 }
 
 .site-nav {
@@ -283,19 +270,19 @@ select:focus {
 .site-nav a {
     padding: 0.4rem 0.75rem;
     border-radius: 999px;
-    color: var(--ink-soft);
+    color: var(--color-text-soft);
     font-weight: 500;
     text-decoration: none;
 }
 
 .site-nav a:hover {
-    background: var(--cream-200);
-    color: var(--ink);
+    background: var(--color-surface-2);
+    color: var(--color-text);
 }
 
 .site-nav a[aria-current="page"] {
-    background: var(--green-100);
-    color: var(--green-800);
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    color: var(--color-text);
 }
 
 .user-options {
@@ -306,7 +293,7 @@ select:focus {
 }
 
 .user-name {
-    color: var(--ink-soft);
+    color: var(--color-text-soft);
     font-size: 0.9rem;
     font-weight: 500;
 }
@@ -342,7 +329,7 @@ select:focus {
 }
 
 .result-count {
-    color: var(--ink-faint);
+    color: var(--color-muted);
     font-size: 0.9rem;
 }
 
@@ -358,7 +345,7 @@ select:focus {
 
 .intro-lede {
     margin-top: 0.75rem;
-    color: var(--ink-soft);
+    color: var(--color-text-soft);
     font-size: 1.15rem;
 }
 
@@ -397,15 +384,15 @@ select:focus {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--cream-300);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    background: var(--cream-50);
+    background: var(--color-surface);
     box-shadow: var(--shadow);
     transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .recipe-card:hover {
-    border-color: var(--green-200);
+    border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
     box-shadow: var(--shadow-raised);
     transform: translateY(-2px);
 }
@@ -445,26 +432,54 @@ select:focus {
 }
 
 .recipe-card:has(.recipe-card-title a:focus-visible) {
-    outline: 2px solid var(--green-700);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
 }
 
 .recipe-card-meta {
-    color: var(--ink-faint);
+    color: var(--color-muted);
     font-size: 0.85rem;
     font-weight: 500;
 }
 
+.recipe-card-credit {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
 .recipe-card-description {
-    color: var(--ink-soft);
+    color: var(--color-text-soft);
     font-size: 0.95rem;
 }
 
-.recipe-card .tag-list {
+/* Tags and card buttons sit above the card-wide title link. */
+.recipe-card-footer {
     position: relative;
     z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
     margin-top: auto;
     padding-top: 0.5rem;
+}
+
+.recipe-card-action {
+    margin-left: auto;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    color: var(--color-gold);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 /* Tags */
@@ -484,24 +499,24 @@ select:focus {
     display: inline-block;
     padding: 0.2rem 0.65rem;
     border-radius: 999px;
-    background: var(--cream-200);
-    color: var(--ink-soft);
+    background: var(--color-surface-2);
+    color: var(--color-text-soft);
     font-size: 0.8rem;
     font-weight: 500;
     text-decoration: none;
 }
 
 a.tag:hover {
-    background: var(--green-100);
-    color: var(--green-800);
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    color: var(--color-text);
 }
 
 .empty-state {
     grid-column: 1 / -1;
     padding: 2.5rem 1.5rem;
-    border: 1px dashed var(--cream-300);
+    border: 1px dashed var(--color-border);
     border-radius: var(--radius);
-    color: var(--ink-faint);
+    color: var(--color-muted);
     text-align: center;
 }
 
@@ -525,7 +540,7 @@ a.tag:hover {
 }
 
 .recipe-byline {
-    color: var(--ink-soft);
+    color: var(--color-text-soft);
 }
 
 .recipe-byline a {
@@ -534,7 +549,7 @@ a.tag:hover {
 
 .recipe-description {
     max-width: 62ch;
-    color: var(--ink-soft);
+    color: var(--color-text-soft);
     font-size: 1.1rem;
     line-height: 1.65;
 }
@@ -551,8 +566,8 @@ a.tag:hover {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0.5rem 0 0;
-    border-top: 1px solid var(--cream-300);
-    border-bottom: 1px solid var(--cream-300);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
 }
 
 .recipe-stat {
@@ -560,7 +575,7 @@ a.tag:hover {
 }
 
 .recipe-stat + .recipe-stat {
-    border-left: 1px solid var(--cream-300);
+    border-left: 1px solid var(--color-border);
 }
 
 .recipe-stat:first-child {
@@ -568,7 +583,7 @@ a.tag:hover {
 }
 
 .recipe-stat dt {
-    color: var(--ink-faint);
+    color: var(--color-muted);
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.1em;
@@ -577,13 +592,17 @@ a.tag:hover {
 
 .recipe-stat dd {
     margin: 0.15rem 0 0;
-    color: var(--green-900);
+    color: var(--color-text);
     font-family: var(--font-display);
     font-size: 1.35rem;
     font-weight: 600;
 }
 
 .recipe-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
     margin-top: 0.5rem;
 }
 
@@ -601,9 +620,9 @@ a.tag:hover {
 
 .panel {
     padding: 1.4rem;
-    border: 1px solid var(--cream-300);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    background: var(--cream-50);
+    background: var(--color-surface);
     box-shadow: var(--shadow);
 }
 
@@ -621,13 +640,13 @@ a.tag:hover {
 }
 
 .scale-form label {
-    color: var(--ink);
+    color: var(--color-text);
     font-weight: 600;
 }
 
 .field-hint {
     margin-top: -0.25rem;
-    color: var(--ink-faint);
+    color: var(--color-muted);
     font-size: 0.85rem;
     line-height: 1.45;
 }
@@ -647,7 +666,7 @@ a.tag:hover {
     align-items: center;
     gap: 0.75rem;
     margin: 1.1rem 0;
-    color: var(--ink-faint);
+    color: var(--color-muted);
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -658,7 +677,7 @@ a.tag:hover {
     content: "";
     flex: 1;
     height: 1px;
-    background: var(--cream-300);
+    background: var(--color-surface-3);
 }
 
 .scale-error,
@@ -666,15 +685,15 @@ a.tag:hover {
     margin-top: 1rem;
     padding: 0.75rem 0.9rem;
     border-radius: var(--radius-small);
-    background: var(--cream-200);
-    color: var(--ink-soft);
+    background: var(--color-surface-2);
+    color: var(--color-text-soft);
     font-size: 0.92rem;
 }
 
 .scale-error,
 .notice-error {
-    background: var(--danger-bg);
-    color: var(--danger);
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
 }
 
 .scale-summary {
@@ -685,8 +704,8 @@ a.tag:hover {
     margin-top: 1rem;
     padding: 0.75rem 0.9rem;
     border-radius: var(--radius-small);
-    background: var(--green-50);
-    color: var(--green-800);
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    color: var(--color-text);
     font-size: 0.9rem;
 }
 
@@ -698,8 +717,8 @@ a.tag:hover {
     display: inline-flex;
     padding: 0.15rem 0.55rem;
     border-radius: 999px;
-    background: var(--green-700);
-    color: var(--cream-50);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
     font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
@@ -715,30 +734,19 @@ a.tag:hover {
 
 .ingredient-list li {
     position: relative;
-    padding: 0.6rem 0 0.6rem 1.35rem;
-    border-bottom: 1px dashed var(--cream-300);
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed var(--color-border);
 }
 
 .ingredient-list li:last-child {
     border-bottom: 0;
 }
 
-.ingredient-list li::before {
-    content: "";
-    position: absolute;
-    top: 1.05rem;
-    left: 0.2rem;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green-700);
-    opacity: 0.6;
-}
 
 .ingredient-list small {
     display: block;
     margin-top: 0.1rem;
-    color: var(--ink-faint);
+    color: var(--color-muted);
     font-size: 0.8rem;
 }
 
@@ -762,15 +770,15 @@ a.tag:hover {
     flex-direction: column;
     gap: 0.85rem;
     padding: 1.3rem 1.4rem;
-    border: 1px solid var(--cream-300);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    background: var(--cream-50);
+    background: var(--color-surface);
 }
 
 .step-card strong {
     display: block;
     margin-bottom: 0.3rem;
-    color: var(--honey);
+    color: var(--color-gold);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -785,13 +793,13 @@ a.tag:hover {
 .step-ingredients {
     padding: 0.7rem 0.9rem;
     border-radius: var(--radius-small);
-    background: var(--green-50);
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 
 .step-ingredients-label {
     display: block;
     margin-bottom: 0.35rem;
-    color: var(--green-800);
+    color: var(--color-text);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -811,10 +819,10 @@ a.tag:hover {
 .step-ingredients li,
 .cooking-inline-measurements li {
     padding: 0.2rem 0.6rem;
-    border: 1px solid var(--green-200);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
     border-radius: 999px;
-    background: #fff;
-    color: var(--green-900);
+    background: var(--color-surface);
+    color: var(--color-text);
     font-size: 0.88rem;
 }
 
@@ -839,8 +847,8 @@ a.tag:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--green-700);
-    color: var(--cream-50);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
     font-family: var(--font-display);
     font-size: 2.5rem;
     font-weight: 600;
@@ -852,13 +860,13 @@ a.tag:hover {
 
 .profile-username {
     margin-top: 0.2rem;
-    color: var(--ink-faint);
+    color: var(--color-muted);
 }
 
 .profile-bio {
     max-width: 60ch;
     margin-top: 0.6rem;
-    color: var(--ink-soft);
+    color: var(--color-text-soft);
 }
 
 /* Sign in */
@@ -868,9 +876,9 @@ a.tag:hover {
     flex-direction: column;
     align-items: center;
     padding: 2.5rem 2rem 2rem;
-    border: 1px solid var(--cream-300);
+    border: 1px solid var(--color-border);
     border-radius: 20px;
-    background: var(--cream-50);
+    background: var(--color-surface);
     box-shadow: var(--shadow-raised);
     text-align: center;
 }
@@ -885,7 +893,7 @@ a.tag:hover {
 
 .sign-in-copy {
     max-width: 34ch;
-    color: var(--ink-soft);
+    color: var(--color-text-soft);
 }
 
 .sign-in-card .notice {
@@ -941,8 +949,8 @@ a.tag:hover {
     position: sticky;
     top: 0;
     z-index: 10;
-    border-bottom: 1px solid var(--cream-300);
-    background: rgba(247, 242, 230, 0.94);
+    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
@@ -958,7 +966,7 @@ a.tag:hover {
 }
 
 .cooking-bar-label {
-    color: var(--honey);
+    color: var(--color-gold);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -979,7 +987,7 @@ a.tag:hover {
     align-items: center;
     gap: 0.5rem;
     margin-top: 0.75rem;
-    color: var(--green-800);
+    color: var(--color-text);
     font-weight: 500;
 }
 
@@ -995,14 +1003,14 @@ a.tag:hover {
     flex-direction: column;
     gap: 1rem;
     padding: 1.75rem;
-    border: 1px solid var(--cream-300);
+    border: 1px solid var(--color-border);
     border-radius: 20px;
-    background: var(--cream-50);
+    background: var(--color-surface);
     box-shadow: var(--shadow);
 }
 
 .cooking-step-number {
-    color: var(--honey);
+    color: var(--color-gold);
     font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -1010,7 +1018,7 @@ a.tag:hover {
 }
 
 .cooking-step-text {
-    color: var(--ink);
+    color: var(--color-text);
     font-size: clamp(1.2rem, 2.6vw, 1.45rem);
     line-height: 1.6;
 }
@@ -1023,7 +1031,7 @@ a.tag:hover {
 }
 
 .cooking-inline-measurements > span {
-    color: var(--green-800);
+    color: var(--color-text);
     font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -1034,15 +1042,445 @@ a.tag:hover {
     font-size: 1rem;
 }
 
+/* "Original recipe by …", set apart from the description it follows. */
+.recipe-credit {
+    margin-top: 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+    color: var(--color-text-soft);
+    font-size: 0.95rem;
+    font-style: italic;
+}
+
+.recipe-credit-name {
+    color: var(--color-text);
+    font-style: normal;
+    font-weight: 600;
+}
+
+/* Flash messages */
+
+.flash-messages {
+    display: grid;
+    gap: 0.5rem;
+    margin: -1rem 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.flash-messages .notice {
+    margin-top: 0;
+}
+
+.notice-success {
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    color: var(--color-text);
+}
+
+.button-danger,
+.button-danger:link,
+.button-danger:visited {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-accent-ink);
+}
+
+.button-danger:hover {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: var(--color-accent-ink);
+}
+
+/* Pagination */
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.pagination-status {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+/* My recipes tabs */
+
+.tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 1.75rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: -1px;
+    padding: 0.6rem 1rem;
+    border-bottom: 2px solid transparent;
+    color: var(--color-text-soft);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tabs a:hover {
+    color: var(--color-text);
+}
+
+.tabs a[aria-current="page"] {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-text);
+}
+
+.tab-count {
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--color-surface-2);
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+.section-tight {
+    margin-top: 2rem;
+}
+
+/* Lists */
+
+.list-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.list-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+}
+
+.list-card:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.list-card-title {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.list-card-title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.inline-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: 480px;
+    margin-top: 2rem;
+}
+
+.inline-form .button {
+    align-self: flex-start;
+}
+
+.list-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.list-settings .inline-form {
+    flex: 1 1 320px;
+    margin-top: 0;
+}
+
+.danger-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.list-membership-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.list-membership-form .button {
+    align-self: flex-start;
+}
+
+.checkbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--color-text);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.checkbox-field input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--color-accent);
+}
+
+/* Groups */
+
+.group-layout {
+    display: grid;
+    gap: 2rem;
+}
+
+.group-hint {
+    margin: -0.5rem 0 1.25rem;
+}
+
+.group-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 2rem;
+}
+
+.compact-form {
+    max-width: none;
+    margin-top: 0;
+}
+
+.subheading {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1.05rem;
+}
+
+.invitation-list,
+.member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.invitation {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-bg);
+}
+
+.invitation:target {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+.invitation-who {
+    display: flex;
+    flex-direction: column;
+}
+
+.invitation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.invitation-link {
+    min-height: 36px;
+    font-size: 0.8rem;
+}
+
+.member-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.member-remove {
+    margin-left: auto;
+}
+
+.member-list + form {
+    margin-top: 1rem;
+}
+
+.text-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-danger);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.text-button:hover {
+    text-decoration: underline;
+}
+
+.recipe-visibility a {
+    font-weight: 600;
+}
+
+.checkbox-list legend {
+    margin-bottom: 0.4rem;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+/* Recipe form */
+
+.recipe-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 760px;
+    margin-top: 2rem;
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.form-section .panel-title {
+    margin-bottom: 0;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.field > label {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.field .field-hint {
+    margin-top: 0;
+}
+
+.field-error {
+    color: var(--color-danger);
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+
+.field-has-error input,
+.field-has-error textarea {
+    border-color: var(--color-danger);
+}
+
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.step-form-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step-form;
+}
+
+.step-form {
+    padding: 1rem 1.1rem 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-bg);
+    counter-increment: step-form;
+}
+
+.step-form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.step-form-number {
+    color: var(--color-text);
+}
+
+.step-form-number::after {
+    content: " " counter(step-form);
+}
+
+.step-form-fields {
+    display: grid;
+    gap: 1rem;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
 /* Wider screens */
 
 @media (min-width: 900px) {
+    .step-form-fields {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+
     .recipe-hero-with-media {
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     }
 
     .recipe-layout {
         grid-template-columns: 340px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .group-layout {
+        grid-template-columns: minmax(0, 1fr) 340px;
         align-items: start;
     }
 }
@@ -1074,6 +1512,14 @@ a.tag:hover {
         flex-direction: column;
     }
 
+    .field-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tabs a {
+        padding: 0.55rem 0.7rem;
+    }
+
     .recipe-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1084,7 +1530,7 @@ a.tag:hover {
     }
 
     .recipe-stat:nth-child(n + 3) {
-        border-top: 1px solid var(--cream-300);
+        border-top: 1px solid var(--color-border);
     }
 
     .profile-header {
@@ -1101,4 +1547,36 @@ a.tag:hover {
     * {
         transition: none !important;
     }
+}
+
+[data-ingredient-id] label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    cursor: pointer;
+}
+
+[data-ingredient-id] input {
+    flex: none;
+    accent-color: var(--color-accent-hover);
+}
+
+[data-ingredient-id] input:checked + span {
+    color: var(--color-muted);
+    text-decoration: line-through;
+}
+
+.ingredient-list small {
+    margin-left: 1.6rem;
+}
+
+.scale-popup {
+    max-width: min(24rem, calc(100vw - 2rem));
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    color: var(--color-text);
+}
+
+.scale-popup::backdrop {
+    background: var(--color-overlay);
 }

@@ -1,0 +1,14 @@
+// Reading the address bar. Routes look like #/journal/daily/2026-01-31 or #/shopping/groceries.
+
+export const VIEWS = ["today", "journal", "shopping", "notes", "habits", "train", "history"];
+
+export function parseRoute(hash) {
+  const [path, ...query] = String(hash || "").replace(/^#\/?/, "").split("?");
+  const [view, sub = "", param = ""] = path.split("/");
+  return {
+    view: VIEWS.includes(view) ? view : "today",
+    sub,
+    param,
+    query: new URLSearchParams(query.join("?")),
+  };
+}

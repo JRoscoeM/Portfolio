@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Daily Log | Tasks, Lists, Notes, and Training</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/tracker/css/theme.css" />
+    <link rel="stylesheet" href="/tracker/css/base.css" />
+    <link rel="stylesheet" href="/tracker/css/access.css" />
+    <link rel="stylesheet" href="/tracker/css/layout.css" />
+    <link rel="stylesheet" href="/tracker/css/controls.css" />
+    <link rel="stylesheet" href="/tracker/css/dashboard.css" />
+    <link rel="stylesheet" href="/tracker/css/habits.css" />
+    <link rel="stylesheet" href="/tracker/css/training.css" />
+    <link rel="stylesheet" href="/tracker/css/history.css" />
+    <link rel="stylesheet" href="/tracker/css/journal.css" />
+    <link rel="stylesheet" href="/tracker/css/shopping.css" />
+    <link rel="stylesheet" href="/tracker/css/notes.css" />
+    <link rel="stylesheet" href="/tracker/css/dialogs.css" />
+    <link rel="stylesheet" href="/tracker/css/overlays.css" />
+    <link rel="stylesheet" href="/tracker/css/responsive.css" />
+  </head>
+  <body>
+    <div id="boot-screen" class="boot-screen" aria-live="polite">
+      <span class="boot-mark" aria-hidden="true"></span>
+      <p>Opening Daily Log</p>
+    </div>
+
+    <main id="access-screen" class="access-screen is-hidden">
+      <a class="back-link" href="/">
+        <i data-lucide="arrow-left" aria-hidden="true"></i>
+        Portfolio
+      </a>
+      <section class="access-panel" aria-labelledby="access-title">
+        <div class="brand-lockup brand-lockup-large">
+          <span class="brand-mark"><i data-lucide="activity" aria-hidden="true"></i></span>
+          <div>
+            <p class="brand-name">Daily Log</p>
+            <p class="brand-subtitle">Your day, in one place</p>
+          </div>
+        </div>
+        <div class="access-copy">
+          <h1 id="access-title">My Daily Log</h1>
+        </div>
+
+        <div class="access-actions">
+          <a class="button button-primary is-hidden" href="/api/tracker/auth?provider=google" data-auth-provider="google">
+            <i data-lucide="log-in" aria-hidden="true"></i>
+            Sign in with Google
+          </a>
+          <button id="guest-login" class="button button-secondary" type="button">
+            <i data-lucide="user-round" aria-hidden="true"></i>
+            Continue as guest
+          </button>
+        </div>
+        <p id="login-error" class="form-message" role="alert"></p>
+      </section>
+      <p class="guest-note">Sign in to keep your own private log. Guest activity stays in this browser and is never stored.</p>
+    </main>
+
+    <div id="app" class="app-shell is-hidden">
+      <a class="skip-link" href="#workspace" data-skip>Skip to content</a>
+      <aside class="sidebar">
+        <a class="brand-lockup" href="/tracker/" aria-label="Daily Log home">
+          <span class="brand-mark"><i data-lucide="activity" aria-hidden="true"></i></span>
+          <div>
+            <p class="brand-name">Daily Log</p>
+            <p id="mode-label" class="brand-subtitle">Your workspace</p>
+          </div>
+        </a>
+
+        <nav class="primary-nav" aria-label="Tracker sections">
+          <button class="nav-item is-active" type="button" data-view="today">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            <span>Today</span>
+          </button>
+          <button class="nav-item" type="button" data-view="journal">
+            <i data-lucide="notebook-pen" aria-hidden="true"></i>
+            <span>Journal</span>
+          </button>
+          <button class="nav-item" type="button" data-view="shopping">
+            <i data-lucide="shopping-cart" aria-hidden="true"></i>
+            <span>Shopping</span>
+          </button>
+          <button class="nav-item" type="button" data-view="notes">
+            <i data-lucide="sticky-note" aria-hidden="true"></i>
+            <span>Notes</span>
+          </button>
+          <button class="nav-item nav-secondary" type="button" data-view="habits">
+            <i data-lucide="check-check" aria-hidden="true"></i>
+            <span>Habits</span>
+          </button>
+          <button class="nav-item nav-secondary" type="button" data-view="train">
+            <i data-lucide="dumbbell" aria-hidden="true"></i>
+            <span>Train</span>
+          </button>
+          <button class="nav-item nav-secondary" type="button" data-view="history">
+            <i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i>
+            <span>History</span>
+          </button>
+          <button id="more-button" class="nav-item nav-more" type="button" aria-haspopup="dialog">
+            <i data-lucide="ellipsis" aria-hidden="true"></i>
+            <span>More</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div id="guest-badge" class="guest-badge is-hidden">
+            <i data-lucide="flask-conical" aria-hidden="true"></i>
+            <span>Guest sandbox</span>
+          </div>
+          <button class="nav-item nav-item-muted" type="button" data-export>
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Export data</span>
+          </button>
+          <button class="nav-item nav-item-muted" type="button" data-exit>
+            <i data-lucide="log-out" aria-hidden="true"></i>
+            <span data-exit-label>Sign out</span>
+          </button>
+          <a class="nav-item nav-item-muted" href="/">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <span>Portfolio</span>
+          </a>
+        </div>
+      </aside>
+
+      <main id="workspace" class="workspace" tabindex="-1">
+        <div id="guest-banner" class="guest-banner is-hidden" role="status">
+          <div>
+            <strong>Guest sandbox</strong>
+            <span>Your changes stay on this device.</span>
+          </div>
+          <button id="reset-demo" class="text-button" type="button">Reset demo</button>
+        </div>
+
+        <section id="view-today" class="view is-active" aria-labelledby="today-title">
+          <header class="view-header">
+            <div>
+              <p id="today-date" class="section-kicker"></p>
+              <h1 id="today-title">Today</h1>
+            </div>
+            <button class="button button-primary" type="button" data-action="start-workout">
+              <i data-lucide="play" aria-hidden="true"></i>
+              Start workout
+            </button>
+          </header>
+
+          <div id="summary-strip" class="summary-strip" aria-label="Today summary"></div>
+
+          <div class="dashboard-grid">
+            <div class="main-column">
+              <section class="content-section" aria-labelledby="today-log-title">
+                <div class="section-heading-row">
+                  <div>
+                    <p class="section-kicker">Journal</p>
+                    <h2 id="today-log-title">Today's log <button class="help-button" type="button" data-action="journal-help" aria-label="How the journal works" title="How the journal works">?</button></h2>
+                  </div>
+                  <a id="today-review" class="review-link is-hidden" href="#/journal/daily"></a>
+                </div>
+                <div id="today-entries"></div>
+                <form id="today-form" class="add-row">
+                  <input id="today-input" type="text" maxlength="500" placeholder="Type a task and press Enter" aria-label="Add to today's log" autocomplete="off" />
+                  <button class="button button-secondary" type="submit">Add</button>
+                </form>
+              </section>
+
+              <section class="content-section habit-today-section" aria-labelledby="today-habits-title">
+              <div class="section-heading-row">
+                <div>
+                  <p class="section-kicker">Daily focus</p>
+                  <h2 id="today-habits-title">Habits</h2>
+                </div>
+                <button class="icon-button" type="button" data-action="new-habit" aria-label="Add habit" title="Add habit">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div id="today-habits" class="habit-list"></div>
+              </section>
+            </div>
+
+            <aside class="right-rail">
+              <section class="content-section next-session" aria-labelledby="next-session-title">
+                <div class="section-heading-row">
+                  <div>
+                    <p class="section-kicker">Training</p>
+                    <h2 id="next-session-title">Next session</h2>
+                  </div>
+                  <i class="section-icon" data-lucide="dumbbell" aria-hidden="true"></i>
+                </div>
+                <div id="next-session-content"></div>
+              </section>
+
+              <section class="content-section" aria-labelledby="groceries-title">
+                <div class="section-heading-row">
+                  <div>
+                    <p class="section-kicker">Shopping</p>
+                    <h2 id="groceries-title">Groceries</h2>
+                  </div>
+                </div>
+                <div id="today-groceries"></div>
+              </section>
+
+              <section class="content-section" aria-labelledby="pinned-title">
+                <div class="section-heading-row">
+                  <div>
+                    <p class="section-kicker">Notes</p>
+                    <h2 id="pinned-title">Pinned</h2>
+                  </div>
+                </div>
+                <div id="today-notes"></div>
+              </section>
+
+              <section class="content-section" aria-labelledby="week-title">
+                <div class="section-heading-row">
+                  <div>
+                    <p class="section-kicker">Consistency</p>
+                  <h2 id="week-title">Last 7 days</h2>
+                  </div>
+                </div>
+                <div id="week-activity" class="week-activity"></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-journal" class="view" aria-labelledby="journal-title">
+          <header class="view-header">
+            <div>
+              <p class="section-kicker">Bullet journal</p>
+              <div class="title-row">
+                <h1 id="journal-title">Journal</h1>
+                <button class="help-button" type="button" data-action="journal-help" aria-label="How the journal works" title="How the journal works">?</button>
+              </div>
+            </div>
+          </header>
+          <nav class="tabs" aria-label="Journal logs">
+            <a href="#/journal/daily" data-journal-tab="daily">Daily</a>
+            <a href="#/journal/monthly" data-journal-tab="monthly">Monthly</a>
+            <a href="#/journal/future" data-journal-tab="future">Future</a>
+          </nav>
+
+          <div id="journal-daily" class="narrow-column">
+            <div class="period-bar">
+              <button class="icon-button" type="button" data-action="day-prev" aria-label="Previous day"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+              <h2 id="day-title"></h2>
+              <button class="icon-button" type="button" data-action="day-next" aria-label="Next day"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+              <button class="text-button" type="button" data-action="day-today">Today</button>
+            </div>
+            <section id="review" class="review is-hidden" aria-labelledby="review-title">
+              <h3 id="review-title">Migration: still open from before</h3>
+              <ul id="review-list" class="review-list"></ul>
+            </section>
+            <div id="day-entries"></div>
+            <form id="day-form" class="add-row">
+              <input type="text" maxlength="500" placeholder="Type a task and press Enter" aria-label="New entry" autocomplete="off" />
+              <button class="button button-secondary" type="submit">Add</button>
+            </form>
+          </div>
+
+          <div id="journal-monthly" class="narrow-column is-hidden">
+            <div class="period-bar">
+              <button class="icon-button" type="button" data-action="month-prev" aria-label="Previous month"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+              <h2 id="month-title"></h2>
+              <button class="icon-button" type="button" data-action="month-next" aria-label="Next month"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+            </div>
+            <form id="month-form" class="add-row">
+              <input id="month-entry-date" type="date" aria-label="Day" />
+              <input type="text" maxlength="500" placeholder="Type a task and press Enter" aria-label="New entry" autocomplete="off" />
+              <button class="button button-secondary" type="submit">Add</button>
+            </form>
+            <div id="month-entries"></div>
+          </div>
+
+          <div id="journal-future" class="narrow-column is-hidden">
+            <form id="future-form" class="add-row">
+              <select id="future-entry-month" aria-label="Month"></select>
+              <input type="text" maxlength="500" placeholder="Type a task for later and press Enter" aria-label="New entry" autocomplete="off" />
+              <button class="button button-secondary" type="submit">Add</button>
+            </form>
+            <div id="future-entries"></div>
+          </div>
+        </section>
+
+        <section id="view-shopping" class="view" aria-labelledby="shopping-title">
+          <header class="view-header">
+            <div>
+              <p class="section-kicker">Lists</p>
+              <h1 id="shopping-title">Shopping</h1>
+            </div>
+          </header>
+          <nav class="tabs" aria-label="Shopping lists">
+            <a href="#/shopping/groceries" data-shopping-tab="groceries">Groceries</a>
+            <a href="#/shopping/buy" data-shopping-tab="buy">Buy it</a>
+            <a href="#/shopping/think" data-shopping-tab="think">Think about it</a>
+          </nav>
+          <div class="narrow-column">
+            <section id="import-panel" class="import-panel is-hidden" aria-labelledby="import-title">
+              <h2 id="import-title"></h2>
+              <p class="muted-copy">Untick what you already have. Nothing is saved until you add it.</p>
+              <form id="import-form">
+                <div id="import-list"></div>
+                <div class="modal-actions">
+                  <button id="import-cancel" class="button button-secondary" type="button">Cancel</button>
+                  <button class="button button-primary" type="submit">Add to groceries</button>
+                </div>
+              </form>
+            </section>
+            <form id="item-form" class="add-row">
+              <input id="item-name" type="text" maxlength="160" list="item-suggestions" aria-label="New item" autocomplete="off" />
+              <input id="item-note" type="text" maxlength="500" placeholder="Note (optional)" aria-label="Note" autocomplete="off" />
+              <button class="button button-secondary" type="submit">Add</button>
+              <datalist id="item-suggestions"></datalist>
+            </form>
+            <div id="item-list"></div>
+          </div>
+        </section>
+
+        <section id="view-notes" class="view" aria-labelledby="notes-title">
+          <header class="view-header">
+            <div>
+              <p class="section-kicker">Long term</p>
+              <h1 id="notes-title">Notes</h1>
+            </div>
+            <button class="button button-primary" type="button" data-action="new-note">
+              <i data-lucide="plus" aria-hidden="true"></i>
+              <span>New note</span>
+            </button>
+          </header>
+          <div class="notes-layout">
+            <div class="notes-sidebar">
+              <input id="note-search" type="search" placeholder="Search notes" aria-label="Search notes" />
+              <label class="check-row"><input id="note-archived" type="checkbox" /> Show archived</label>
+              <ul id="note-list" class="note-list"></ul>
+            </div>
+            <p id="note-placeholder" class="empty-line note-placeholder">Pick a note, or start a new one.</p>
+            <div id="note-editor" class="note-editor is-hidden">
+              <a class="text-button note-back" href="#/notes">&larr; All notes</a>
+              <div id="note-conflict" class="note-conflict is-hidden" role="alert">
+                <p>This note was changed somewhere else.</p>
+                <button id="note-load-theirs" class="button button-secondary" type="button">Load theirs</button>
+                <button id="note-keep-mine" class="button button-secondary" type="button">Keep mine</button>
+              </div>
+              <input id="note-title" class="note-title" type="text" maxlength="200" placeholder="Title" aria-label="Title" />
+              <input id="note-tags" type="text" maxlength="340" placeholder="Tags, separated by commas" aria-label="Tags" />
+              <div class="note-toolbar">
+                <button id="note-preview-toggle" class="button button-secondary" type="button" data-note-control aria-pressed="false"><span>Preview</span></button>
+                <button id="note-pin" class="button button-secondary" type="button" data-note-control aria-pressed="false"><span>Pin</span></button>
+                <button id="note-archive" class="button button-secondary" type="button" data-note-control><span>Archive</span></button>
+                <button id="note-delete" class="button button-danger" type="button" data-note-control>Delete</button>
+                <span id="note-status" class="muted-copy" role="status"></span>
+              </div>
+              <div class="note-toolbar" role="group" aria-label="Formatting">
+                <button class="icon-button" type="button" data-format="heading" data-note-control aria-label="Heading" title="Heading"><i data-lucide="heading" aria-hidden="true"></i></button>
+                <button class="icon-button" type="button" data-format="bold" data-note-control aria-label="Bold" title="Bold"><i data-lucide="bold" aria-hidden="true"></i></button>
+                <button class="icon-button" type="button" data-format="italic" data-note-control aria-label="Italic" title="Italic"><i data-lucide="italic" aria-hidden="true"></i></button>
+                <button class="icon-button" type="button" data-format="bullet" data-note-control aria-label="Bulleted list" title="Bulleted list"><i data-lucide="list" aria-hidden="true"></i></button>
+                <button class="icon-button" type="button" data-format="number" data-note-control aria-label="Numbered list" title="Numbered list"><i data-lucide="list-ordered" aria-hidden="true"></i></button>
+              </div>
+              <textarea id="note-body" maxlength="50000" placeholder="Write your note. The buttons above add headings and lists." aria-label="Note body"></textarea>
+              <div id="note-preview" class="note-preview is-hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-habits" class="view" aria-labelledby="habits-title">
+          <header class="view-header">
+            <div>
+              <p class="section-kicker">Consistency</p>
+              <h1 id="habits-title">Habits</h1>
+            </div>
+            <button class="button button-primary" type="button" data-action="new-habit">
+              <i data-lucide="plus" aria-hidden="true"></i>
+              New habit
+            </button>
+          </header>
+          <div class="toolbar-row">
+            <p id="habit-count" class="muted-copy"></p>
+          </div>
+          <div id="habit-catalog" class="habit-catalog"></div>
+        </section>
+
+        <section id="view-train" class="view" aria-labelledby="train-title">
+          <div id="training-home">
+            <header class="view-header">
+              <div>
+                <p class="section-kicker">Strength log</p>
+                <h1 id="train-title">Train</h1>
+              </div>
+              <button class="button button-secondary" type="button" data-action="empty-workout">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                Empty workout
+              </button>
+            </header>
+            <section class="content-section" aria-labelledby="routines-title">
+              <div class="section-heading-row">
+                <div>
+                  <p class="section-kicker">Templates</p>
+                  <h2 id="routines-title">Routines</h2>
+                </div>
+                <button class="icon-button" type="button" data-action="new-routine" aria-label="Create routine" title="Create routine">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div id="routine-list" class="routine-list"></div>
+            </section>
+            <section class="training-overview" aria-labelledby="training-overview-title">
+              <div class="section-heading-row">
+                <div>
+                  <p class="section-kicker">Last 30 days</p>
+                  <h2 id="training-overview-title">Training overview</h2>
+                </div>
+              </div>
+              <div id="training-metrics" class="training-metrics"></div>
+            </section>
+          </div>
+
+          <div id="active-workout" class="active-workout is-hidden" aria-live="polite"></div>
+        </section>
+
+        <section id="view-history" class="view" aria-labelledby="history-title">
+          <header class="view-header">
+            <div>
+              <p class="section-kicker">Progress</p>
+              <h1 id="history-title">History</h1>
+            </div>
+          </header>
+          <div id="history-highlights" class="summary-strip summary-strip-four"></div>
+          <div class="history-grid">
+            <section class="content-section" aria-labelledby="workout-history-title">
+              <div class="section-heading-row">
+                <div>
+                  <p class="section-kicker">Sessions</p>
+                  <h2 id="workout-history-title">Workout history</h2>
+                </div>
+              </div>
+              <div id="workout-history" class="workout-history"></div>
+            </section>
+            <section class="content-section" aria-labelledby="habit-history-title">
+              <div class="section-heading-row">
+                <div>
+                  <p class="section-kicker">Last 28 days</p>
+                  <h2 id="habit-history-title">Habit consistency</h2>
+                </div>
+              </div>
+              <div id="habit-history" class="habit-history"></div>
+            </section>
+            <section class="content-section" aria-labelledby="task-history-title">
+              <div class="section-heading-row">
+                <div>
+                  <p class="section-kicker">Last 14 days</p>
+                  <h2 id="task-history-title">Tasks completed</h2>
+                </div>
+              </div>
+              <div id="task-history"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="habit-dialog" class="modal">
+      <form id="habit-form" method="dialog">
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Habit setup</p>
+            <h2 id="habit-dialog-title">New habit</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog="habit-dialog" aria-label="Close" title="Close">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <input id="habit-id" name="id" type="hidden" />
+        <label class="field">
+          <span>Name</span>
+          <input id="habit-name" name="name" maxlength="80" required placeholder="e.g. Read" />
+        </label>
+        <label class="field">
+          <span>Notes</span>
+          <input id="habit-description" name="description" maxlength="240" placeholder="Optional cue or intention" />
+        </label>
+        <div class="field-grid">
+          <label class="field">
+            <span>Track as</span>
+            <select id="habit-tracking-type" name="trackingType">
+              <option value="boolean">Done / not done</option>
+              <option value="count">Count</option>
+              <option value="duration">Minutes</option>
+            </select>
+          </label>
+          <label id="habit-target-field" class="field is-hidden">
+            <span>Daily target</span>
+            <div class="inline-fields">
+              <input id="habit-target" name="targetValue" type="number" min="0.1" step="0.1" value="1" />
+              <input id="habit-unit" name="unit" maxlength="24" placeholder="unit" />
+            </div>
+          </label>
+        </div>
+        <fieldset class="field fieldset-reset">
+          <legend>Schedule</legend>
+          <div class="segmented-control schedule-mode">
+            <button class="is-active" type="button" data-schedule-mode="daily">Every day</button>
+            <button type="button" data-schedule-mode="specific_days">Specific days</button>
+            <button type="button" data-schedule-mode="weekly">Once a week</button>
+            <button type="button" data-schedule-mode="interval">Custom</button>
+          </div>
+          <div id="weekday-picker" class="weekday-picker is-hidden" aria-label="Habit days"></div>
+          <div id="interval-fields" class="interval-fields is-hidden">
+            <input id="habit-interval-count" type="number" min="1" max="90" step="1" value="3" aria-label="Times" />
+            <span>times every</span>
+            <input id="habit-interval-days" type="number" min="1" max="90" step="1" value="7" aria-label="Days" />
+            <span>days</span>
+          </div>
+          <p id="schedule-hint" class="muted-copy schedule-hint is-hidden"></p>
+        </fieldset>
+        <fieldset class="field fieldset-reset">
+          <legend>Color</legend>
+          <div id="color-picker" class="color-picker" aria-label="Habit color"></div>
+        </fieldset>
+        <p id="habit-form-error" class="form-message" role="alert"></p>
+        <div class="modal-actions">
+          <button id="delete-habit" class="button button-danger is-hidden" type="button">Delete</button>
+          <span class="modal-spacer"></span>
+          <button class="button button-secondary" type="button" data-close-dialog="habit-dialog">Cancel</button>
+          <button class="button button-primary" type="submit">Save habit</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="routine-dialog" class="modal modal-wide">
+      <form id="routine-form" method="dialog">
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Training template</p>
+            <h2 id="routine-dialog-title">New routine</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog="routine-dialog" aria-label="Close" title="Close">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <input id="routine-id" type="hidden" />
+        <label class="field">
+          <span>Name</span>
+          <input id="routine-name" name="name" maxlength="80" required placeholder="e.g. Upper A" />
+        </label>
+        <div class="field-grid field-grid-three">
+          <label class="field">
+            <span>Default sets</span>
+            <input id="routine-sets" name="targetSets" type="number" min="1" max="12" value="3" required />
+          </label>
+          <div class="field">
+            <span>Default reps</span>
+            <div class="rep-range-inputs">
+              <input id="routine-reps-min" type="number" min="1" max="100" value="8" required aria-label="Default minimum reps" />
+              <span aria-hidden="true">–</span>
+              <input id="routine-reps-max" type="number" min="1" max="100" value="12" required aria-label="Default maximum reps" />
+            </div>
+          </div>
+          <label class="field">
+            <span>Rest</span>
+            <select id="routine-rest" name="restSeconds">
+              <option value="60">1:00</option>
+              <option value="90" selected>1:30</option>
+              <option value="120">2:00</option>
+              <option value="180">3:00</option>
+            </select>
+          </label>
+        </div>
+        <fieldset class="field fieldset-reset">
+          <legend>Exercises</legend>
+          <p class="muted-copy picker-hint">Each exercise you tick gets its own sets and reps, starting from the defaults.</p>
+          <label class="search-field">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input id="routine-exercise-search" type="search" placeholder="Search exercises" aria-label="Search exercises" />
+          </label>
+          <div id="routine-exercise-picker" class="exercise-picker"></div>
+          <div id="routine-exercise-empty" class="empty-state is-hidden"></div>
+          <button class="text-button picker-create-button" type="button" data-action="new-exercise" data-target="routine">+ New exercise</button>
+        </fieldset>
+        <p id="routine-form-error" class="form-message" role="alert"></p>
+        <div class="modal-actions">
+          <button class="button button-secondary" type="button" data-close-dialog="routine-dialog">Cancel</button>
+          <button id="routine-submit" class="button button-primary" type="submit">Create routine</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="exercise-dialog" class="modal">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">Exercise library</p>
+          <h2>Add exercise</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="exercise-dialog" aria-label="Close" title="Close">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <label class="search-field">
+        <i data-lucide="search" aria-hidden="true"></i>
+        <input id="exercise-search" type="search" placeholder="Search exercises" />
+      </label>
+      <div id="exercise-library" class="exercise-library"></div>
+      <button class="text-button picker-create-button" type="button" data-action="new-exercise" data-target="workout">+ New exercise</button>
+    </dialog>
+
+    <dialog id="exercise-create-dialog" class="modal">
+      <form id="exercise-create-form" method="dialog">
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Exercise library</p>
+            <h2>New exercise</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog="exercise-create-dialog" aria-label="Close" title="Close">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <label class="field">
+          <span>Name</span>
+          <input id="exercise-create-name" name="name" maxlength="100" required placeholder="e.g. Chest Press" />
+        </label>
+        <div class="field-grid">
+          <label class="field">
+            <span>Equipment</span>
+            <select id="exercise-create-category" name="category">
+              <option value="barbell">Barbell</option>
+              <option value="dumbbell">Dumbbell</option>
+              <option value="machine" selected>Machine</option>
+              <option value="cable">Cable</option>
+              <option value="bodyweight">Bodyweight</option>
+              <option value="cardio">Cardio</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Muscle group</span>
+            <input id="exercise-create-muscle" name="muscleGroup" maxlength="40" placeholder="Optional, e.g. chest" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Track as</span>
+          <select id="exercise-create-tracking" name="trackingType">
+            <option value="weight_reps">Weight &times; reps</option>
+            <option value="reps">Reps only</option>
+            <option value="duration">Time</option>
+            <option value="distance">Distance</option>
+          </select>
+        </label>
+        <div id="exercise-create-reps-field" class="field is-hidden">
+          <span>Rep range for this routine</span>
+          <div class="rep-range-inputs">
+            <input id="exercise-create-reps-min" type="number" min="1" max="100" value="8" aria-label="Minimum reps" />
+            <span aria-hidden="true">–</span>
+            <input id="exercise-create-reps-max" type="number" min="1" max="100" value="12" aria-label="Maximum reps" />
+          </div>
+        </div>
+        <p id="exercise-create-error" class="form-message" role="alert"></p>
+        <div class="modal-actions">
+          <button class="button button-secondary" type="button" data-close-dialog="exercise-create-dialog">Cancel</button>
+          <button class="button button-primary" type="submit">Save exercise</button>
+        </div>
+      </form>
+    </dialog>
+
+    <button id="quick-add" class="quick-add" type="button" aria-label="Quick add" title="Quick add">
+      <i data-lucide="plus" aria-hidden="true"></i>
+    </button>
+
+    <dialog id="quick-dialog" class="modal" aria-label="Quick add">
+      <form id="quick-form">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">Capture</p>
+          <h2>Quick add</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="quick-dialog" aria-label="Close" title="Close">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+        <div class="segmented-control quick-types" role="group" aria-label="What to add">
+          <button type="button" data-quick-type="task">Task</button>
+          <button type="button" data-quick-type="grocery">Grocery</button>
+          <button type="button" data-quick-type="note">Note</button>
+        </div>
+        <div class="add-row">
+          <input id="quick-input" type="text" maxlength="500" required aria-label="What to add" autocomplete="off" />
+          <button class="button button-primary" type="submit">Add</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="entry-dialog" class="modal" aria-label="Edit entry">
+      <form id="entry-form" novalidate>
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">Journal</p>
+          <h2>Edit entry</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="entry-dialog" aria-label="Close" title="Close">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+        <label class="field">
+          <span>Entry</span>
+          <input id="entry-content" maxlength="500" />
+        </label>
+        <div class="field-grid">
+          <label class="field">
+            <span>Kind</span>
+            <select id="entry-kind">
+              <option value="task">• Task</option>
+              <option value="event">○ Event</option>
+              <option value="note">– Note</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>State</span>
+            <select id="entry-status">
+              <option value="open">Open</option>
+              <option value="done">× Done</option>
+              <option value="migrated">&gt; Migrated</option>
+              <option value="scheduled">&lt; Scheduled</option>
+              <option value="dropped">Dropped</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Logged on</span>
+            <input id="entry-date" type="date" />
+          </label>
+          <label class="field">
+            <span>Or in a future month</span>
+            <select id="entry-month"></select>
+          </label>
+          <label class="field">
+            <span>Due date</span>
+            <input id="entry-due-date" type="date" />
+          </label>
+          <label class="field">
+            <span>Due time (optional)</span>
+            <input id="entry-due-time" type="time" />
+          </label>
+        </div>
+        <label class="check-row"><input id="entry-priority" type="checkbox" /> * Priority</label>
+        <fieldset class="field fieldset-reset calendar-box">
+          <legend>Add to calendar</legend>
+          <div id="entry-calendar-buttons" class="calendar-buttons">
+            <button class="button button-secondary" type="button" data-calendar="google">Google Calendar</button>
+            <button class="button button-secondary" type="button" data-calendar="apple">Apple Calendar (.ics)</button>
+          </div>
+          <p class="muted-copy">This adds a copy. Changes made here won't update your calendar.</p>
+          <p id="entry-calendar-warning" class="calendar-warning" role="status"></p>
+        </fieldset>
+        <p id="entry-error" class="form-message" role="alert"></p>
+        <div class="modal-actions">
+          <button id="entry-delete" class="button button-danger" type="button">Delete</button>
+          <span class="modal-spacer"></span>
+          <button class="button button-secondary" type="button" data-close-dialog="entry-dialog">Cancel</button>
+          <button class="button button-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="help-dialog" class="modal" aria-labelledby="help-title">
+      <div class="help-body">
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Bullet journal</p>
+            <h2 id="help-title">How the journal works</h2>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog="help-dialog" aria-label="Close" title="Close">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p>Type something and press Enter. That adds a task. To add something else, start with a symbol and a space:</p>
+        <dl class="help-list">
+          <dt><code>o</code></dt><dd>Event: <code>o dentist at 3</code></dd>
+          <dt><code>-</code></dt><dd>Note: <code>- the new route is faster</code></dd>
+          <dt><code>*</code></dt><dd>Priority: <code>* pay rent</code></dd>
+        </dl>
+        <h3>In the log</h3>
+        <dl class="help-list">
+          <dt>•</dt><dd>Open task. Tap the bullet to finish it.</dd>
+          <dt>×</dt><dd>Done</dd>
+          <dt>○</dt><dd>Event</dd>
+          <dt>–</dt><dd>Note</dd>
+          <dt>&gt;</dt><dd>Migrated: moved to today</dd>
+          <dt>&lt;</dt><dd>Scheduled: moved to a later date</dd>
+        </dl>
+        <h3>The habit that makes it work</h3>
+        <p>Each day, look at what's still open from before. Move it to today, schedule it, or drop it. If it isn't worth moving, it probably isn't worth doing.</p>
+        <p><strong>Daily</strong> is for today, <strong>Monthly</strong> shows the month's dates, and <strong>Future</strong> holds things for later months.</p>
+        <p class="muted-copy">Tap an entry to edit it or give it a due date.</p>
+      </div>
+    </dialog>
+
+    <dialog id="item-dialog" class="modal" aria-label="Edit item">
+      <form id="item-edit-form">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">Shopping</p>
+          <h2>Edit item</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog="item-dialog" aria-label="Close" title="Close">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+        <label class="field">
+          <span>Name</span>
+          <input id="edit-item-name" maxlength="120" required />
+        </label>
+        <div class="field-grid">
+          <label class="field">
+            <span>Quantity</span>
+            <input id="edit-item-quantity" maxlength="40" />
+          </label>
+          <label class="field">
+            <span>List</span>
+            <select id="edit-item-list">
+              <option value="groceries">Groceries</option>
+              <option value="buy">Buy it</option>
+              <option value="think">Think about it</option>
+            </select>
+          </label>
+        </div>
+        <label id="edit-item-aisle-field" class="field">
+          <span>Aisle</span>
+          <select id="edit-item-aisle"></select>
+        </label>
+        <label class="field">
+          <span>Note</span>
+          <input id="edit-item-note" maxlength="500" />
+        </label>
+        <div class="modal-actions">
+          <button id="edit-item-delete" class="button button-danger" type="button">Delete</button>
+          <span class="modal-spacer"></span>
+          <button class="button button-secondary" type="button" data-close-dialog="item-dialog">Cancel</button>
+          <button class="button button-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="more-dialog" class="modal" aria-label="More">
+      <div class="more-menu">
+        <button class="nav-item" type="button" data-view="habits"><i data-lucide="check-check" aria-hidden="true"></i><span>Habits</span></button>
+        <button class="nav-item" type="button" data-view="train"><i data-lucide="dumbbell" aria-hidden="true"></i><span>Train</span></button>
+        <button class="nav-item" type="button" data-view="history"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span>History</span></button>
+        <button class="nav-item" type="button" data-export><i data-lucide="download" aria-hidden="true"></i><span>Export data</span></button>
+        <button class="nav-item" type="button" data-exit><i data-lucide="log-out" aria-hidden="true"></i><span data-exit-label>Sign out</span></button>
+        <a class="nav-item" href="/"><i data-lucide="arrow-left" aria-hidden="true"></i><span>Portfolio</span></a>
+        <button class="nav-item" type="button"><i data-lucide="x" aria-hidden="true"></i><span>Close</span></button>
+      </div>
+    </dialog>
+
+    <div id="rest-timer" class="rest-timer is-hidden" role="timer" aria-live="polite"></div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script type="module" src="/tracker/js/main.js"></script>
+  </body>
+</html>

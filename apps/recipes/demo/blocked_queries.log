@@ -1,0 +1,7 @@
+===== capture started 2026-12-27T21:23:02-07:00 =====
+2026-12-28 04:32:39.223154+00	1036	Lock	active	{4071}	SELECT COUNT(*) AS "__count" FROM "dishbook_recipe" WHERE "dishbook_recipe"."is_
+2026-12-28 04:32:40.666831+00	1036	Lock	active	{4071}	SELECT COUNT(*) AS "__count" FROM "dishbook_recipe" WHERE "dishbook_recipe"."is_
+2026-12-28 04:32:42.098529+00	1036	Lock	active	{4071}	SELECT COUNT(*) AS "__count" FROM "dishbook_recipe" WHERE "dishbook_recipe"."is_
+2026-12-28 04:32:43.519245+00	1036	Lock	active	{4071}	SELECT COUNT(*) AS "__count" FROM "dishbook_recipe" WHERE "dishbook_recipe"."is_
+2026-12-28 04:32:44.96177+00	1036	Lock	active	{4071}	SELECT COUNT(*) AS "__count" FROM "dishbook_recipe" WHERE "dishbook_recipe"."is_
+2026-12-28 04:32:46.391051+00	1036	Lock	active	{4071}	SELECT COUNT(*) AS "__count" FROM "dishbook_recipe" WHERE "dishbook_recipe"."is_

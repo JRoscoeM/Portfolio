@@ -5,6 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Roscoe Moedl | Aspiring Software Engineer</title>
+  <link rel="stylesheet" href="static/theme.css" />
   <link rel="stylesheet" href="static/styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="/static/home.js" defer></script>
@@ -51,32 +52,13 @@
 
       <section id="projects" class="card-section projects">
         <h2 class="section-heading">Selected Projects</h2>
-        <a class="card-link" href="/tracker/">
-          <div class="card project-card project-card-featured">
-            <div class="date-col">
-              <p>CURRENT</p>
-            </div>
-            <div class="content-col">
-              <p class="job-title">Daily Log</p>
-              <p class="description">A personal habit and workout tracker with a sandbox version for guests.</p>
-              <ul class="tech-stack">
-                <li>JavaScript</li>
-                <li>Vercel</li>
-                <li>Neon</li>
-                <li>PostgreSQL</li>
-              </ul>
-              <p class="card-cta">Open interactive tracker</p>
-            </div>
-          </div>
-        </a>
-
         <a class="card-link" href="/recipes/">
-          <div class="card project-card project-card-featured">
+          <div class="card project-card project-card-featured has-preview">
             <div class="date-col">
               <p>CURRENT</p>
             </div>
             <div class="content-col">
-              <p class="job-title">Personal Recipe Sharing</p>
+              <p class="job-title">Group Cookbook</p>
               <p class="description">Live recipe-sharing application designed for sharing tested recipes with friends and
                 family, with recipe scaling, private recipes, profiles, and a focused cooking view.</p>
               <ul class="tech-stack">
@@ -88,6 +70,34 @@
               </ul>
               <p class="card-cta">Open Group Cookbook</p>
             </div>
+            <video class="project-preview" muted loop playsinline preload="none" width="640" height="400"
+              poster="/static/previews/cookbook.jpg" aria-hidden="true">
+              <source src="/static/previews/cookbook.mp4" type="video/mp4">
+            </video>
+          </div>
+        </a>
+
+        <a class="card-link" href="/tracker/">
+          <div class="card project-card project-card-featured has-preview">
+            <div class="date-col">
+              <p>CURRENT</p>
+            </div>
+            <div class="content-col">
+              <p class="job-title">Daily Log</p>
+              <p class="description">An all-in-one daily organizer: bullet-journal tasks, shopping lists, notes, habits, and workouts, with a sandbox version for guests.</p>
+              <ul class="tech-stack">
+                <li>JavaScript</li>
+                <li>Vercel Functions</li>
+                <li>Neon</li>
+                <li>PostgreSQL</li>
+                <li>OAuth</li>
+              </ul>
+              <p class="card-cta">Open Daily Log</p>
+            </div>
+            <video class="project-preview" muted loop playsinline preload="none" width="640" height="370"
+              poster="/static/previews/daily-log.jpg" aria-hidden="true">
+              <source src="/static/previews/daily-log.mp4" type="video/mp4">
+            </video>
           </div>
         </a>
 
@@ -167,7 +177,7 @@
 
         <div class="card experience-card">
           <div class="date-col">
-            <p>APR 2025 &mdash; PRESENT</p>
+            <p>APR 2025 &mdash; DEC 2026</p>
           </div>
           <div class="content-col">
             <p class="job-title">Hibachi Chef &middot; Koi Restaurant</p>

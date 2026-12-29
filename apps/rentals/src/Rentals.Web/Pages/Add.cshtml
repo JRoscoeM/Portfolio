@@ -1,0 +1,10 @@
+@page
+@model AddModel
+@{ ViewData["Title"] = "Add a listing"; }
+<h1>Add a listing</h1>
+<form method="post" class="panel fields">
+    <label>Paste a link, the listing's text, or the whole page
+        <textarea name="text" rows="10" required autofocus>@Model.Text</textarea></label>
+    <p class="muted">A link alone is saved as a link. Include the text to fill in price, size and pets.</p>
+    <button>Save</button>
+</form>

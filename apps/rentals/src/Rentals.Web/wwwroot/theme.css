@@ -1,0 +1,38 @@
+/* The color scheme shared by every project. Edit apps/theme/theme.css, then run
+   `python3 apps/theme/sync.py`. The copies inside each project are generated: don't edit them. */
+:root {
+    color-scheme: dark;
+
+    /* Backgrounds, darkest to lightest */
+    --color-bg-sunken: #0b1222;
+    --color-bg: #0f172a;
+    --color-surface: #16213a;
+    --color-surface-2: #1d2944;
+    --color-surface-3: #263453;
+
+    --color-border: #2a3855;
+    --color-border-strong: #43557a;
+
+    /* Text */
+    --color-text: #e2e8f0;
+    --color-text-soft: #a9b5c9;
+    --color-muted: #8795ad;
+
+    /* Muted teal: links, buttons, selection */
+    --color-accent: #6fb1aa;
+    --color-accent-hover: #8ac4be;
+    --color-accent-strong: #4f948d;
+    --color-accent-ink: #08211f;
+
+    /* Supporting colors */
+    --color-gold: #d6b370;
+    --color-coral: #dd9180;
+    --color-sky: #8fafe0;
+    --color-violet: #b7a0d8;
+    --color-success: #8dbd92;
+    --color-danger: #e5867f;
+    --color-danger-bg: #3a2029;
+
+    --color-overlay: rgba(5, 9, 20, 0.76);
+    --color-shadow: rgba(2, 6, 23, 0.35);
+}

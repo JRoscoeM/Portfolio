@@ -1,10 +1,37 @@
 from django.urls import path
-from . import views
+
+from . import editing_views, group_views, library_views, views
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("recipe/new/", editing_views.new_recipe, name="new_recipe"),
+    path("recipe/import/", editing_views.import_from_url, name="import_recipe"),
     path("recipe/<int:recipe_id>/", views.recipe, name="recipe"),
     path("recipe/<int:recipe_id>/cook/", views.cooking, name="cooking"),
+    path("recipe/<int:recipe_id>/edit/", editing_views.edit_recipe, name="edit_recipe"),
+    path("recipe/<int:recipe_id>/delete/", editing_views.delete_recipe, name="delete_recipe"),
+    path("recipe/<int:recipe_id>/save/", library_views.save_recipe, name="save_recipe"),
+    path("recipe/<int:recipe_id>/unsave/", library_views.unsave_recipe, name="unsave_recipe"),
+    path("recipe/<int:recipe_id>/lists/", library_views.update_recipe_lists, name="update_recipe_lists"),
+    path("mine/", library_views.my_recipes, name="my_recipes"),
+    path("mine/saved/", library_views.saved_recipes, name="saved_recipes"),
+    path("mine/lists/", library_views.my_lists, name="my_lists"),
+    path("lists/new/", library_views.create_list, name="create_list"),
+    path("lists/<int:list_id>/", library_views.recipe_list, name="recipe_list"),
+    path("lists/<int:list_id>/edit/", library_views.edit_list, name="edit_list"),
+    path("lists/<int:list_id>/delete/", library_views.delete_list, name="delete_list"),
+    path("lists/<int:list_id>/remove/<int:recipe_id>/", library_views.remove_from_list, name="remove_from_list"),
+    path("recipe/<int:recipe_id>/groups/", group_views.update_recipe_groups, name="update_recipe_groups"),
+    path("groups/", group_views.group_index, name="groups"),
+    path("groups/<int:group_id>/", group_views.group, name="group"),
+    path("groups/<int:group_id>/edit/", group_views.edit_group, name="edit_group"),
+    path("groups/<int:group_id>/delete/", group_views.delete_group, name="delete_group"),
+    path("groups/<int:group_id>/leave/", group_views.leave_group, name="leave_group"),
+    path("groups/<int:group_id>/invite/", group_views.invite, name="invite"),
+    path("groups/<int:group_id>/invitations/<int:invitation_id>/revoke/", group_views.revoke_invitation, name="revoke_invitation"),
+    path("groups/<int:group_id>/members/<int:user_id>/remove/", group_views.remove_member, name="remove_member"),
+    path("groups/<int:group_id>/recipes/<int:recipe_id>/remove/", group_views.remove_group_recipe, name="remove_group_recipe"),
+    path("invite/<str:token>/", group_views.accept_invitation, name="accept_invitation"),
     path("profile/<str:username>/", views.profile, name="profile"),
     path("s", views.search, name="search"),
     path("login", views.signin, name="signin"),

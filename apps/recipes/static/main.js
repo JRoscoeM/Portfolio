@@ -13,6 +13,7 @@
     const scaleFactorChip = document.getElementById("scale-factor-chip");
     const scaleError = document.getElementById("scale-error");
     const cookViewLink = document.getElementById("cook-view-link");
+    const groceryLink = document.getElementById("grocery-link");
     // The server renders the cook-view link with the site's URL prefix; keep that path and only swap the query.
     const cookViewPath = new URL(cookViewLink.getAttribute("href"), window.location.href).pathname;
     const servingsForm = document.getElementById("servings-scale-form");
@@ -20,6 +21,8 @@
     const servingsInput = document.getElementById("servings");
     const ingredientSelect = document.getElementById("ingredient_id");
     const targetAmountInput = document.getElementById("target_amount");
+    const popup = document.getElementById("scale-popup");
+    const popupMessage = document.getElementById("scale-popup-message");
 
     const DISPLAY_PRECISION = 100;
     const MAX_FRACTION_DENOMINATOR = 16;
@@ -153,15 +156,35 @@
         };
     }
 
+    // Hands the ingredients, as currently scaled, to Daily Log's grocery list. It shows them for review first.
+    function updateGroceryLink(scaledRecipe) {
+        if (!groceryLink) {
+            return;
+        }
+        const items = scaledRecipe.steps.flatMap((step) => step.ingredients).map((ingredient) => ({
+            name: ingredient.name,
+            quantity: [ingredient.scaledQuantityText, ingredient.unit].filter(Boolean).join(" "),
+        }));
+        const payload = { recipe: document.querySelector("h1").textContent.trim(), items };
+        groceryLink.href = `/tracker/#/shopping/import?data=${encodeURIComponent(JSON.stringify(payload))}`;
+        groceryLink.classList.toggle("is-hidden", !items.length);
+    }
+
     function renderIngredientList(scaledRecipe) {
+        updateGroceryLink(scaledRecipe);
         ingredientList.innerHTML = "";
 
         scaledRecipe.steps.forEach((step) => {
             step.ingredients.forEach((ingredient) => {
                 const listItem = document.createElement("li");
+                listItem.dataset.ingredientId = ingredient.id;
+                const label = document.createElement("label");
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
                 const mainText = document.createElement("span");
                 mainText.textContent = ingredient.displayText;
-                listItem.appendChild(mainText);
+                label.append(checkbox, " ", mainText);
+                listItem.appendChild(label);
 
                 if (ingredient.original_quantity_text !== ingredient.scaledQuantityText) {
                     const originalText = document.createElement("small");
@@ -172,6 +195,7 @@
                 ingredientList.appendChild(listItem);
             });
         });
+        document.dispatchEvent(new Event("ingredients-rendered"));
     }
 
     function renderStepList(scaledRecipe) {
@@ -254,6 +278,49 @@
         showError("");
     }
 
+    // Mirrors too_small_message in dishbook/scaling.py.
+    function tooSmallMessage(factor) {
+        let problem = null;
+        let smallestFactor = 0;
+        baseRecipe.steps.flatMap((step) => step.ingredients).forEach((ingredient) => {
+            const base = getBaseQuantity(ingredient);
+            if (!ingredient.is_indivisible || !ingredient.is_scalable || !(base > 0)) {
+                return;
+            }
+            const floor = Math.min(base, 1);
+            smallestFactor = Math.max(smallestFactor, floor / base);
+            const scaled = scaleQuantity(base, factor);
+            if (scaled < floor && !problem) {
+                problem = `${formatQuantity(scaled)} of “${ingredient.name}”`;
+            }
+        });
+        if (!problem) {
+            return null;
+        }
+        const servings = Math.ceil(smallestFactor * Number(baseRecipe.original_serves) - 1e-9);
+        return `That would call for ${problem}, which you can't measure. Make at least ${servings} servings.`;
+    }
+
+    // Set while the current inputs ask for too small a batch. The popup waits until the edit is
+    // finished, so typing "48" doesn't trip on the "4".
+    let blockedMessage = null;
+
+    function blockIfTooSmall(factor) {
+        blockedMessage = tooSmallMessage(factor);
+        if (blockedMessage) {
+            renderBaseRecipe();
+            showError(blockedMessage);
+        }
+        return Boolean(blockedMessage);
+    }
+
+    function showPopupIfBlocked() {
+        if (blockedMessage && !popup.open) {
+            popupMessage.textContent = blockedMessage;
+            popup.showModal();
+        }
+    }
+
     function applyServingsScaling() {
         const targetServes = Number(servingsInput.value);
         if (!targetServes) {
@@ -266,6 +333,9 @@
         }
 
         const factor = targetServes / Number(baseRecipe.original_serves);
+        if (blockIfTooSmall(factor)) {
+            return;
+        }
         const scaledRecipe = buildScaledRecipe(factor);
         renderScaledRecipe(
             scaledRecipe,
@@ -308,6 +378,9 @@
         }
 
         const factor = targetQuantity / baseQuantity;
+        if (blockIfTooSmall(factor)) {
+            return;
+        }
         const scaledRecipe = buildScaledRecipe(factor);
         renderScaledRecipe(
             scaledRecipe,
@@ -323,6 +396,7 @@
 
     // preferredMode is the control the user just touched; without one (page load), infer it from the inputs.
     function syncFromInputs(preferredMode) {
+        blockedMessage = null;
         const hasIngredientInput = Boolean(ingredientSelect.value || targetAmountInput.value.trim());
         if (preferredMode === "ingredient" || (!preferredMode && hasIngredientInput)) {
             applyIngredientScaling();
@@ -346,11 +420,13 @@
     servingsForm.addEventListener("submit", (event) => {
         event.preventDefault();
         syncFromInputs("servings");
+        showPopupIfBlocked();
     });
 
     ingredientForm.addEventListener("submit", (event) => {
         event.preventDefault();
         syncFromInputs("ingredient");
+        showPopupIfBlocked();
     });
 
     servingsInput.addEventListener("input", () => {
@@ -363,6 +439,18 @@
 
     targetAmountInput.addEventListener("input", () => {
         syncFromInputs("ingredient");
+    });
+
+    [servingsInput, ingredientSelect, targetAmountInput].forEach((input) => {
+        input.addEventListener("change", showPopupIfBlocked);
+    });
+    // Closing the popup puts the controls back to the recipe as written.
+    popup.addEventListener("close", () => {
+        servingsInput.value = String(baseRecipe.original_serves);
+        ingredientSelect.value = "";
+        targetAmountInput.value = "";
+        blockedMessage = null;
+        showError("");
     });
 
     syncFromInputs();

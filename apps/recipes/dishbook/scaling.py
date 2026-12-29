@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from fractions import Fraction
@@ -11,6 +13,14 @@ if TYPE_CHECKING:
 
 DISPLAY_PRECISION = Decimal("0.01")
 MAX_FRACTION_DENOMINATOR = 16
+# Limits on what a URL may ask for. Far beyond any real recipe, but small enough that the math
+# stays within Decimal's precision.
+MAX_AMOUNT = Decimal("1000000")
+MAX_SCALE_FACTOR = Decimal("10000")
+# Things you can't sensibly use a fraction of, when the recipe counts them ("1 large egg", not
+# "1 cup egg whites").
+INDIVISIBLE_NAME = re.compile(r"(\beggs?( (yolks?|whites?))?|\bbay (leaf|leaves)|\bpaper filters?)(,|$)", re.IGNORECASE)
+COUNTING_UNITS = {"", "small", "medium", "large", "whole"}
 
 
 @dataclass(frozen=True)
@@ -29,8 +39,16 @@ def parse_amount_string(raw_amount: str | None) -> Decimal | None:
 
     Supports whole numbers, decimals, simple fractions like ``1/2``, and
     mixed numbers like ``1 1/2``. Returns ``None`` for blank or non-numeric
-    text so callers can treat that ingredient as not directly scalable.
+    text so callers can treat that ingredient as not directly scalable, and for
+    ``nan``, ``inf``, or anything larger than ``MAX_AMOUNT``.
     """
+    amount = _parse_number(raw_amount)
+    if amount is None or not amount.is_finite() or amount.copy_abs() > MAX_AMOUNT:
+        return None
+    return amount
+
+
+def _parse_number(raw_amount: str | None) -> Decimal | None:
     if not raw_amount:
         return None
 
@@ -45,8 +63,8 @@ def parse_amount_string(raw_amount: str | None) -> Decimal | None:
 
     if " " in cleaned:
         whole, maybe_fraction = cleaned.split(" ", 1)
-        whole_amount = parse_amount_string(whole)
-        fraction_amount = parse_amount_string(maybe_fraction)
+        whole_amount = _parse_number(whole)
+        fraction_amount = _parse_number(maybe_fraction)
         if whole_amount is not None and fraction_amount is not None:
             return whole_amount + fraction_amount
 
@@ -54,7 +72,7 @@ def parse_amount_string(raw_amount: str | None) -> Decimal | None:
         numerator, denominator = cleaned.split("/", 1)
         try:
             return Decimal(numerator) / Decimal(denominator)
-        except (InvalidOperation, ZeroDivisionError):
+        except ArithmeticError:
             return None
 
     return None
@@ -139,6 +157,12 @@ def format_quantity(quantity: Decimal | None) -> str:
     return text.rstrip("0").rstrip(".")
 
 
+def _checked_factor(factor: Decimal) -> Decimal:
+    if factor > MAX_SCALE_FACTOR:
+        raise ValueError("That would scale the recipe too far.")
+    return factor
+
+
 def calculate_servings_scale_factor(original_serves: int, target_serves: int) -> Decimal:
     """Compute the multiplier needed to move a recipe to a new serving count.
 
@@ -150,7 +174,7 @@ def calculate_servings_scale_factor(original_serves: int, target_serves: int) ->
     if target_serves <= 0:
         raise ValueError("Target serves must be greater than zero.")
 
-    return Decimal(target_serves) / Decimal(original_serves)
+    return _checked_factor(Decimal(target_serves) / Decimal(original_serves))
 
 
 def calculate_ingredient_scale_factor(
@@ -171,7 +195,7 @@ def calculate_ingredient_scale_factor(
     if base_quantity is None or base_quantity <= 0:
         raise ValueError("Ingredient must have a measurable base quantity.")
 
-    return target_quantity / base_quantity
+    return _checked_factor(target_quantity / base_quantity)
 
 
 def build_scale_context_for_servings(recipe: Recipe, target_serves: int) -> ScaleContext:
@@ -209,6 +233,37 @@ def build_scale_context_for_ingredient(
     )
 
 
+def is_indivisible(ingredient: Ingredient) -> bool:
+    return (
+        get_display_unit(ingredient).lower() in COUNTING_UNITS
+        and INDIVISIBLE_NAME.search(ingredient.name) is not None
+    )
+
+
+def too_small_message(recipe: Recipe, factor: Decimal) -> str | None:
+    """Why this factor can't be used, or None if it can.
+
+    It can't when an indivisible ingredient would drop below one (or below what the recipe
+    already calls for, if that is less than one).
+    """
+    problem = None
+    smallest_factor = Decimal("0")
+    for step in recipe.steps.all():
+        for ingredient in step.ingredients.all():
+            base = get_base_quantity(ingredient)
+            if not (is_indivisible(ingredient) and is_ingredient_scalable(ingredient) and base and base > 0):
+                continue
+            floor = min(base, Decimal("1"))
+            smallest_factor = max(smallest_factor, floor / base)
+            scaled = scale_quantity(base, factor)
+            if scaled < floor and problem is None:
+                problem = f"{format_quantity(scaled)} of “{ingredient.name}”"
+    if problem is None:
+        return None
+    servings = math.ceil(smallest_factor * recipe.serves)
+    return f"That would call for {problem}, which you can't measure. Make at least {servings} servings."
+
+
 def build_scaled_ingredient_payload(ingredient: Ingredient, factor: Decimal) -> dict:
     """Build a template-friendly ingredient payload with scaled values.
 
@@ -236,6 +291,7 @@ def build_scaled_ingredient_payload(ingredient: Ingredient, factor: Decimal) -> 
         "scaled_quantity": scaled_quantity,
         "scaled_quantity_text": scaled_amount_text,
         "is_scalable": scalable,
+        "is_indivisible": is_indivisible(ingredient),
         "display_text": " ".join(
             piece
             for piece in [scaled_amount_text, get_display_unit(ingredient), ingredient.name]

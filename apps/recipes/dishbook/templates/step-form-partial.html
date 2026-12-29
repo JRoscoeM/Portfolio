@@ -1,0 +1,10 @@
+<li class="step-form">
+    <div class="step-form-header">
+        <strong class="step-form-number">Step</strong>
+        <button class="button button-quiet button-small" type="button" data-remove-step hidden>Remove</button>
+    </div>
+    <div class="step-form-fields">
+        {% include "field-partial.html" with field=step_form.description %}
+        {% include "field-partial.html" with field=step_form.ingredients %}
+    </div>
+</li>

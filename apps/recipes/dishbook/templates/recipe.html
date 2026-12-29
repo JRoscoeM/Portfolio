@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static recipe_format %}
 
 {% block title %}{{ recipe.title }} - Group Cookbook{% endblock %}
 
@@ -15,21 +15,28 @@
             </ul>
             {% endif %}
             <h1>{{ recipe.title }}</h1>
+            {% if not recipe.is_public %}
+            <p class="recipe-visibility"><span class="badge">Private</span>
+                {% if is_own_recipe %}Only you{% if shared_groups %} and members of {% for g in shared_groups %}<a href="{% url 'group' g.id %}">{{ g.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %} can see this recipe.
+                {% else %}Shared with you through {% for g in shared_groups %}<a href="{% url 'group' g.id %}">{{ g.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}
+            </p>
+            {% endif %}
             <p class="recipe-byline">Shared by <a href="{% url 'profile' recipe.author.username %}">{{ recipe.author.get_full_name|default:recipe.author.username }}</a></p>
             <p class="recipe-description">{{ recipe.description }}</p>
+            {% if recipe.original_author %}<p class="recipe-credit">Original recipe by <span class="recipe-credit-name">{{ recipe.original_author }}</span></p>{% endif %}
 
             <dl class="recipe-stats">
                 <div class="recipe-stat">
                     <dt>Prep</dt>
-                    <dd>{{ recipe.prep_time_minutes }} min</dd>
+                    <dd>{{ recipe.prep_time_minutes|duration }}</dd>
                 </div>
                 <div class="recipe-stat">
                     <dt>Cook</dt>
-                    <dd>{{ recipe.cook_time_minutes }} min</dd>
+                    <dd>{{ recipe.cook_time_minutes|duration }}</dd>
                 </div>
                 <div class="recipe-stat">
                     <dt>Total</dt>
-                    <dd>{{ recipe.total_time }} min</dd>
+                    <dd>{{ recipe.total_time|duration }}</dd>
                 </div>
                 <div class="recipe-stat">
                     <dt>Serves</dt>
@@ -45,6 +52,22 @@
 
             <div class="recipe-actions">
                 <a id="cook-view-link" class="button button-large" href="{% url 'cooking' recipe.id %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">Start cooking</a>
+                {% if is_own_recipe %}
+                <a class="button button-outline" href="{% url 'edit_recipe' recipe.id %}">Edit</a>
+                <a class="button button-quiet" href="{% url 'delete_recipe' recipe.id %}">Delete</a>
+                {% elif user.is_authenticated %}
+                <form method="post" action="{% if is_saved %}{% url 'unsave_recipe' recipe.id %}{% else %}{% url 'save_recipe' recipe.id %}{% endif %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if is_saved %}
+                    <button class="button button-secondary" type="submit" aria-pressed="true">Saved ✓ <span class="visually-hidden">(remove from saved)</span></button>
+                    {% else %}
+                    <button class="button button-outline" type="submit">Save</button>
+                    {% endif %}
+                </form>
+                {% else %}
+                <a class="button button-outline" href="{% url 'signin' %}?next={{ request.path|urlencode }}">Sign in to save</a>
+                {% endif %}
             </div>
         </div>
 
@@ -59,12 +82,12 @@
         <aside class="recipe-sidebar">
             <section class="panel" aria-labelledby="ingredients-heading">
                 <h2 id="ingredients-heading" class="panel-title">Ingredients</h2>
-                <ul id="ingredient-list" class="ingredient-list">
+                <ul id="ingredient-list" class="ingredient-list" data-recipe-id="{{ recipe.id }}">
                     {% if scaled_recipe %}
                     {% for step in scaled_recipe.steps %}
                     {% for ingredient in step.ingredients %}
-                    <li>
-                        <span>{{ ingredient.display_text }}</span>
+                    <li data-ingredient-id="{{ ingredient.id }}">
+                        <label><input type="checkbox"> <span>{{ ingredient.display_text }}</span></label>
                         {% if ingredient.original_quantity_text != ingredient.scaled_quantity_text %}
                         <small>Original: {{ ingredient.original_quantity_text }} {{ ingredient.unit }}</small>
                         {% endif %}
@@ -74,12 +97,59 @@
                     {% else %}
                     {% for step in recipe.steps.all %}
                     {% for ingredient in step.ingredients.all %}
-                    <li>{{ ingredient.amount }} {{ ingredient.unit }} {{ ingredient.name }}</li>
+                    <li data-ingredient-id="{{ ingredient.id }}"><label><input type="checkbox"> <span>{{ ingredient.amount }} {{ ingredient.unit }} {{ ingredient.name }}</span></label></li>
                     {% endfor %}
                     {% endfor %}
                     {% endif %}
                 </ul>
+                <a id="grocery-link" class="button button-outline is-hidden">Add to grocery list</a>
             </section>
+            {% if group_form %}
+            <section class="panel" aria-labelledby="groups-heading">
+                <h2 id="groups-heading" class="panel-title">Share with a group</h2>
+                {% if group_form.can_share %}
+                <form method="post" action="{% url 'update_recipe_groups' recipe.id %}" class="list-membership-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% with locked=group_form.locked_group_ids %}
+                    <fieldset class="checkbox-list">
+                        <legend class="visually-hidden">Your groups</legend>
+                        {% for choice in group_form.groups %}
+                        <label class="checkbox-field">
+                            {% if choice.data.value in locked %}<input type="checkbox" checked disabled> {{ choice.choice_label }} <small class="field-hint">(added by someone else)</small>
+                            {% else %}{{ choice.tag }} {{ choice.choice_label }}{% endif %}
+                        </label>
+                        {% endfor %}
+                    </fieldset>
+                    {% endwith %}
+                    {% if not recipe.is_public %}<p class="field-hint">Members of these groups can see this private recipe.</p>{% endif %}
+                    <button class="button button-secondary" type="submit">Update groups</button>
+                </form>
+                {% else %}
+                <p class="field-hint">This recipe is private, so only its author can share it.</p>
+                {% endif %}
+            </section>
+            {% endif %}
+            {% if list_form %}
+            <section class="panel" aria-labelledby="lists-heading">
+                <h2 id="lists-heading" class="panel-title">Add to a list</h2>
+                <form method="post" action="{% url 'update_recipe_lists' recipe.id %}" class="list-membership-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if list_form.lists.field.queryset %}
+                    <fieldset class="checkbox-list">
+                        <legend class="visually-hidden">Your lists</legend>
+                        {% for choice in list_form.lists %}
+                        <label class="checkbox-field">{{ choice.tag }} {{ choice.choice_label }}</label>
+                        {% endfor %}
+                    </fieldset>
+                    {% endif %}
+                    <label for="{{ list_form.new_list_name.id_for_label }}" class="visually-hidden">New list name</label>
+                    {{ list_form.new_list_name }}
+                    <button class="button button-secondary" type="submit">Update lists</button>
+                </form>
+            </section>
+            {% endif %}
             <section class="panel scale-panel" aria-labelledby="scale-heading">
                 <h2 id="scale-heading" class="panel-title">Scale this recipe</h2>
 
@@ -190,9 +260,11 @@
         </section>
     </div>
 </article>
+{% include "scale-popup-partial.html" %}
 {% endblock %}
 
 {% block scripts %}
 {{ base_recipe_payload|json_script:"recipe-base-data" }}
-<script src="{% get_static_prefix %}main.js?v=2"></script>
+<script src="{% get_static_prefix %}recipe-tools.js?v=1"></script>
+<script src="{% get_static_prefix %}main.js?v=4"></script>
 {% endblock %}

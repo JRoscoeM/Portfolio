@@ -52,17 +52,19 @@ cmake_install.cmake
 # Vercel local state
 .vercel/
 
-# Legacy Qt output generated beside source files
-/apps/sprite-editor/Makefile
-/apps/sprite-editor/moc_*.cpp
-/apps/sprite-editor/qrc_*.cpp
-/apps/sprite-editor/A7.html
-/apps/sprite-editor/A7.js
-/apps/sprite-editor/A7.wasm
-/apps/sprite-editor/qtloader.js
+# Qt output generated beside source files
+.qmake.stash
+ui_*.h
+/archive/sprite-editor/Makefile
+/archive/sprite-editor/moc_*.cpp
+/archive/sprite-editor/qrc_*.cpp
+/archive/sprite-editor/A7.html
+/archive/sprite-editor/A7.js
+/archive/sprite-editor/A7.wasm
+/archive/sprite-editor/qtloader.js
 
 # Legacy compiled Snake distributions (kept locally, not versioned)
-/apps/snake-resources/
+/archive/snake-resources/
 
 # Local archive of old project copies (large; contains secrets and build output)
 OLD/

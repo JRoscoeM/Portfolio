@@ -3,52 +3,47 @@ import secrets
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.conf import settings
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
-from django.http import Http404
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare
-from django.utils.http import url_has_allowed_host_and_scheme
 
 from . import google_oauth
-from .models import Profile, Recipe
+from .navigation import public_url, safe_next_path
+from .forms import GroupShareForm, ListMembershipForm
+from .models import CookbookGroup, Profile, Recipe
 from .scaling import (
     build_scale_context_for_ingredient,
     build_scale_context_for_servings,
     build_scaled_recipe,
     parse_amount_string,
+    too_small_message,
 )
 
 logger = logging.getLogger(__name__)
 GOOGLE_SESSION_KEY = "google_oauth_pending"
+RECIPES_PER_PAGE = 24
 
 
 def index(request):
-    # Start with public recipes only so logged-out users do not see private data.
-    # select_related("author") tells Django to fetch the linked author data
-    # at the same time, which helps avoid extra database queries in templates.
-    # Newest first, so the home page's "Latest recipes" really are the latest.
-    recipes = Recipe.objects.filter(is_public=True).select_related("author").order_by("-id")[:6]
-
-    # Render the home page and give the template the recipes to display.
-    return render(request, "index.html", {"recipes": recipes})
+    # Everyone, signed in or not, sees every public recipe here, newest first. A signed-in user's
+    # own and saved recipes live on their "My recipes" page instead.
+    # select_related("author") fetches each recipe's author in the same query, and
+    # prefetch_related("tags") fetches all their tags in one more, rather than one query per card.
+    recipes = Recipe.objects.public().select_related("author").prefetch_related("tags").order_by("-id")
+    page = Paginator(recipes, RECIPES_PER_PAGE).get_page(request.GET.get("page"))
+    return render(request, "index.html", {"recipes": page.object_list, "page": page})
 
 
 def _get_recipe_with_related_data(recipe_id, user):
     # Load a recipe and all related data the recipe and cooking views need.
-    recipes = Recipe.objects.select_related("author").prefetch_related(
+    recipes = Recipe.objects.visible_to(user).select_related("author").prefetch_related(
         "tags",
         "steps__ingredients__structured_amount",
     )
-    if user.is_authenticated:
-        selected_recipe = get_object_or_404(recipes, id=recipe_id)
-        if not selected_recipe.is_public and selected_recipe.author_id != user.id:
-            raise Http404
-        return selected_recipe
-
-    return get_object_or_404(recipes, id=recipe_id, is_public=True)
+    return get_object_or_404(recipes, id=recipe_id)
 
 
 def _get_recipe_ingredient(recipe, ingredient_id):
@@ -66,6 +61,7 @@ def _build_scaling_context(request, recipe):
     scale_context = None
     scaled_recipe = None
     scale_error = None
+    too_small = None
 
     if scale_mode == "servings":
         servings_value = request.GET.get("servings", "").strip()
@@ -94,12 +90,18 @@ def _build_scaling_context(request, recipe):
             scale_error = "Choose a valid ingredient and target amount."
 
     if scale_context is not None:
+        too_small = too_small_message(recipe, scale_context.factor)
+        if too_small:
+            scale_error, scale_context = too_small, None
+
+    if scale_context is not None:
         scaled_recipe = build_scaled_recipe(recipe, scale_context.factor)
 
     return {
         "scale_context": scale_context,
         "scaled_recipe": scaled_recipe,
         "scale_error": scale_error,
+        "too_small": too_small,
     }
 
 
@@ -116,9 +118,27 @@ def recipe(request, recipe_id):
     context = {"recipe": selected_recipe}
     context.update(_build_recipe_page_context(selected_recipe))
     context.update(_build_scaling_context(request, selected_recipe))
+    context.update(_build_library_context(request.user, selected_recipe))
 
     # Send the selected recipe to the recipe detail template.
     return render(request, "recipe.html", context)
+
+
+def _build_library_context(user, recipe):
+    # What the signed-in viewer can do with this recipe: edit their own, save someone else's,
+    # and file either in their lists.
+    if not user.is_authenticated:
+        return {}
+    is_own = recipe.author_id == user.id
+    group_form = GroupShareForm(user=user, recipe=recipe)
+    return {
+        "is_own_recipe": is_own,
+        "is_saved": not is_own and recipe.saves.filter(user=user).exists(),
+        "list_form": ListMembershipForm(user=user, recipe=recipe),
+        "group_form": group_form if group_form.fields["groups"].queryset.exists() else None,
+        # The viewer's groups this recipe is shared with, to explain who can see a private recipe.
+        "shared_groups": CookbookGroup.objects.for_member(user).filter(entries__recipe=recipe),
+    }
 
 
 def cooking(request, recipe_id):
@@ -128,31 +148,25 @@ def cooking(request, recipe_id):
     context.update(_build_scaling_context(request, selected_recipe))
     return render(request, "cooking.html", context)
 
-def add_recipe(request):
-    
 
 def search(request):
-    # Read the search query from the URL, like /s?q=toast.
-    # If q is missing, use the empty string instead.
-    q = request.GET.get("q", "").strip().lower()
+    # Read the search query from the URL, like /s?q=toast. An empty query lists every recipe.
+    query = request.GET.get("q", "").strip()
+    recipes = Recipe.objects.visible_to(request.user).search(query).select_related("author").prefetch_related("tags")
+    page = Paginator(recipes, RECIPES_PER_PAGE).get_page(request.GET.get("page"))
 
-    recipes = Recipe.objects.filter(is_public=True).select_related("author")
+    # The query goes back to the template so the search box and page links keep it.
+    return render(
+        request,
+        "search.html",
+        {
+            "recipes": page.object_list,
+            "page": page,
+            "query": query,
+            "page_query": urlencode({"q": query}) if query else "",
+        },
+    )
 
-    valid_search_results = list()
-
-    # Tag links on recipe cards search with "tag:<name>", which lists the recipes carrying that tag.
-    if q.startswith("tag:"):
-        tag_name = q[len("tag:"):].strip()
-        valid_search_results = list(recipes.filter(tags__name__iexact=tag_name).distinct())
-    else:
-        for recipe in recipes:
-            if q in recipe.__str__().lower():
-                valid_search_results.insert(0, recipe)
-
-    # Render the search page with both:
-    # - the recipes to show
-    # - the original query, so the search box can keep its value
-    return render(request, "search.html", {"recipes": valid_search_results, "query": q})
 
 def profile(request, username):
     # Find the user whose profile page we want to show.
@@ -162,10 +176,11 @@ def profile(request, username):
     # Find that user's associated profile object.
     profile_data = get_object_or_404(Profile, user=author)
 
-    # Show that user's public recipes on the profile page.
-    recipes = Recipe.objects.filter(author=author, is_public=True).select_related("author")
+    # Show that user's public recipes and the lists they have chosen to share.
+    recipes = Recipe.objects.public().filter(author=author).select_related("author").prefetch_related("tags")
+    public_lists = author.recipe_lists.filter(is_public=True).with_recipe_counts(request.user)
 
-    # Render the profile page with the user, profile, and recipes.
+    # Render the profile page with the user, profile, recipes, and lists.
     return render(
         request,
         "profile.html",
@@ -173,6 +188,7 @@ def profile(request, username):
             "author": author,
             "profile": profile_data,
             "recipes": recipes,
+            "public_lists": public_lists,
         },
     )
 
@@ -187,15 +203,7 @@ SIGN_IN_ERRORS = {
 
 
 def _safe_next(value):
-    # Only follow same-site paths, so the sign-in links cannot be used to bounce people elsewhere.
-    if isinstance(value, str) and value.startswith("/") and url_has_allowed_host_and_scheme(value, allowed_hosts=None):
-        return value
-    return reverse("index")
-
-
-def _public_url(request, path):
-    origin = settings.COOKBOOK_PUBLIC_ORIGIN
-    return f"{origin}{path}" if origin else request.build_absolute_uri(path)
+    return safe_next_path(value, reverse("index"))
 
 
 def signin(request):
@@ -207,7 +215,7 @@ def signin(request):
         "login.html",
         {
             "error": SIGN_IN_ERRORS.get(error_code, SIGN_IN_ERRORS["failed"]) if error_code else "",
-            "google_login_url": _public_url(request, start),
+            "google_login_url": public_url(request, start),
             "sign_in_available": google_oauth.is_configured(),
         },
     )
@@ -231,7 +239,7 @@ def google_login(request):
         "verifier": verifier,
         "next": _safe_next(request.GET.get("next")),
     }
-    redirect_uri = _public_url(request, reverse("google_callback"))
+    redirect_uri = public_url(request, reverse("google_callback"))
     return redirect(google_oauth.authorize_url(redirect_uri, state, challenge))
 
 
@@ -249,7 +257,7 @@ def google_callback(request):
 
     try:
         profile = google_oauth.fetch_profile(
-            code, _public_url(request, reverse("google_callback")), pending["verifier"]
+            code, public_url(request, reverse("google_callback")), pending["verifier"]
         )
     except google_oauth.GoogleSignInError:
         logger.exception("Google sign-in failed")

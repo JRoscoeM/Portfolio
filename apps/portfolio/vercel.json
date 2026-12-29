@@ -23,12 +23,33 @@
       "source": "/recipes",
       "destination": "/recipes/",
       "permanent": true
-    }
+    },
+    {
+      "source": "/tracker",
+      "destination": "/tracker/",
+      "permanent": false
+    },
+    { 
+      "source": "/rentals", 
+      "destination": "/rentals/", 
+      "permanent": false }
   ],
   "rewrites": [
     {
       "source": "/recipes/:path(.*)",
       "destination": "https://dishbook-recipes.vercel.app/recipes/:path"
+    },
+    {
+      "source": "/tracker/:path(.*)",
+      "destination": "https://daily-log-ebon.vercel.app/tracker/:path"
+    },
+    {
+      "source": "/api/tracker/:path(.*)",
+      "destination": "https://daily-log-ebon.vercel.app/api/tracker/:path"
+    },
+    { 
+      "source": "/rentals/:path(.*)", 
+      "destination": "https://rental-project-plum.vercel.app/rentals/:path" 
     }
   ]
 }

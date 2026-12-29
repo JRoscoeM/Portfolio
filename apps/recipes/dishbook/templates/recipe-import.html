@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Import a recipe - Group Cookbook{% endblock %}
+
+{% block content %}
+<section class="intro intro-compact">
+    <p class="eyebrow">New recipe</p>
+    <h1>Import from a web address</h1>
+</section>
+
+<form class="recipe-form" method="post">
+    {% csrf_token %}
+    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+    <section class="panel form-section">
+        <div class="field">
+            <label for="id_url">Recipe page address</label>
+            <input id="id_url" name="url" type="text" inputmode="url" maxlength="2000" value="{{ url }}" placeholder="https://…" required>
+            <p class="field-hint">You'll be able to check and edit everything before it's saved. Imported recipes start out private.</p>
+        </div>
+    </section>
+    <div class="form-actions">
+        <button class="button button-large" type="submit">Import</button>
+        <a class="button button-quiet" href="{% url 'new_recipe' %}">Type it in instead</a>
+    </div>
+</form>
+{% endblock %}

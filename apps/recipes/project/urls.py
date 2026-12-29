@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.http import HttpResponsePermanentRedirect, JsonResponse
 from django.urls import include, path, re_path
 
+from dishbook.health import check as health_check
 from dishbook.views import admin_login
 
 # Group Cookbook is served under /recipes/ so the portfolio site (www.roscoemoedl.com) can proxy
@@ -10,7 +11,9 @@ URL_PREFIX = "recipes/"
 
 
 def health(request):
-    return JsonResponse({"status": "ok", "service": "dishbook"})
+    healthy, details = health_check()
+    status = "ok" if healthy else "error"
+    return JsonResponse({"status": status, "service": "dishbook", **details}, status=200 if healthy else 503)
 
 
 def moved_to_prefix(request, rest=""):

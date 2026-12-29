@@ -1,0 +1,33 @@
+@page "{id:int?}"
+@model CategoryModel
+@{
+    var existing = Model.Category.Id != 0;
+    ViewData["Title"] = existing ? Model.Category.Name : "New category";
+}
+
+<h1>@(existing ? "Edit category" : "New category")</h1>
+<p class="muted">Leave anything blank that doesn't matter for this version of your move.</p>
+
+<form method="post" class="panel fields">
+    <div asp-validation-summary="All"></div>
+    @if (Model.Problem is not null) { <p class="check">@Model.Problem</p> }
+    <label>Name <input asp-for="Category.Name" placeholder="Near work, 1 roommate" maxlength="80" required></label>
+    <label>Roommates <input asp-for="Category.Roommates" min="0" max="6"></label>
+    <label>Lowest cost per person, $ a month <input asp-for="Category.MinPerPerson" min="0"></label>
+    <label>Highest cost per person, $ a month <input asp-for="Category.MaxPerPerson" min="0"></label>
+    <label>Fewest bedrooms <input asp-for="Category.MinBeds" type="number" min="0" step="1"></label>
+    <label>Fewest bathrooms <input asp-for="Category.MinBaths" type="number" min="0" step="0.5"></label>
+    <label>Fewest square feet <input asp-for="Category.MinSquareFeet" min="0"></label>
+    <label>Neighborhoods, cities or ZIP codes <input asp-for="Category.Areas" placeholder="Sugar House, 84105"></label>
+    <label>Farthest from work, miles in a straight line <input asp-for="Category.MaxMiles" type="number" min="0" step="0.5"></label>
+    <label>Longest commute, minutes <input asp-for="Category.MaxMinutes" min="0"></label>
+    <button>Save category</button>
+</form>
+
+@if (existing)
+{
+    <div class="row">
+        <form method="post" asp-page-handler="Copy"><button class="quiet">Copy with one more roommate</button></form>
+        <form method="post" asp-page-handler="Remove"><button class="quiet">Delete category</button></form>
+    </div>
+}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ group.name }} - Group Cookbook{% endblock %}
+
+{% block content %}
+<section class="intro intro-compact">
+    <p class="eyebrow">Group cookbook · {{ memberships|length }} member{{ memberships|length|pluralize }}</p>
+    <h1>{{ group.name }}</h1>
+    {% if group.description %}<p class="intro-lede">{{ group.description }}</p>{% endif %}
+</section>
+
+<div class="group-layout">
+    <section class="section section-tight group-recipes">
+        <div class="section-header">
+            <h2>Recipes</h2>
+            <span class="result-count">{{ recipes|length }} recipe{{ recipes|length|pluralize }}</span>
+        </div>
+        <p class="field-hint group-hint">Add a recipe from its page with “Share with a group”, or when you create one. You can add your own recipes, even private ones, and any public recipe.</p>
+        {% include "recipe-cards-partial.html" with empty_message="No recipes yet. Open one of your recipes, or any public recipe, and share it with this group." %}
+    </section>
+
+    <aside class="group-sidebar">
+        <section class="panel" aria-labelledby="invite-heading">
+            <h2 id="invite-heading" class="panel-title">Invite someone</h2>
+            <form method="post" action="{% url 'invite' group.id %}" class="inline-form compact-form">
+                {% csrf_token %}
+                {% include "field-partial.html" with field=invitation_form.contact %}
+                <button class="button" type="submit">Create invitation</button>
+            </form>
+
+            {% if pending_invitations %}
+            <h3 class="subheading">Waiting to join</h3>
+            <ul class="invitation-list">
+                {% for item in pending_invitations %}
+                {% with invitation=item.invitation links=item.links %}
+                <li class="invitation" id="invitation-{{ invitation.id }}">
+                    <div class="invitation-who">
+                        <strong>{{ invitation.contact|default:"Anyone with the link" }}</strong>
+                        <span class="recipe-card-meta">Invited by {{ invitation.invited_by.get_full_name|default:invitation.invited_by.username }} · expires {{ invitation.expires_at|date:"M j" }}</span>
+                    </div>
+                    <div class="invitation-actions">
+                        <a class="button button-secondary button-small" href="{{ links.email }}">Send by email</a>
+                        <a class="button button-secondary button-small" href="{{ links.text }}">Send by text</a>
+                        <button class="button button-quiet button-small" type="button" data-copy="{{ links.link }}" hidden>Copy link</button>
+                    </div>
+                    <label class="visually-hidden" for="invite-link-{{ invitation.id }}">Invitation link</label>
+                    <input class="invitation-link" id="invite-link-{{ invitation.id }}" type="text" value="{{ links.link }}" readonly>
+                    {% if item.can_revoke %}
+                    <form method="post" action="{% url 'revoke_invitation' group.id invitation.id %}">
+                        {% csrf_token %}
+                        <button class="text-button" type="submit">Revoke</button>
+                    </form>
+                    {% endif %}
+                </li>
+                {% endwith %}
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </section>
+
+        <section class="panel" aria-labelledby="members-heading">
+            <h2 id="members-heading" class="panel-title">Members</h2>
+            <ul class="member-list">
+                {% for membership in memberships %}
+                <li>
+                    <a href="{% url 'profile' membership.user.username %}">{{ membership.user.get_full_name|default:membership.user.username }}</a>
+                    {% if membership.user_id == group.owner_id %}<span class="badge">Owner</span>{% endif %}
+                    {% if is_owner and membership.user_id != group.owner_id %}
+                    <form method="post" action="{% url 'remove_member' group.id membership.user_id %}" class="member-remove">
+                        {% csrf_token %}
+                        <button class="text-button" type="submit" data-confirm="Remove {{ membership.user.get_full_name|default:membership.user.username }} from {{ group.name }}? Recipes they wrote will no longer be shared with the group.">Remove</button>
+                    </form>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% if not is_owner %}
+            <form method="post" action="{% url 'leave_group' group.id %}">
+                {% csrf_token %}
+                <button class="button button-quiet button-small" type="submit" data-confirm="Leave {{ group.name }}? Recipes you wrote will no longer be shared with it.">Leave group</button>
+            </form>
+            {% endif %}
+        </section>
+
+        {% if is_owner %}
+        <section class="panel" aria-labelledby="settings-heading">
+            <h2 id="settings-heading" class="panel-title">Group settings</h2>
+            <form method="post" action="{% url 'edit_group' group.id %}" class="inline-form compact-form">
+                {% csrf_token %}
+                {% include "field-partial.html" with field=edit_form.name %}
+                {% include "field-partial.html" with field=edit_form.description %}
+                <button class="button button-secondary" type="submit">Save changes</button>
+            </form>
+            <form method="post" action="{% url 'delete_group' group.id %}" class="danger-zone">
+                {% csrf_token %}
+                <p>Deleting the group doesn't delete anyone's recipes.</p>
+                <button class="button button-danger button-small" type="submit" data-confirm="Delete the group “{{ group.name }}” for everyone?">Delete group</button>
+            </form>
+        </section>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{% get_static_prefix %}forms.js?v=2"></script>{% endblock %}
