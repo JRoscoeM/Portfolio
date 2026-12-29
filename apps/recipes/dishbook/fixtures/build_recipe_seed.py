@@ -48,49 +48,6 @@ RECIPES = [
         ],
     ),
     (
-        "Creamy Chicken and Potato Soup",
-        "A cozy weeknight soup built on Better Than Bouillon, with an optional splash of cream.",
-        10, 35, 4, 2, ["soup", "dinner", "comfort"],
-        [
-            ("Heat the butter or oil in a large pot over medium heat. Cook the onion, carrots, and celery "
-             "until soft, 5 to 7 minutes, then add the garlic for 30 seconds.",
-             [("2", "tbsp", "butter or olive oil"), ("1", "small", "onion, diced"),
-              ("2", "", "carrots, sliced"), ("2", "stalks", "celery, chopped"),
-              ("3", "cloves", "garlic, minced")]),
-            ("Add the chicken and cook until lightly browned, 4 to 5 minutes. It doesn't need to be cooked through.",
-             [("1", "lb", "chicken breast, cut into bite-sized pieces")]),
-            ("Add the water, bouillon, potatoes, thyme, and bay leaf. Bring to a boil, then simmer until "
-             "the potatoes are tender and the chicken is cooked, 20 to 25 minutes.",
-             [("5", "cups", "water"), ("2", "tsp", "Better Than Bouillon chicken base"),
-              ("2", "medium", "potatoes, peeled and diced"), ("1", "tsp", "dried thyme"),
-              ("1", "", "bay leaf")]),
-            ("For a creamier soup, mash some of the potatoes in the pot, stir in the milk or cream, and simmer 5 more minutes.",
-             [("1/2", "cup", "milk or cream (optional)")]),
-            ("Season with salt and pepper (go easy on the salt, the bouillon is salty), remove the bay leaf, and garnish.",
-             [("", "", "salt and black pepper, to taste"), ("", "", "parsley or green onion, for garnish")]),
-        ],
-    ),
-    (
-        "Ginger Soy Braised Chicken with Buttered Lo Mein",
-        "A forgiving, crowd-sized braise that holds well and tastes like more work than it is. "
-        "Sized for about 7 people.",
-        20, 50, 7, 3, ["dinner", "comfort"],
-        [
-            ("Season the chicken thighs and brown them in batches in a large pot. Set aside.",
-             [("5", "lb", "chicken thighs"), ("", "", "salt and black pepper")]),
-            ("In the same pot, cook the onions, carrots, and mushrooms until softened, then add the garlic and ginger for a minute.",
-             [("3", "", "onions, sliced"), ("", "", "carrots, sliced"), ("", "", "mushrooms, sliced"),
-              ("", "", "garlic, minced (plenty)"), ("", "", "fresh ginger, minced (plenty)")]),
-            ("Deglaze with the wine, then add the stock, soy sauce, honey, and red pepper flakes.",
-             [("1/2", "cup", "wine"), ("2", "qt", "beef stock"), ("1/2", "cup", "soy sauce"),
-              ("1/4", "cup", "honey"), ("", "pinch", "red pepper flakes")]),
-            ("Return the chicken and braise until it is tender and just starting to fall apart, 30 to 40 minutes.", []),
-            ("Boil the lo mein, then toss with butter, a splash of soy sauce, black pepper, and green onions. "
-             "Serve the chicken over the noodles with plenty of braising liquid.",
-             [("2", "lb", "lo mein noodles"), ("", "", "butter"), ("", "", "green onions, sliced")]),
-        ],
-    ),
-    (
         "Chewy Chocolate Chip Cookies (Alton Brown)",
         "Bread flour, melted butter, and extra brown sugar make these extra chewy. "
         "Adapted from Alton Brown's \"The Chewy\" (Good Eats). Make a full batch and freeze extra dough.",

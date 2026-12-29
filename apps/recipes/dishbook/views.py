@@ -128,6 +128,8 @@ def cooking(request, recipe_id):
     context.update(_build_scaling_context(request, selected_recipe))
     return render(request, "cooking.html", context)
 
+def add_recipe(request):
+    
 
 def search(request):
     # Read the search query from the URL, like /s?q=toast.
