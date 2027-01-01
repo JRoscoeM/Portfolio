@@ -1,6 +1,7 @@
 // Workout math and exercise matching used across the training screens.
 
 import { app } from "../core/store.js";
+import { localDateKey } from "../lib/dates.js";
 
 export function calculateWorkoutVolume(workout) {
   if (Number(workout?.totalVolume) > 0) {
@@ -21,6 +22,17 @@ export function workoutSetCount(workout) {
     return Number(workout.setCount);
   }
   return (workout?.exercises || []).reduce((total, exercise) => total + (exercise.sets || []).filter((set) => set.completed !== false).length, 0);
+}
+
+// Local day -> the workouts started that day, earliest first.
+export function workoutsByDay(workouts) {
+  const started = (workout) => new Date(workout.startedAt || workout.completedAt);
+  const days = new Map();
+  [...workouts].sort((a, b) => started(a) - started(b)).forEach((workout) => {
+    const day = localDateKey(started(workout));
+    days.set(day, [...(days.get(day) || []), workout]);
+  });
+  return days;
 }
 
 export function usesReps(exercise) {

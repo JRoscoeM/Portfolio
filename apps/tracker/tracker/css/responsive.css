@@ -114,6 +114,51 @@
     display: inline-block;
   }
 
+  /* The date gives way, so the bar never makes the page wider than the screen. */
+  .period-bar h2 {
+    flex: 0 1 190px;
+    min-width: 0;
+  }
+
+  .workout-history .section-heading-row {
+    flex-wrap: wrap;
+  }
+
+  .workout-calendar {
+    gap: 2px;
+  }
+
+  .calendar-day {
+    min-height: 58px;
+    padding: 4px 2px;
+  }
+
+  .calendar-number {
+    padding-left: 3px;
+  }
+
+  .calendar-workout {
+    padding: 2px 3px;
+    font-size: 0.66rem;
+    hyphens: auto;
+  }
+
+  /* iOS zooms in on any field with text under 16px and stays there, which pushes the dialog's right
+     edge off the screen. It also gives date and time fields a width of their own unless told not to. */
+  #entry-dialog input,
+  #entry-dialog select {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  #entry-dialog input[type="date"],
+  #entry-dialog input[type="time"] {
+    display: block;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
   .add-row {
     flex-wrap: wrap;
   }
@@ -192,7 +237,7 @@
 
   .field-grid,
   .field-grid-three {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .access-screen {
@@ -227,15 +272,6 @@
     justify-self: start;
   }
 
-  .history-row {
-    grid-template-columns: 48px minmax(0, 1fr);
-  }
-
-  .history-volume {
-    grid-column: 2;
-    text-align: left;
-  }
-
   .heat-grid {
     grid-template-columns: repeat(14, 9px);
   }
@@ -243,6 +279,17 @@
   .heat-cell {
     width: 9px;
     height: 9px;
+  }
+}
+
+@media (max-width: 360px) {
+  .calendar-day {
+    padding-inline: 1px;
+  }
+
+  .calendar-workout {
+    padding-inline: 2px;
+    font-size: 0.6rem;
   }
 }
 

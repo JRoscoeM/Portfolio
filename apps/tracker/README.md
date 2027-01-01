@@ -18,7 +18,7 @@ Want to poke at it without signing in? Add `?demo` to the address.
 - **Deadlines:** due dates with a one-off copy to Google Calendar or an `.ics` file. It's not a sync, and the app says so.
 - **Shopping:** groceries grouped by aisle, "buy it", and "think about it". Group Cookbook recipes can send ingredients over.
 - **Notes:** Markdown with formatting buttons, tags, pinning, search, archive, autosave with conflict detection.
-- **Habits and training:** flexible schedules and streaks, routines, a live workout with rest timers.
+- **Habits and training:** flexible schedules and streaks, routines, a live workout with rest timers, and a calendar of past workouts.
 
 ## Architecture
 

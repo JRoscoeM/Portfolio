@@ -50,6 +50,7 @@ import {
   toggleWorkoutSet,
 } from "../training/workout.js";
 import { nextRoutine, setupToday } from "../views/today.js";
+import { workoutCalendarActions } from "../views/workout-calendar.js";
 
 export function setupStaticControls() {
   document.getElementById("guest-login").addEventListener("click", enterGuestMode);
@@ -137,6 +138,7 @@ const organizerActions = {
   ...journalActions,
   ...shoppingActions,
   ...noteActions,
+  ...workoutCalendarActions,
   "toggle-entry": ({ id }) => toggleDone(id),
   "edit-entry": ({ id }) => openEntryDialog(id),
   "calendar-entry": ({ id }) => openEntryDialog(id, { calendar: true }),

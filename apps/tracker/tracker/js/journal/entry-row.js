@@ -5,7 +5,7 @@ import { escapeHtml } from "../lib/format.js";
 import { calendarWarning } from "./calendar.js";
 import { bullet } from "./rules.js";
 
-export function entryRow(task, { showDate = false } = {}) {
+export function entryRow(task, { showDate = false, showComplete = true } = {}) {
   const id = escapeHtml(task.id);
   const tickable = task.kind !== "note" && (task.status === "open" || task.status === "done");
   const state = { done: "done", migrated: "migrated", scheduled: "scheduled", dropped: "dropped" }[task.status] || "open";
@@ -24,6 +24,7 @@ export function entryRow(task, { showDate = false } = {}) {
         ${calendarWarning(task) ? '<span class="entry-meta entry-warning">Calendar copy is out of date</span>' : ""}
       </button>
       ${task.kind !== "note" && task.status === "open" ? `<button class="entry-calendar" type="button" data-action="calendar-entry" data-id="${id}" aria-label="Add ${escapeHtml(task.content)} to a calendar" title="Add to calendar"><i data-lucide="calendar-plus" aria-hidden="true"></i></button>` : ""}
+      ${tickable && showComplete ? `<button class="entry-complete" type="button" data-action="toggle-entry" data-id="${id}" aria-label="${escapeHtml(label)}" title="${task.status === "done" ? "Completed. Click to reopen" : "Mark complete"}"><i data-lucide="check" aria-hidden="true"></i></button>` : ""}
     </li>`;
 }
 

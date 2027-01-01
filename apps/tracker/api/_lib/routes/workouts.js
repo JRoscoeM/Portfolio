@@ -18,6 +18,7 @@ const { loadSummaries, loadWorkout } = require("../tracker-workouts");
 const SET_TYPES = new Set(["warmup", "working", "drop", "failure", "cooldown"]);
 const WEIGHT_UNITS = new Set(["lb", "kg"]);
 const DISTANCE_UNITS = new Set(["mi", "km"]);
+const MAX_RANGE_MS = 32 * 24 * 60 * 60 * 1000; // a month, and a bit for clock changes
 
 function parseSet(raw, fallbackPosition, profile) {
   if (!raw || typeof raw !== "object") {
@@ -88,6 +89,18 @@ module.exports = async function handler(req, res) {
         return workout
           ? res.status(200).json({ workout })
           : res.status(404).json({ error: "Workout not found." });
+      }
+      const requestedFrom = oneQueryValue(req.query && req.query.from);
+      const requestedTo = oneQueryValue(req.query && req.query.to);
+      if (requestedFrom !== undefined || requestedTo !== undefined) {
+        const from = parseTimestamp(requestedFrom);
+        const to = parseTimestamp(requestedTo);
+        const length = new Date(to) - new Date(from);
+        if (!from || !to || length <= 0 || length > MAX_RANGE_MS) {
+          return res.status(400).json({ error: "Invalid history dates." });
+        }
+        const workouts = await loadSummaries(services.sql, userId, profile, 500, { from, to });
+        return res.status(200).json({ workouts });
       }
       const requestedLimit = finiteNumber(oneQueryValue(req.query && req.query.limit) ?? 20, {
         minimum: 1,

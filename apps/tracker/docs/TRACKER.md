@@ -55,7 +55,7 @@ Every route is served by `api/tracker/[resource].js`, which calls the matching h
 | `GET` | `/api/tracker/routines` | List routine templates |
 | `POST` | `/api/tracker/routines` | Create a routine template and its exercises |
 | `PATCH` | `/api/tracker/routines?id=<uuid>` | Rename a routine and replace its exercise list (same body as `POST`; each exercise may appear once) |
-| `GET` | `/api/tracker/workouts` | Workout history; use `?id=<uuid>` for nested details and `?limit=20` for summaries |
+| `GET` | `/api/tracker/workouts` | Workout history; use `?id=<uuid>` for nested details, `?limit=20` for recent summaries, or `?from=<ISO time>&to=<ISO time>` for summaries of workouts started in that range (32 days at most) |
 | `POST` | `/api/tracker/workouts` | Atomically save a completed nested workout |
 | `GET`, `POST` | `/api/tracker/tasks` | List or create journal entries: `kind` (`task`/`event`/`note`), `content`, `status`, and either `logDate` or `logMonth` (`YYYY-MM`) |
 | `PATCH`, `DELETE` | `/api/tracker/tasks?id=<uuid>` | Edit or delete an entry, including `priority`, `dueDate`, `dueTime`, `calendarAddedFor` |

@@ -21,8 +21,9 @@ function mapSummary(row, profile) {
   };
 }
 
-// Newest first, with totals worked out in SQL. Pass an id to get just that one.
-async function loadSummaries(sql, userId, profile, limit, id = null) {
+// Newest first, with totals worked out in SQL. Pass an id to get just that one, or from/to to get
+// the ones started in that stretch of time.
+async function loadSummaries(sql, userId, profile, limit, { id = null, from = null, to = null } = {}) {
   const rows = await sql`
     SELECT w.id, w.routine_id, w.name, w.notes, w.started_at, w.completed_at,
            EXTRACT(EPOCH FROM (w.completed_at - w.started_at))::integer AS duration_seconds,
@@ -37,6 +38,8 @@ async function loadSummaries(sql, userId, profile, limit, id = null) {
       ON ws.workout_exercise_id = we.id AND ws.user_id = we.user_id
     WHERE w.user_id = ${userId}
       AND (${id}::uuid IS NULL OR w.id = ${id}::uuid)
+      AND (${from}::timestamptz IS NULL OR w.started_at >= ${from}::timestamptz)
+      AND (${to}::timestamptz IS NULL OR w.started_at < ${to}::timestamptz)
     GROUP BY w.id
     ORDER BY w.completed_at DESC
     LIMIT ${limit}
@@ -82,7 +85,7 @@ function groupExercises(rows, unitsFor) {
 
 // A single workout with every exercise and set, shown in the units it was logged in.
 async function loadWorkout(sql, userId, profile, id) {
-  const summaries = await loadSummaries(sql, userId, profile, 1, id);
+  const summaries = await loadSummaries(sql, userId, profile, 1, { id });
   if (!summaries.length) {
     return null;
   }

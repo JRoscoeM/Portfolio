@@ -18,7 +18,7 @@
 
 .entry {
   display: grid;
-  grid-template-columns: 12px 34px minmax(0, 1fr) auto;
+  grid-template-columns: 12px 34px minmax(0, 1fr) auto auto;
   align-items: start;
   border-bottom: 1px solid var(--border);
 }
@@ -159,7 +159,8 @@
   margin-bottom: 4px;
 }
 
-.entry-calendar {
+.entry-calendar,
+.entry-complete {
   width: 40px;
   min-height: 44px;
   display: grid;
@@ -171,12 +172,33 @@
 }
 
 .entry-calendar:hover,
-.entry-calendar:focus-visible {
+.entry-calendar:focus-visible,
+.entry-complete:hover,
+.entry-complete:focus-visible {
   color: var(--accent);
 }
 
 .entry-calendar svg {
   width: 17px;
+}
+
+/* Always the last column, so the check marks line up whether or not a row has a calendar button. */
+.entry-complete {
+  grid-column: 5;
+}
+
+.entry-complete svg {
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.is-done .entry-complete svg {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .help-button {

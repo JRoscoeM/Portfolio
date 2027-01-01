@@ -433,14 +433,20 @@
           </header>
           <div id="history-highlights" class="summary-strip summary-strip-four"></div>
           <div class="history-grid">
-            <section class="content-section" aria-labelledby="workout-history-title">
+            <section class="content-section workout-history" aria-labelledby="workout-history-title">
               <div class="section-heading-row">
                 <div>
                   <p class="section-kicker">Sessions</p>
                   <h2 id="workout-history-title">Workout history</h2>
                 </div>
+                <div class="calendar-nav">
+                  <button class="icon-button" type="button" data-action="workout-month-prev" aria-label="Previous month"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+                  <h3 id="workout-month" aria-live="polite"></h3>
+                  <button id="workout-month-next" class="icon-button" type="button" data-action="workout-month-next" aria-label="Next month"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+                </div>
               </div>
-              <div id="workout-history" class="workout-history"></div>
+              <div id="workout-calendar" class="workout-calendar"></div>
+              <div id="workout-day-detail" class="workout-day-detail" aria-live="polite"></div>
             </section>
             <section class="content-section" aria-labelledby="habit-history-title">
               <div class="section-heading-row">
@@ -722,7 +728,7 @@
             <span>State</span>
             <select id="entry-status">
               <option value="open">Open</option>
-              <option value="done">× Done</option>
+              <option value="done">× Completed</option>
               <option value="migrated">&gt; Migrated</option>
               <option value="scheduled">&lt; Scheduled</option>
               <option value="dropped">Dropped</option>
@@ -784,15 +790,16 @@
         </dl>
         <h3>In the log</h3>
         <dl class="help-list">
-          <dt>•</dt><dd>Open task. Tap the bullet to finish it.</dd>
-          <dt>×</dt><dd>Done</dd>
+          <dt>•</dt><dd>Open task. Tap the check mark, or the bullet itself, to complete it.</dd>
+          <dt>×</dt><dd>Completed task or event. Tap again to reopen it.</dd>
           <dt>○</dt><dd>Event</dd>
           <dt>–</dt><dd>Note</dd>
           <dt>&gt;</dt><dd>Migrated: moved to today</dd>
           <dt>&lt;</dt><dd>Scheduled: moved to a later date</dd>
+          <dt><s>•</s></dt><dd>Dropped: crossed out because you decided not to do it. It doesn't count as completed.</dd>
         </dl>
         <h3>The habit that makes it work</h3>
-        <p>Each day, look at what's still open from before. Move it to today, schedule it, or drop it. If it isn't worth moving, it probably isn't worth doing.</p>
+        <p>Each day, look at what's still open from before. Complete it if it's done. Otherwise move it to today, schedule it, or drop it. If it isn't worth moving, it probably isn't worth doing.</p>
         <p><strong>Daily</strong> is for today, <strong>Monthly</strong> shows the month's dates, and <strong>Future</strong> holds things for later months.</p>
         <p class="muted-copy">Tap an entry to edit it or give it a due date.</p>
       </div>

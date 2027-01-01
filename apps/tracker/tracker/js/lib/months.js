@@ -6,6 +6,16 @@ export function shiftMonth(month, amount) {
   return localDateKey(new Date(year, number - 1 + amount, 1, 12)).slice(0, 7);
 }
 
+// A month laid out for a Sunday-first calendar: how many blank cells come first, then every day's key.
+export function monthDays(month) {
+  const [year, number] = month.split("-").map(Number);
+  const length = new Date(year, number, 0, 12).getDate();
+  return {
+    blanks: new Date(year, number - 1, 1, 12).getDay(),
+    days: Array.from({ length }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`),
+  };
+}
+
 export function monthLabel(month) {
   return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(dateFromKey(`${month}-01`));
 }

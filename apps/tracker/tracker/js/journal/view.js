@@ -1,11 +1,12 @@
 // The Journal screen: daily, monthly, and future logs, plus the migration review.
 
+import { toast } from "../core/dom.js";
 import { app } from "../core/store.js";
 import { dateFromKey, localDateKey, shiftDate } from "../lib/dates.js";
 import { escapeHtml } from "../lib/format.js";
 import { dayLabel, monthLabel, monthOptions, shiftMonth } from "../lib/months.js";
 import { navigate } from "../shell/render.js";
-import { addEntry, moveEntry, updateEntry } from "./actions.js";
+import { addEntry, moveEntry, toggleDone, updateEntry } from "./actions.js";
 import { entryList, entryRow } from "./entry-row.js";
 import { entriesForDay, futureLog, monthLog, parseRapid, reviewQueue } from "./rules.js";
 
@@ -44,11 +45,12 @@ function renderDaily() {
   byId("review").classList.toggle("is-hidden", !queue.length);
   byId("review-list").innerHTML = queue.map((task) => `
     <li class="review-item">
-      <ul class="entry-list">${entryRow(task, { showDate: true })}</ul>
+      <ul class="entry-list">${entryRow(task, { showDate: true, showComplete: false })}</ul>
       <div class="review-actions">
+        <button class="text-button" type="button" data-action="review-complete" data-id="${escapeHtml(task.id)}">Complete</button>
         <button class="text-button" type="button" data-action="review-today" data-id="${escapeHtml(task.id)}">Move to today</button>
         <label class="review-date">Schedule <input type="date" min="${localDateKey(shiftDate(new Date(), 1))}" data-review-date="${escapeHtml(task.id)}" /></label>
-        <button class="text-button is-quiet" type="button" data-action="review-drop" data-id="${escapeHtml(task.id)}">Drop</button>
+        <button class="text-button is-quiet" type="button" data-action="review-drop" data-id="${escapeHtml(task.id)}" title="Not going to do it. Crosses it out without completing it">Drop</button>
       </div>
     </li>`).join("");
 }
@@ -106,6 +108,10 @@ export function setupJournal() {
 
 export const journalActions = {
   "journal-help": () => document.getElementById("help-dialog").showModal(),
+  "review-complete": ({ id }) => {
+    toast("Marked complete.");
+    toggleDone(id);
+  },
   "review-today": ({ id }) => moveEntry(id, { logDate: localDateKey() }),
   "review-drop": ({ id }) => updateEntry(id, { status: "dropped" }),
   "day-prev": () => navigate(`journal/daily/${localDateKey(shiftDate(dateFromKey(currentDay()), -1))}`),

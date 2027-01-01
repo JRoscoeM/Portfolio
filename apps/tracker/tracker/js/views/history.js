@@ -1,14 +1,15 @@
-// The History tab: past workouts, the 28-day habit grid, and finished tasks.
+// The History tab: the workout calendar, the 28-day habit grid, and finished tasks.
 
 import { displayColor } from "../core/constants.js";
 import { summaryMetric } from "../core/dom.js";
 import { app } from "../core/store.js";
 import { calculateStreak, habitEntry, habitGoal, isHabitComplete, isHabitDue } from "../habits/schedule.js";
 import { localDateKey, shiftDate } from "../lib/dates.js";
-import { escapeHtml, formatDuration, formatNumber, plural } from "../lib/format.js";
+import { escapeHtml, formatNumber, plural } from "../lib/format.js";
 import { dayLabel } from "../lib/months.js";
 import { entryList } from "../journal/entry-row.js";
-import { calculateWorkoutVolume, workoutSetCount } from "../training/helpers.js";
+import { calculateWorkoutVolume } from "../training/helpers.js";
+import { renderWorkoutCalendar } from "./workout-calendar.js";
 
 function completedTasks(days) {
   const from = localDateKey(shiftDate(new Date(), -(days - 1)));
@@ -29,7 +30,7 @@ function renderTaskHistory() {
 }
 
 export function renderHistory() {
-  const workouts = [...app.state.workouts].sort((a, b) => new Date(b.startedAt || b.completedAt) - new Date(a.startedAt || a.completedAt));
+  const { workouts } = app.state;
   const totalVolume = workouts.reduce((sum, workout) => sum + calculateWorkoutVolume(workout), 0);
   const bestStreak = app.state.habits.filter((habit) => !habitGoal(habit)).reduce((best, habit) => Math.max(best, calculateStreak(habit)), 0);
   document.getElementById("history-highlights").innerHTML = [
@@ -39,21 +40,7 @@ export function renderHistory() {
     summaryMetric("list-checks", String(completedTasks(30).length), "Tasks done / 30 days", ""),
   ].join("");
   renderTaskHistory();
-
-  const history = document.getElementById("workout-history");
-  history.innerHTML = workouts.length
-    ? workouts.map((workout) => {
-        const date = new Date(workout.startedAt || workout.completedAt);
-        const exerciseCount = Number(workout.exerciseCount || workout.exercises?.length || 0);
-        const sets = workoutSetCount(workout);
-        return `
-          <article class="history-row">
-            <time class="history-date" datetime="${escapeHtml(workout.startedAt || workout.completedAt)}"><strong>${date.getDate()}</strong>${new Intl.DateTimeFormat("en-US", { month: "short" }).format(date)}</time>
-            <div class="history-main"><h3>${escapeHtml(workout.name || "Workout")}</h3><p>${plural(exerciseCount, "exercise")} · ${plural(sets, "set")} · ${formatDuration(workout.durationSeconds)}</p></div>
-            <div class="history-volume"><strong>${formatNumber(calculateWorkoutVolume(workout))} ${escapeHtml(app.state.profile.weightUnit)}</strong>volume</div>
-          </article>`;
-      }).join("")
-    : `<div class="empty-state"><p>No workouts logged yet.</p><button class="text-button" type="button" data-action="empty-workout">Start one</button></div>`;
+  renderWorkoutCalendar();
 
   const activeHabits = app.state.habits.filter((habit) => !habit.archivedAt);
   document.getElementById("habit-history").innerHTML = activeHabits.length
