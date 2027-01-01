@@ -3,6 +3,7 @@
 import { refreshIcons } from "../core/dom.js";
 import { app } from "../core/store.js";
 import { renderHabitCatalog } from "../habits/catalog.js";
+import { renderHabitWeek, showHabitWeek } from "../habits/week.js";
 import { renderJournal, showJournal } from "../journal/view.js";
 import { leaveNote } from "../notes/editor.js";
 import { renderNotes, showNote } from "../notes/view.js";
@@ -10,9 +11,8 @@ import { showImport, stashImport } from "../shopping/import.js";
 import { renderShopping, showShoppingList } from "../shopping/view.js";
 import { renderTrainingHome } from "../training/home.js";
 import { renderActiveWorkout } from "../training/workout-view.js";
-import { renderHistory } from "../views/history.js";
+import { renderHistory, showHistory } from "../views/history.js";
 import { renderToday } from "../views/today.js";
-import { showWorkoutMonth } from "../views/workout-calendar.js";
 import { parseRoute } from "./routes.js";
 
 export function navigate(path) {
@@ -56,7 +56,8 @@ export function applyRoute() {
   });
 
   if (route.view === "journal") showJournal(route.sub, route.param);
-  if (route.view === "history") showWorkoutMonth(route.sub);
+  if (route.view === "habits") showHabitWeek(route.sub);
+  if (route.view === "history") showHistory(route.sub, route.param);
   if (route.view === "shopping") {
     showShoppingList(route.sub);
     showImport(route.sub === "import");
@@ -75,6 +76,7 @@ export function renderAll() {
   renderShopping();
   renderNotes();
   renderHabitCatalog();
+  renderHabitWeek();
   renderTrainingHome();
   renderHistory();
   if (app.activeWorkout) {

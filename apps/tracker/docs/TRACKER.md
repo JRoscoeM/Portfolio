@@ -67,7 +67,6 @@ Every route is served by `api/tracker/[resource].js`, which calls the matching h
 | `POST` | `/api/tracker/notes` | Create a note (`title`, `body`, `tags`, `pinned`) |
 | `PATCH` | `/api/tracker/notes?id=<uuid>` | Save a note. `version` is required; a stale one returns `409` with the current note |
 | `DELETE` | `/api/tracker/notes?id=<uuid>` | Delete a note |
-| `GET` | `/api/tracker/export` | Everything the signed-in user has, as JSON |
 
 Organizer `POST`s accept a client-generated UUID as `id`, so the screen can update before the server answers.
 
@@ -81,8 +80,8 @@ The frontend names scheduled weekdays `specific_days`; the database represents t
 
 - `daily`: due every day.
 - `specific_days`: due on `daysOfWeek` (0 = Sunday).
-- `weekly`: done `targetDaysPerWeek` times per Monday-to-Sunday week ("Once a week" in the form sends `1`).
-- `interval`: done `intervalCount` times in each window of `intervalDays` days (1–90), counted from the habit's start date.
+- `weekly`: done `targetDaysPerWeek` times per Sunday-to-Saturday week ("Once a week" in the form sends `1`).
+- `interval`: done `intervalCount` times in each window of `intervalDays` days (1–90), counted from the habit's start date. With `intervalDays` of 7, windows are Sunday-to-Saturday weeks instead.
 
 `weekly` and `interval` habits stay on Today until the current window's goal is met, and their streaks count windows rather than days.
 

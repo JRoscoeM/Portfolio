@@ -94,6 +94,24 @@ export function buildDemoData() {
         { entryDate: daysAgo(5), value: 1, status: "completed" },
       ],
     },
+    {
+      id: "demo-habit-call",
+      name: "Call family",
+      description: "Whoever it's been longest since",
+      trackingType: "boolean",
+      targetValue: 1,
+      unit: "check-in",
+      frequencyType: "interval",
+      intervalCount: 2,
+      intervalDays: 7,
+      daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+      color: COLOR_OPTIONS[1],
+      archivedAt: null,
+      entries: [
+        { entryDate: daysAgo(1), value: 1, status: "completed" },
+        { entryDate: daysAgo(6), value: 1, status: "completed" },
+      ],
+    },
   ];
 
   const routines = [

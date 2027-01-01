@@ -6,32 +6,32 @@ import { commit } from "../core/sync.js";
 import { habitEntry, isHabitComplete } from "./schedule.js";
 import { localDateKey } from "../lib/dates.js";
 
-export async function toggleHabit(habitId) {
+// Both default to today. Any earlier day can be corrected, but not one that hasn't happened yet.
+export async function toggleHabit(habitId, dateKey = localDateKey()) {
   const habit = app.state.habits.find((item) => item.id === habitId);
-  if (!habit) {
+  if (!habit || dateKey > localDateKey()) {
     return;
   }
-  const entry = habitEntry(habit);
+  const entry = habitEntry(habit, dateKey);
   const complete = isHabitComplete(habit, entry);
   const value = complete ? 0 : Number(habit.targetValue || 1);
-  await setHabitEntry(habit, value, complete ? "partial" : "complete");
+  await setHabitEntry(habit, value, complete ? "partial" : "complete", dateKey);
 }
 
-export async function changeHabitValue(habitId, direction) {
+export async function changeHabitValue(habitId, direction, dateKey = localDateKey()) {
   const habit = app.state.habits.find((item) => item.id === habitId);
-  if (!habit) {
+  if (!habit || dateKey > localDateKey()) {
     return;
   }
-  const entry = habitEntry(habit);
+  const entry = habitEntry(habit, dateKey);
   const step = habit.trackingType === "duration" ? 5 : 1;
   const value = Math.max(0, Number(entry?.value || 0) + (direction * step));
   const status = value >= Number(habit.targetValue || 1) ? "complete" : "partial";
-  await setHabitEntry(habit, value, status);
+  await setHabitEntry(habit, value, status, dateKey);
 }
 
 // Zero means "no entry", so it deletes. Saving what's already there does nothing.
-function setHabitEntry(habit, value, status) {
-  const key = localDateKey();
+function setHabitEntry(habit, value, status, key) {
   const existing = habitEntry(habit, key);
   if (Number(existing?.value || 0) === value) {
     return Promise.resolve(true);

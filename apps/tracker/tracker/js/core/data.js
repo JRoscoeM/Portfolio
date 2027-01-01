@@ -93,10 +93,21 @@ export function persistGuestState() {
   window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(app.state));
 }
 
+// The server sends about 90 days of habit entries unless asked for more. Paging back moves this earlier, and every
+// later reload asks for the same stretch, so older days don't vanish after the next save.
+export const habitHistory = { wanted: "", loaded: "" };
+
+export async function fetchOwnerData() {
+  const from = habitHistory.wanted;
+  const data = await apiFetch(`/api/tracker/bootstrap${from ? `?from=${from}` : ""}`);
+  return { state: normalizeState(data), from };
+}
+
 export async function reloadOwnerData() {
   if (app.mode !== "owner") {
     return;
   }
-  const data = await apiFetch("/api/tracker/bootstrap");
-  app.state = normalizeState(data);
+  const { state, from } = await fetchOwnerData();
+  app.state = state;
+  habitHistory.loaded = from;
 }

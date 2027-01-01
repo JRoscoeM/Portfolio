@@ -89,19 +89,320 @@
   text-transform: uppercase;
 }
 
-.mini-week {
-  display: flex;
-  gap: 4px;
+/* The week grid: names down the side, Sunday to Saturday across. */
+[data-habit-week].habit-week {
+  padding-top: 24px;
 }
 
-.mini-day {
+#history-habits .habit-week {
+  padding-top: 0;
+}
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.week-nav h3 {
+  min-width: 132px;
+  text-align: center;
+}
+
+.week-nav button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.habit-week-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.habit-week-table thead td {
+  width: 30%;
+}
+
+.habit-week-table th,
+.habit-week-table td {
+  padding: 0;
+  text-align: center;
+}
+
+.habit-week-table tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.habit-week-table .is-today {
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.week-day-button,
+.week-habit {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.week-day-button {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+.week-day-button strong {
+  display: block;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.is-today .week-day-button strong {
+  color: var(--accent);
+}
+
+.week-habit {
+  padding: 8px 8px 8px 10px;
+  border-left: 3px solid var(--habit-color, var(--accent));
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.week-habit:hover,
+.week-day-button:hover {
+  background: var(--surface-2);
+}
+
+.week-habit small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 400;
+}
+
+.week-mark {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+button.week-mark {
+  cursor: pointer;
+}
+
+button.week-mark:hover {
+  background: var(--surface-2);
+}
+
+.habit-dot {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.habit-dot svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+.habit-dot.is-done {
+  background: var(--habit-color, var(--accent));
+  color: var(--bg);
+}
+
+.habit-dot.is-partial {
+  border: 0;
+  background:
+    radial-gradient(closest-side, var(--bg) 80%, transparent 84%),
+    conic-gradient(var(--habit-color, var(--accent)) var(--progress), var(--border-strong) 0);
+  color: var(--text);
+}
+
+.habit-dot.is-missed {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.habit-dot.is-todo {
+  border-color: var(--border-strong);
+}
+
+.habit-dot.is-open::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+button.week-mark:hover .is-todo,
+button.week-mark:hover .is-missed {
+  border-color: var(--habit-color, var(--accent));
+}
+
+.is-ahead .habit-dot {
+  opacity: 0.65;
+}
+
+.habit-week-table .week-group th {
+  padding: 14px 0 4px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.habit-week-table tfoot tr {
+  border-top: 1px solid var(--border-strong);
+}
+
+.habit-week-table tfoot th,
+.habit-week-table tfoot td {
+  padding: 10px 0;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.habit-week-table tfoot th {
+  padding-left: 13px;
+  text-align: left;
+}
+
+.week-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.week-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.week-legend .habit-dot {
   width: 16px;
   height: 16px;
-  border-radius: 2px;
-  background: var(--surface-3);
+  justify-content: center;
 }
 
-.mini-day.is-done {
+.week-legend .habit-dot svg {
+  width: 9px;
+  height: 9px;
+}
+
+/* One habit's month. */
+.habit-month-nav {
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.habit-month-day {
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.habit-month-day:hover {
+  border-color: var(--border-strong);
+}
+
+.habit-month-day span {
+  display: block;
+  min-height: 1.35em;
+  font-weight: 700;
+}
+
+.habit-month-day svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+  vertical-align: -2px;
+}
+
+.habit-month-day.is-done {
   background: var(--habit-color, var(--accent));
+  color: var(--bg);
 }
 
+.habit-month-day.is-partial {
+  background: color-mix(in srgb, var(--habit-color) 28%, transparent);
+  color: var(--text);
+}
+
+.habit-month-day.is-missed,
+.habit-month-day.is-todo {
+  border-color: var(--border-strong);
+}
+
+.habit-month-day.is-off,
+.habit-month-day.is-ahead {
+  opacity: 0.5;
+}
+
+.habit-month-day.is-today {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.habit-month-summary {
+  margin-top: 16px;
+}
+
+.habit-month-summary p {
+  margin-bottom: 8px;
+}
+
+.goal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  list-style: none;
+}
+
+.goal-list li {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.goal-list .is-met {
+  border-color: var(--accent);
+  color: var(--text);
+}

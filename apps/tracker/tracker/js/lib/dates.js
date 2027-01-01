@@ -18,6 +18,11 @@ export function shiftDate(date, amount) {
   return shifted;
 }
 
+// Weeks run Sunday to Saturday everywhere.
+export function startOfWeek(date) {
+  return shiftDate(date, -date.getDay());
+}
+
 export function daysAgo(amount) {
   return localDateKey(shiftDate(new Date(), -amount));
 }

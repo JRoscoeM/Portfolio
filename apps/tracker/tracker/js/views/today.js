@@ -11,7 +11,7 @@ import {
   isHabitDue,
   streakLabel,
 } from "../habits/schedule.js";
-import { localDateKey, shiftDate } from "../lib/dates.js";
+import { localDateKey, shiftDate, startOfWeek } from "../lib/dates.js";
 import { escapeHtml, formatNumber } from "../lib/format.js";
 import { addEntry } from "../journal/actions.js";
 import { entryList } from "../journal/entry-row.js";
@@ -30,8 +30,8 @@ export function renderToday() {
   const completed = dueHabits.filter((habit) => isHabitComplete(habit, habitEntry(habit))).length;
   const todayKey = localDateKey(today);
   const todaysTasks = app.state.tasks.filter((task) => task.kind === "task" && task.logDate === todayKey && ["open", "done"].includes(task.status));
-  const weekStart = shiftDate(today, -6);
-  const recentWorkouts = app.state.workouts.filter((workout) => new Date(workout.startedAt || workout.completedAt) >= weekStart);
+  const weekStart = localDateKey(startOfWeek(today));
+  const recentWorkouts = app.state.workouts.filter((workout) => localDateKey(new Date(workout.startedAt || workout.completedAt)) >= weekStart);
 
   document.getElementById("summary-strip").innerHTML = [
     summaryMetric("list-checks", `${todaysTasks.filter((task) => task.status === "done").length}/${todaysTasks.length}`, "Tasks done", "gold"),

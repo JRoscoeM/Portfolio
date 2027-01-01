@@ -2,7 +2,7 @@
 // No DOM in here on purpose, so it can be tested in Node.
 
 import { WEEKDAYS } from "../core/constants.js";
-import { dateFromKey, dayNumber, localDateKey, shiftDate } from "../lib/dates.js";
+import { dateFromKey, dayNumber, localDateKey, shiftDate, startOfWeek } from "../lib/dates.js";
 
 // Anchors "every N days" windows for habits that have no start date (older guest data).
 const INTERVAL_ANCHOR_DATE = "2026-01-05";
@@ -25,16 +25,18 @@ export function habitGoal(habit) {
     return { count: Number(habit.targetDaysPerWeek || 1), days: 7, unit: "week" };
   }
   if (habit.frequencyType === "interval") {
-    return { count: Number(habit.intervalCount || 1), days: Number(habit.intervalDays || 1), unit: "cycle" };
+    const days = Number(habit.intervalDays || 1);
+    // "3 times every 7 days" is a week like any other, so it runs Sunday to Saturday too.
+    return { count: Number(habit.intervalCount || 1), days, unit: days === 7 ? "week" : "cycle" };
   }
   return null;
 }
 
-// First day of the goal window holding `date`: the Monday for weekly goals, otherwise
+// First day of the goal window holding `date`: the Sunday for weekly goals, otherwise
 // back-to-back windows of `goal.days` days counted from the habit's start date.
 function habitWindowStart(habit, goal, date) {
-  if (habit.frequencyType === "weekly") {
-    return shiftDate(date, -((date.getDay() + 6) % 7));
+  if (goal.unit === "week") {
+    return startOfWeek(date);
   }
   const offset = dayNumber(date) - dayNumber(dateFromKey(habit.startDate || INTERVAL_ANCHOR_DATE));
   return shiftDate(date, -(((offset % goal.days) + goal.days) % goal.days));
@@ -70,15 +72,79 @@ export function isHabitDue(habit, date = new Date()) {
     }
     return completionsBetween(habit, habitWindowStart(habit, goal, date), date) < goal.count;
   }
+  return isOnSchedule(habit, date);
+}
+
+// Whether a daily or specific-days habit lands on this date.
+function isOnSchedule(habit, date) {
   if (habit.frequencyType === "specific_days" || habit.frequencyType === "weekdays") {
     return (habit.daysOfWeek || []).map(Number).includes(date.getDay());
   }
   return true;
 }
 
+// The day a habit began. Older guest habits never saved one, so their first entry stands in.
+export function habitStart(habit) {
+  const first = (habit.entries || []).map((entry) => String(entry.entryDate).slice(0, 10)).sort()[0];
+  return habit.startDate ? String(habit.startDate).slice(0, 10) : first || localDateKey();
+}
+
+// What one day looks like for one habit:
+//   done, partial, missed (past), todo (today or ahead), open (flexible, any day will do), off (not scheduled)
+export function habitDayState(habit, dateKey, todayKey = localDateKey()) {
+  const entry = habitEntry(habit, dateKey);
+  if (isHabitComplete(habit, entry)) return "done";
+  if (entry?.status === "skipped") return "off";
+  if (Number(entry?.value) > 0) return "partial";
+  if (dateKey < habitStart(habit)) return "off";
+  if (habitGoal(habit)) return "open";
+  if (!isOnSchedule(habit, dateFromKey(dateKey))) return "off";
+  return dateKey < todayKey ? "missed" : "todo";
+}
+
+// Flexible habits only count on days they were done, so they're never a miss on any one day.
+export function dayScore(habits, dateKey, todayKey = localDateKey()) {
+  const score = { done: 0, due: 0 };
+  habits.forEach((habit) => {
+    const state = habitDayState(habit, dateKey, todayKey);
+    if (state === "done") score.done += 1;
+    if (state === "done" || (!habitGoal(habit) && state !== "off")) score.due += 1;
+  });
+  return score;
+}
+
+// A flexible habit's goal window around `date`, with first and last days and progress. Null for fixed schedules.
+export function habitWindow(habit, date) {
+  const goal = habitGoal(habit);
+  if (!goal) return null;
+  const start = habitWindowStart(habit, goal, date);
+  const end = shiftDate(start, goal.days);
+  return {
+    start: localDateKey(start), end: localDateKey(shiftDate(end, -1)),
+    done: completionsBetween(habit, start, end), count: goal.count, unit: goal.unit,
+  };
+}
+
+// One habit's month. Today, and a goal window still under way, only count once they're done.
+export function monthSummary(habit, days, todayKey = localDateKey()) {
+  if (!habitGoal(habit)) {
+    const counted = days.filter((key) => key <= todayKey).map((key) => [key, dayScore([habit], key, todayKey)])
+      .filter(([key, score]) => key < todayKey || score.done);
+    return { done: counted.reduce((sum, [, score]) => sum + score.done, 0), due: counted.reduce((sum, [, score]) => sum + score.due, 0) };
+  }
+  const windows = new Map();
+  days.forEach((key) => {
+    const goal = habitWindow(habit, dateFromKey(key));
+    if (goal.start <= todayKey && goal.end >= habitStart(habit)) windows.set(goal.start, goal);
+  });
+  const list = [...windows.values()];
+  const met = (goal) => goal.done >= goal.count;
+  return { windows: list, unit: habitGoal(habit).unit, done: list.filter(met).length, due: list.filter((goal) => goal.end < todayKey || met(goal)).length };
+}
+
 export function habitScheduleLabel(habit) {
   const goal = habitGoal(habit);
-  if (goal && habit.frequencyType === "weekly") {
+  if (goal?.unit === "week") {
     return goal.count === 1 ? "Once a week" : `${goal.count} times a week`;
   }
   if (goal) {

@@ -7,12 +7,9 @@ import {
   calculateStreak,
   completionRate,
   completionRateLabel,
-  habitEntry,
   habitGoal,
   habitScheduleLabel,
-  isHabitComplete,
 } from "./schedule.js";
-import { localDateKey, shiftDate } from "../lib/dates.js";
 import { escapeHtml } from "../lib/format.js";
 
 export function renderHabitCatalog() {
@@ -28,11 +25,6 @@ export function renderHabitCatalog() {
     return;
   }
   container.innerHTML = habits.map((habit) => {
-    const weekCells = [];
-    for (let offset = 6; offset >= 0; offset -= 1) {
-      const date = shiftDate(new Date(), -offset);
-      weekCells.push(`<span class="mini-day ${isHabitComplete(habit, habitEntry(habit, localDateKey(date))) ? "is-done" : ""}" title="${localDateKey(date)}"></span>`);
-    }
     return `
       <article class="habit-card" style="--habit-color:${displayColor(habit.color)}">
         <div class="habit-card-header">
@@ -47,7 +39,6 @@ export function renderHabitCatalog() {
         <div class="habit-card-stats">
           <div><strong>${calculateStreak(habit)}</strong><span>${habitGoal(habit) ? `${habitGoal(habit).unit} streak` : "current streak"}</span></div>
           <div><strong>${completionRate(habit)}%</strong><span>${completionRateLabel(habit)}</span></div>
-          <div class="mini-week" aria-label="Last seven days">${weekCells.join("")}</div>
         </div>
       </article>`;
   }).join("");

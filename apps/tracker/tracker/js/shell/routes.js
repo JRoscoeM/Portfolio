@@ -1,4 +1,4 @@
-// Reading the address bar. Routes look like #/journal/daily/2026-01-31, #/shopping/groceries, or #/history/2026-01.
+// Reading the address bar. Routes look like #/journal/daily/2026-01-31, #/shopping/groceries, or #/history/habits/2026-01-04.
 
 export const VIEWS = ["today", "journal", "shopping", "notes", "habits", "train", "history"];
 

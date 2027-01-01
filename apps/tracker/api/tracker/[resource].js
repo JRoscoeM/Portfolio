@@ -8,7 +8,6 @@ const ROUTES = {
   auth: require("../_lib/routes/auth"),
   bootstrap: require("../_lib/routes/bootstrap"),
   exercises: require("../_lib/routes/exercises"),
-  export: require("../_lib/routes/export"),
   "habit-entries": require("../_lib/routes/habit-entries"),
   habits: require("../_lib/routes/habits"),
   notes: require("../_lib/routes/notes"),

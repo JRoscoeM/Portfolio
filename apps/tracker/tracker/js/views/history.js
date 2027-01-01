@@ -1,15 +1,16 @@
-// The History tab: the workout calendar, the 28-day habit grid, and finished tasks.
+// The History tab: the workout calendar or the habit week, and finished tasks.
 
-import { displayColor } from "../core/constants.js";
 import { summaryMetric } from "../core/dom.js";
 import { app } from "../core/store.js";
-import { calculateStreak, habitEntry, habitGoal, isHabitComplete, isHabitDue } from "../habits/schedule.js";
+import { calculateStreak, habitGoal } from "../habits/schedule.js";
 import { localDateKey, shiftDate } from "../lib/dates.js";
 import { escapeHtml, formatNumber, plural } from "../lib/format.js";
 import { dayLabel } from "../lib/months.js";
 import { entryList } from "../journal/entry-row.js";
 import { calculateWorkoutVolume } from "../training/helpers.js";
-import { renderWorkoutCalendar } from "./workout-calendar.js";
+import { showHabitWeek } from "../habits/week.js";
+import { navigate } from "../shell/render.js";
+import { renderWorkoutCalendar, showWorkoutMonth } from "./workout-calendar.js";
 
 function completedTasks(days) {
   const from = localDateKey(shiftDate(new Date(), -(days - 1)));
@@ -29,6 +30,22 @@ function renderTaskHistory() {
     || '<p class="empty-line">Nothing completed in the last two weeks.</p>';
 }
 
+// #/history/2026-01 is a month of workouts; #/history/habits/2026-01-04 is a week of habits.
+export function showHistory(sub, param) {
+  const tab = sub === "habits" ? "habits" : "workouts";
+  ["workouts", "habits"].forEach((name) => document.getElementById(`history-${name}`).classList.toggle("is-hidden", name !== tab));
+  document.querySelectorAll("[data-history-tab]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.historyTab === tab);
+    button.setAttribute("aria-pressed", String(button.dataset.historyTab === tab));
+  });
+  if (tab === "habits") showHabitWeek(param);
+  else showWorkoutMonth(sub);
+}
+
+export const historyActions = {
+  "history-tab": ({ historyTab }) => navigate(historyTab === "habits" ? "history/habits" : "history"),
+};
+
 export function renderHistory() {
   const { workouts } = app.state;
   const totalVolume = workouts.reduce((sum, workout) => sum + calculateWorkoutVolume(workout), 0);
@@ -41,18 +58,4 @@ export function renderHistory() {
   ].join("");
   renderTaskHistory();
   renderWorkoutCalendar();
-
-  const activeHabits = app.state.habits.filter((habit) => !habit.archivedAt);
-  document.getElementById("habit-history").innerHTML = activeHabits.length
-    ? activeHabits.map((habit) => {
-        const cells = [];
-        for (let offset = 27; offset >= 0; offset -= 1) {
-          const date = shiftDate(new Date(), -offset);
-          const due = isHabitDue(habit, date);
-          const done = isHabitComplete(habit, habitEntry(habit, localDateKey(date)));
-          cells.push(`<span class="heat-cell ${done ? "is-done" : ""}" style="${due ? "" : "opacity:.3"}" title="${localDateKey(date)}${due ? (done ? ": complete" : ": incomplete") : ": not scheduled"}"></span>`);
-        }
-        return `<div class="consistency-row" style="--habit-color:${displayColor(habit.color)}"><p>${escapeHtml(habit.name)}</p><div class="heat-grid">${cells.join("")}</div></div>`;
-      }).join("")
-    : `<div class="empty-state"><p>No active habits.</p></div>`;
 }

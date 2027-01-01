@@ -15,13 +15,13 @@ import {
   syncHabitTargetField,
   toggleWeekday,
 } from "../habits/form.js";
+import { habitWeekActions } from "../habits/week.js";
 import { toggleDone } from "../journal/actions.js";
 import { openEntryDialog, setupEntryDialog } from "../journal/dialog.js";
 import { journalActions, setupJournal } from "../journal/view.js";
 import { noteActions, setupNotes } from "../notes/view.js";
 import { setupImport } from "../shopping/import.js";
 import { setupShopping, shoppingActions } from "../shopping/view.js";
-import { exportData } from "./export.js";
 import { setupQuickAdd } from "./quick-add.js";
 import { applyRoute, switchView } from "./render.js";
 import { enterGuestMode, exitCurrentMode, resetDemo } from "./session.js";
@@ -50,6 +50,7 @@ import {
   toggleWorkoutSet,
 } from "../training/workout.js";
 import { nextRoutine, setupToday } from "../views/today.js";
+import { historyActions } from "../views/history.js";
 import { workoutCalendarActions } from "../views/workout-calendar.js";
 
 export function setupStaticControls() {
@@ -96,7 +97,6 @@ export function setupStaticControls() {
   elements.moreDialog.addEventListener("click", (event) => {
     if (event.target.closest("button, a")) elements.moreDialog.close();
   });
-  document.querySelectorAll("[data-export]").forEach((button) => button.addEventListener("click", exportData));
   document.querySelectorAll("[data-exit]").forEach((button) => button.addEventListener("click", exitCurrentMode));
 
   document.querySelector("[data-skip]").addEventListener("click", (event) => {
@@ -139,6 +139,8 @@ const organizerActions = {
   ...shoppingActions,
   ...noteActions,
   ...workoutCalendarActions,
+  ...historyActions,
+  ...habitWeekActions,
   "toggle-entry": ({ id }) => toggleDone(id),
   "edit-entry": ({ id }) => openEntryDialog(id),
   "calendar-entry": ({ id }) => openEntryDialog(id, { calendar: true }),
@@ -157,13 +159,13 @@ function handleAction(action, data) {
       openHabitDialog(data.id);
       break;
     case "toggle-habit":
-      toggleHabit(data.id);
+      toggleHabit(data.id, data.date);
       break;
     case "habit-increment":
-      changeHabitValue(data.id, 1);
+      changeHabitValue(data.id, 1, data.date);
       break;
     case "habit-decrement":
-      changeHabitValue(data.id, -1);
+      changeHabitValue(data.id, -1, data.date);
       break;
     case "start-workout":
       startWorkout(nextRoutine()?.id || null);

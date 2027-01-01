@@ -20,6 +20,8 @@ export const elements = {
   restTimer: document.getElementById("rest-timer"),
   entryDialog: document.getElementById("entry-dialog"),
   itemDialog: document.getElementById("item-dialog"),
+  habitDayDialog: document.getElementById("habit-day-dialog"),
+  habitMonthDialog: document.getElementById("habit-month-dialog"),
   quickDialog: document.getElementById("quick-dialog"),
   moreDialog: document.getElementById("more-dialog"),
 };

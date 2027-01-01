@@ -116,10 +116,6 @@
             <i data-lucide="flask-conical" aria-hidden="true"></i>
             <span>Guest sandbox</span>
           </div>
-          <button class="nav-item nav-item-muted" type="button" data-export>
-            <i data-lucide="download" aria-hidden="true"></i>
-            <span>Export data</span>
-          </button>
           <button class="nav-item nav-item-muted" type="button" data-exit>
             <i data-lucide="log-out" aria-hidden="true"></i>
             <span data-exit-label>Sign out</span>
@@ -380,6 +376,7 @@
               New habit
             </button>
           </header>
+          <section class="habit-week" data-habit-week aria-label="Habits this week"></section>
           <div class="toolbar-row">
             <p id="habit-count" class="muted-copy"></p>
           </div>
@@ -432,8 +429,12 @@
             </div>
           </header>
           <div id="history-highlights" class="summary-strip summary-strip-four"></div>
+          <div class="segmented-control history-tabs" role="group" aria-label="What to show">
+            <button type="button" data-action="history-tab" data-history-tab="workouts">Workouts</button>
+            <button type="button" data-action="history-tab" data-history-tab="habits">Habits</button>
+          </div>
           <div class="history-grid">
-            <section class="content-section workout-history" aria-labelledby="workout-history-title">
+            <section id="history-workouts" class="content-section workout-history" aria-labelledby="workout-history-title">
               <div class="section-heading-row">
                 <div>
                   <p class="section-kicker">Sessions</p>
@@ -448,16 +449,16 @@
               <div id="workout-calendar" class="workout-calendar"></div>
               <div id="workout-day-detail" class="workout-day-detail" aria-live="polite"></div>
             </section>
-            <section class="content-section" aria-labelledby="habit-history-title">
+            <section id="history-habits" class="content-section is-hidden" aria-labelledby="habit-history-title">
               <div class="section-heading-row">
                 <div>
-                  <p class="section-kicker">Last 28 days</p>
-                  <h2 id="habit-history-title">Habit consistency</h2>
+                  <p class="section-kicker">Consistency</p>
+                  <h2 id="habit-history-title">Habit history</h2>
                 </div>
               </div>
-              <div id="habit-history" class="habit-history"></div>
+              <div class="habit-week" data-habit-week></div>
             </section>
-            <section class="content-section" aria-labelledby="task-history-title">
+            <section class="content-section narrow-column" aria-labelledby="task-history-title">
               <div class="section-heading-row">
                 <div>
                   <p class="section-kicker">Last 14 days</p>
@@ -537,6 +538,43 @@
           <button class="button button-primary" type="submit">Save habit</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog id="habit-day-dialog" class="modal" aria-labelledby="habit-day-title">
+      <div>
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Habits</p>
+            <h2 id="habit-day-title"></h2>
+            <p id="habit-day-summary" class="muted-copy" role="status"></p>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog="habit-day-dialog" aria-label="Close" title="Close">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="habit-day-list" class="habit-list"></div>
+      </div>
+    </dialog>
+
+    <dialog id="habit-month-dialog" class="modal" aria-labelledby="habit-month-name">
+      <div>
+        <div class="modal-header">
+          <div>
+            <h2 id="habit-month-name"></h2>
+            <p id="habit-month-schedule" class="muted-copy"></p>
+          </div>
+          <button class="icon-button" type="button" data-close-dialog="habit-month-dialog" aria-label="Close" title="Close">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="calendar-nav habit-month-nav">
+          <button id="habit-month-prev" class="icon-button" type="button" data-action="habit-month-prev" aria-label="Previous month"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+          <h3 id="habit-month-title" aria-live="polite"></h3>
+          <button id="habit-month-next" class="icon-button" type="button" data-action="habit-month-next" aria-label="Next month"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <div id="habit-month-grid" class="workout-calendar"></div>
+        <div id="habit-month-summary" class="habit-month-summary"></div>
+      </div>
     </dialog>
 
     <dialog id="routine-dialog" class="modal modal-wide">
@@ -856,7 +894,6 @@
         <button class="nav-item" type="button" data-view="habits"><i data-lucide="check-check" aria-hidden="true"></i><span>Habits</span></button>
         <button class="nav-item" type="button" data-view="train"><i data-lucide="dumbbell" aria-hidden="true"></i><span>Train</span></button>
         <button class="nav-item" type="button" data-view="history"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span>History</span></button>
-        <button class="nav-item" type="button" data-export><i data-lucide="download" aria-hidden="true"></i><span>Export data</span></button>
         <button class="nav-item" type="button" data-exit><i data-lucide="log-out" aria-hidden="true"></i><span data-exit-label>Sign out</span></button>
         <a class="nav-item" href="/"><i data-lucide="arrow-left" aria-hidden="true"></i><span>Portfolio</span></a>
         <button class="nav-item" type="button"><i data-lucide="x" aria-hidden="true"></i><span>Close</span></button>

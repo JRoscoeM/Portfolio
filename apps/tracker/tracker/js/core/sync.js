@@ -3,7 +3,8 @@
 // so a slow response can't overwrite something you changed since.
 
 import { apiFetch } from "./api.js";
-import { normalizeState, persistGuestState } from "./data.js";
+import { dateFromKey, daysAgo, localDateKey, shiftDate } from "../lib/dates.js";
+import { fetchOwnerData, habitHistory, persistGuestState } from "./data.js";
 import { toast } from "./dom.js";
 import { app } from "./store.js";
 import { renderAll } from "../shell/render.js";
@@ -42,14 +43,32 @@ export function commit(key, request) {
 async function refresh() {
   const startedAt = changes;
   try {
-    const data = await apiFetch("/api/tracker/bootstrap");
+    const { state, from } = await fetchOwnerData();
     if (startedAt === changes && app.mode === "owner") {
-      app.state = normalizeState(data);
+      app.state = state;
+      habitHistory.loaded = from;
       renderAll();
     }
   } catch (error) {
-    console.warn("Could not refresh after saving", error);
+    console.warn("Could not refresh", error);
+    return false;
   }
+  return true;
+}
+
+// One day inside the server's default, so a browser a day behind UTC never counts on a day it didn't get.
+export function entriesAreLoaded(dateKey) {
+  return app.mode !== "owner" || dateKey >= (habitHistory.loaded || daysAgo(88));
+}
+
+// Resolves false if the older entries couldn't be fetched.
+export async function loadEntriesFrom(dateKey) {
+  if (!habitHistory.wanted || dateKey < habitHistory.wanted) {
+    // A couple of months at a time, so paging back isn't one request per week.
+    habitHistory.wanted = localDateKey(shiftDate(dateFromKey(dateKey), -60));
+  }
+  // If something is saving, the refresh that follows it picks this up.
+  return pending ? true : refresh();
 }
 
 // The usual JSON request.

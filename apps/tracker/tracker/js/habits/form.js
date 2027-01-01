@@ -10,8 +10,8 @@ import { makeId } from "../lib/format.js";
 import { renderAll } from "../shell/render.js";
 
 const SCHEDULE_HINTS = {
-  weekly: "Weeks run Monday to Sunday. It stays on Today until you've done it that week.",
-  interval: "It stays on Today until you hit the goal for the current stretch of days.",
+  weekly: "Weeks run Sunday to Saturday. It stays on Today until you've done it that week.",
+  interval: "It stays on Today until you hit the goal for the current stretch of days. Every 7 days means Sunday to Saturday.",
 };
 
 let selectedScheduleMode = "daily";
@@ -150,7 +150,8 @@ export async function saveHabit(event) {
     } else {
       await apiFetch(`/api/tracker/habits${id ? `?id=${encodeURIComponent(id)}` : ""}`, {
         method: id ? "PATCH" : "POST",
-        body: JSON.stringify(payload),
+        // Without a start date the server uses its own, which is already tomorrow on a US evening.
+        body: JSON.stringify(id ? payload : { ...payload, startDate: localDateKey() }),
       });
       await reloadOwnerData();
     }

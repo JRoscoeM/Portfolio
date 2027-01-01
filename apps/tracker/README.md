@@ -18,7 +18,7 @@ Want to poke at it without signing in? Add `?demo` to the address.
 - **Deadlines:** due dates with a one-off copy to Google Calendar or an `.ics` file. It's not a sync, and the app says so.
 - **Shopping:** groceries grouped by aisle, "buy it", and "think about it". Group Cookbook recipes can send ingredients over.
 - **Notes:** Markdown with formatting buttons, tags, pinning, search, archive, autosave with conflict detection.
-- **Habits and training:** flexible schedules and streaks, routines, a live workout with rest timers, and a calendar of past workouts.
+- **Habits and training:** a Sunday-to-Saturday week of every habit, flexible schedules and streaks, routines, a live workout with rest timers, and a calendar of past workouts.
 
 ## Architecture
 
@@ -45,7 +45,7 @@ The parts worth a look:
 | --- | --- |
 | `tracker/index.html` | All the markup, including the dialogs |
 | `tracker/js/main.js` | Entry point |
-| `tracker/js/shell/` | Boot, sign-in, event wiring, routing, quick add, export |
+| `tracker/js/shell/` | Boot, sign-in, event wiring, routing, quick add |
 | `tracker/js/core/` | Shared state, loading and saving, API calls, demo data |
 | `tracker/js/lib/` | Date and formatting helpers |
 | `tracker/js/journal/`, `shopping/`, `notes/` | The organizer: rules, actions, and screens |

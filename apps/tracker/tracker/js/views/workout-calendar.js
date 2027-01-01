@@ -100,6 +100,6 @@ export const workoutCalendarActions = {
   "workout-day": ({ day }) => {
     view.day = day;
     renderWorkoutCalendar();
-    document.querySelector(`[data-day="${day}"]`)?.focus(); // the redraw replaced the button that had it
+    byId("workout-calendar").querySelector(`[data-day="${day}"]`)?.focus(); // the redraw replaced the button that had it
   },
 };
