@@ -1,0 +1,270 @@
+@page
+@using System.Globalization
+@using System.Text.Json
+@using Rentals.Core
+@model CompareModel
+@{
+    ViewData["Title"] = "Compare";
+    var board = Model.Board;
+    var places = Model.Data.Places.Where(p => board.Any(s => s.Contender.Trips.Any(t => t.Place.Id == p.Id))).ToList();
+    string Money(int? v) => v is int n ? $"${n:N0}" : "—";
+    string Yes(Answer a) => a switch { Answer.Yes => "yes", Answer.No => "no", _ => "unknown" };
+    string Mark(string[] marks, int i) => marks[i] is { Length: > 0 } m ? m : "";
+    var cost = CompareModel.Marks(board.Select(s => (double?)s.Contender.PerPerson).ToList(), true);
+    var moveIn = CompareModel.Marks(board.Select(s => (double?)s.Contender.MoveIn).ToList(), true);
+    var space = CompareModel.Marks(board.Select(s => s.Contender.SpacePerPerson).ToList(), false);
+    var tour = CompareModel.Marks(board.Select(s => Tour.Score(s.Contender.Listing)).ToList(), false);
+    var leader = board.Count > 1 ? board.MaxBy(s => s.Score) : null;
+    var invariant = CultureInfo.InvariantCulture;
+}
+
+<partial name="_CompareTabs" model='("side", Model.Category, Model.Data.Scenarios)' />
+
+@if (board.Count == 0)
+{
+    <div class="empty big-empty">
+        @if (Model.Unfit.Count > 0)
+        {
+            <p>None of your shortlist fits <strong>@Model.Category!.Name</strong>.</p>
+        }
+        else
+        {
+            <p><strong>Nothing shortlisted yet.</strong></p>
+            <p>Press <strong>☆ Shortlist</strong> on the listings you like, on <a asp-page="/Index">your move</a>, and they'll be compared here.</p>
+            @if (Model.PickOptions >= 2)
+            {
+                <p>Not sure which? <a asp-page="/Pick" asp-route-category="@Model.Category?.Id">Pick between two at a time</a> and shortlist the winners.</p>
+            }
+        }
+    </div>
+}
+else
+{
+    <div class="board" id="board">
+        <div class="table-wrap compare-wrap">
+            <table class="compare" style="--columns: @board.Count">
+                <thead>
+                    <tr>
+                        <th scope="col"><span class="sr-only">Listing</span></th>
+                        @foreach (var s in board)
+                        {
+                            var listing = s.Contender.Listing;
+                            <th scope="col" class="@(s == leader ? "leading" : "")">
+                                <a class="thumb @(listing.ImageUrl is null ? "no-photo" : "")" asp-page="/Listing" asp-route-id="@listing.Id" tabindex="-1" aria-hidden="true"><partial name="_Photo" model="listing" /></a>
+                                <a class="compare-title" asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a>
+                                <span class="chip">@(s.Contender.Category ?? "fits no category")</span>
+                                <form method="post" asp-page="/Listing" asp-page-handler="Status" asp-route-id="@listing.Id" class="status-form" data-quick>
+                                    <input type="hidden" name="back" value="@Model.Back">
+                                    <select name="status" aria-label="Status of @listing.Title" onchange="this.form.requestSubmit()">
+                                        @foreach (var status in Enum.GetValues<Status>())
+                                        {
+                                            <option value="@status" selected="@(status == listing.Status)">@(status == Status.New ? "Remove from shortlist" : Statuses.Name(status))</option>
+                                        }
+                                    </select>
+                                    <noscript><button class="quiet small">Set</button></noscript>
+                                </form>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="score-row">
+                        <th scope="row">Score <span class="hint">out of 100</span></th>
+                        @foreach (var s in board)
+                        {
+                            var parts = JsonSerializer.Serialize(s.Parts.ToDictionary(p => p.Key.ToString(), p => p.Value));
+                            <td class="@(s == leader ? "leading" : "")" data-parts="@parts">
+                                <span class="score-cell">@Math.Round(s.Score)</span>
+                                <span class="meter"><span style="width: @(Math.Round(s.Score).ToString(invariant))%"></span></span>
+                                @if (s.Frontier) { <span class="chip frontier" title="Nothing else on the shortlist is both cheaper and closer">best value</span> }
+                            </td>
+                        }
+                    </tr>
+
+                    <tr class="group"><th colspan="@(board.Count + 1)">Money</th></tr>
+                    <tr><th scope="row">A month each, all in</th>
+                        @for (var i = 0; i < board.Count; i++) { <td class="@Mark(cost, i)">@Money(board[i].Contender.PerPerson)</td> }</tr>
+                    <tr><th scope="row">Rent</th>
+                        @foreach (var s in board) { <td>@Money(s.Contender.Listing.Rent)</td> }</tr>
+                    <tr><th scope="row">To move in, each</th>
+                        @for (var i = 0; i < board.Count; i++)
+                        {
+                            var l = board[i].Contender.Listing;
+                            <td class="@Mark(moveIn, i)">@Money(board[i].Contender.MoveIn)@if (l.Deposit is null && l.Rent is not null) { <span class="chip unknown">deposit?</span> }</td>
+                        }</tr>
+                    <tr><th scope="row">Available · lease</th>
+                        @foreach (var s in board)
+                        {
+                            var l = s.Contender.Listing;
+                            <td>@(l.AvailableOn?.ToString("MMM d") ?? "—") · @(l.LeaseMonths is int m ? $"{m} mo" : "—")</td>
+                        }</tr>
+
+                    <tr class="group"><th colspan="@(board.Count + 1)">Space</th></tr>
+                    <tr><th scope="row">Beds · baths</th>
+                        @foreach (var s in board)
+                        {
+                            var l = s.Contender.Listing;
+                            <td>@(l.Beds is double b ? b == 0 ? "studio" : b.ToString("0.#") : "?") · @(l.Baths?.ToString("0.#") ?? "?")</td>
+                        }</tr>
+                    <tr><th scope="row">Sq ft each</th>
+                        @for (var i = 0; i < board.Count; i++) { <td class="@Mark(space, i)">@(board[i].Contender.SpacePerPerson is double sq ? sq.ToString("N0") : "—")</td> }</tr>
+
+                    @if (places.Count > 0)
+                    {
+                        <tr class="group"><th colspan="@(board.Count + 1)">Getting around</th></tr>
+                        @foreach (var place in places)
+                        {
+                            var commutes = board.Select(s => s.Contender.Trips.FirstOrDefault(t => t.Place.Id == place.Id)?.Commute).ToList();
+                            var minutes = commutes.Any(c => c?.Minutes is not null);
+                            var marks = CompareModel.Marks(commutes.Select(c => minutes ? (double?)c?.Minutes : c?.Miles).ToList(), true);
+                            <tr><th scope="row">@place.Label <span class="hint">@place.Mode.ToString().ToLowerInvariant()</span></th>
+                                @for (var i = 0; i < board.Count; i++)
+                                {
+                                    var c = commutes[i];
+                                    <td class="@Mark(marks, i)">@(c is null ? "—" : minutes ? c.Minutes is int m ? $"{m} min" : "no route" : $"{c.Miles:0.#} mi")</td>
+                                }</tr>
+                        }
+                    }
+
+                    <tr class="group"><th colspan="@(board.Count + 1)">Features</th></tr>
+                    @foreach (var feature in Enum.GetValues<Feature>())
+                    {
+                        <tr><th scope="row">@(char.ToUpper(Features.Name(feature)[0]) + Features.Name(feature)[1..])</th>
+                            @foreach (var s in board)
+                            {
+                                var a = s.Contender.Listing.Has(feature);
+                                <td><span class="chip @Yes(a)">@(a switch { Answer.Yes => "✓ yes", Answer.No => "✕ no", _ => "? unknown" })</span></td>
+                            }</tr>
+                    }
+
+                    <tr class="group"><th colspan="@(board.Count + 1)">Your impressions</th></tr>
+                    <tr><th scope="row">Tour</th>
+                        @for (var i = 0; i < board.Count; i++)
+                        {
+                            var l = board[i].Contender.Listing;
+                            var answers = Tour.Answers(l);
+                            <td class="@Mark(tour, i)">
+                                @if (answers.Count > 0)
+                                {
+                                    <a asp-page="/Tour" asp-route-id="@l.Id">@answers.Values.Count(v => v == "good") good · @answers.Values.Count(v => v == "bad") bad</a>
+                                }
+                                else if (l.TourAt is DateTime at)
+                                {
+                                    <a asp-page="/Tour" asp-route-id="@l.Id">@at.ToString("MMM d, h:mm tt")</a>
+                                }
+                                else { <a class="muted" asp-page="/Tour" asp-route-id="@l.Id">Not toured</a> }
+                            </td>
+                        }</tr>
+                    @if (Model.Votes.Shared)
+                    {
+                        <tr><th scope="row">Votes</th>
+                            @foreach (var s in board) { <td><partial name="_Votes" model="(s.Contender.Listing.Id, Model.Votes, Model.Back)" /></td> }</tr>
+                    }
+                    <tr><th scope="row">Notes</th>
+                        @foreach (var s in board) { <td class="notes">@(s.Contender.Listing.Notes.Length > 0 ? s.Contender.Listing.Notes : "—")</td> }</tr>
+                </tbody>
+            </table>
+        </div>
+
+        <aside class="side">
+            <form method="post" asp-page-handler="Weights" asp-route-category="@Model.Category?.Id" class="panel weights" id="weights">
+                <h2>What matters to you</h2>
+                <p class="muted small">Drag to change how much each counts. 0 leaves it out.</p>
+                @foreach (var criterion in Enum.GetValues<Criterion>())
+                {
+                    var weight = Model.Weights[criterion];
+                    <label class="slider">
+                        <span>@Weights.Name(criterion)</span>
+                        <input type="range" name="w.@criterion" data-criterion="@criterion" min="0" max="@Weights.Most" value="@weight">
+                        <output>@weight</output>
+                    </label>
+                }
+                <noscript><button class="small">Save</button></noscript>
+            </form>
+            @if (Model.Suggested.Count > 0)
+            {
+                <form method="post" asp-page-handler="UseLearned" asp-route-category="@Model.Category?.Id" class="suggested">
+                    <p class="small">Your @Model.SuggestedFrom picks in <a asp-page="/Pick">this or that</a> suggest
+                        @string.Join(", ", Model.Suggested.OrderByDescending(w => w.Value).Take(4).Select(w => $"{Weights.Name(w.Key).ToLowerInvariant()} {w.Value}")).</p>
+                    <button class="quiet small">Use them</button>
+                </form>
+            }
+
+            @{
+                var inMinutes = Model.ChartInMinutes;
+                var points = board.Select(s => (Scored: s, Cost: (double?)s.Contender.PerPerson,
+                    Far: inMinutes ? s.Contender.Trips.FirstOrDefault()?.Commute.Minutes : s.Contender.Trips.FirstOrDefault()?.Commute.Miles))
+                    .Where(p => p.Cost is not null && p.Far is not null).ToList();
+            }
+            @if (points.Count >= 2)
+            {
+                const double W = 300, H = 230, L = 44, R = 12, T = 12, B = 34;
+                var (c0, c1) = (points.Min(p => p.Cost!.Value), points.Max(p => p.Cost!.Value));
+                var (f0, f1) = (points.Min(p => p.Far!.Value), points.Max(p => p.Far!.Value));
+                var cPad = Math.Max((c1 - c0) * 0.15, 50); var fPad = Math.Max((f1 - f0) * 0.15, inMinutes ? 2 : 0.5);
+                (c0, c1, f0, f1) = (Math.Max(0, c0 - cPad), c1 + cPad, Math.Max(0, f0 - fPad), f1 + fPad);
+                string X(double far) => (L + (far - f0) / (f1 - f0) * (W - L - R)).ToString("0.#", invariant);
+                string Y(double c) => (T + (1 - (c - c0) / (c1 - c0)) * (H - T - B)).ToString("0.#", invariant);
+                var unit = inMinutes ? "min" : "mi";
+                <figure class="panel chart">
+                    <figcaption><h2>Cost each vs. distance to @Model.Data.MainPlace</h2>
+                        <p class="muted small">Lower and further left is better.</p></figcaption>
+                    <svg viewBox="0 0 @W @H" role="img" aria-label="Each shortlisted listing's monthly cost per person against its distance to @Model.Data.MainPlace">
+                        @foreach (var tick in new[] { c0 + (c1 - c0) * 0.2, c0 + (c1 - c0) * 0.5, c0 + (c1 - c0) * 0.8 })
+                        {
+                            <g>
+                                <line class="grid" x1="@L" x2="@(W - R)" y1="@Y(tick)" y2="@Y(tick)" />
+                                <text class="axis" x="@(L - 6)" y="@Y(tick)" dy="3" text-anchor="end">@(tick >= 1000 ? $"${tick / 1000:0.#}k" : $"${tick:0}")</text>
+                            </g>
+                        }
+                        @foreach (var tick in new[] { f0 + (f1 - f0) * 0.1, f0 + (f1 - f0) * 0.5, f0 + (f1 - f0) * 0.9 })
+                        {
+                            <g><text class="axis" x="@X(tick)" y="@(H - B + 14)" text-anchor="middle">@tick.ToString(inMinutes ? "0" : "0.#")</text></g>
+                        }
+                        <text class="axis" x="@((L + W - R) / 2)" y="@(H - 4)" text-anchor="middle">@(inMinutes ? "minutes" : "miles") to @Model.Data.MainPlace →</text>
+                        @foreach (var p in points.OrderBy(p => p.Scored.Frontier))
+                        {
+                            var l = p.Scored.Contender.Listing;
+                            <g class="point @(p.Scored.Frontier ? "on" : "off")" tabindex="0">
+                                <title>@l.Title: @Money((int)p.Cost!.Value) each, @p.Far!.Value.ToString(inMinutes ? "0" : "0.#") @unit</title>
+                                <circle class="hit" cx="@X(p.Far.Value)" cy="@Y(p.Cost.Value)" r="12" />
+                                <circle class="mark" cx="@X(p.Far.Value)" cy="@Y(p.Cost.Value)" r="5.5" />
+                                @if (p.Scored.Frontier)
+                                {
+                                    var x = L + (p.Far.Value - f0) / (f1 - f0) * (W - L - R);
+                                    <g><text class="point-label" x="@X(p.Far.Value)" y="@Y(p.Cost.Value)" dy="-10" text-anchor="@(x > W * 0.72 ? "end" : x < W * 0.3 ? "start" : "middle")">@(l.Title.Length > 18 ? l.Title[..17] + "…" : l.Title)</text></g>
+                                }
+                            </g>
+                        }
+                    </svg>
+                    <p class="legend"><span><i class="on"></i>Best value: nothing is both cheaper and closer</span><span><i class="off"></i>Something beats it on both</span></p>
+                </figure>
+            }
+        </aside>
+    </div>
+
+    @if (Model.Summary.Count > 0)
+    {
+        <section class="verdict" id="summary" aria-live="polite">
+            <h2>In short</h2>
+            <ul>
+                @foreach (var remark in Model.Summary) { <li><strong>@remark.Listing</strong>@remark.Text</li> }
+            </ul>
+        </section>
+    }
+}
+
+@if (Model.Unfit.Count > 0)
+{
+    <details class="ruled-out">
+        <summary>@Model.Unfit.Count shortlisted listing@(Model.Unfit.Count == 1 ? " doesn't" : "s don't") fit @Model.Category!.Name</summary>
+        <ul>
+            @foreach (var (listing, reasons) in Model.Unfit)
+            {
+                <li><a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a> <span class="muted">· @string.Join(", ", reasons)</span></li>
+            }
+        </ul>
+    </details>
+}
+
+<script src="~/compare.js" asp-append-version="true"></script>

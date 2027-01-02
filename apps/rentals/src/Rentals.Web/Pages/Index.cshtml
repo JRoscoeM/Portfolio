@@ -1,109 +1,168 @@
 @page
 @using Rentals.Core
 @model IndexModel
-@{ ViewData["Title"] = "Your move"; }
+@{
+    ViewData["Title"] = "Your move";
+    var move = Model.Move;
+    var breakers = move.DealBreakers().ToList();
+    var shortlisted = Model.Listings.Count(l => Statuses.Shortlisted(l.Status));
+    var comingUp = Model.ComingUp.ToList();
+}
 
-<h1>Your move</h1>
+<div class="page-head">
+    <div>
+        <h1>Your move</h1>
+        <p class="muted">@Model.Listings.Count listing@(Model.Listings.Count == 1 ? "" : "s") · @shortlisted shortlisted · @Model.Data.Scenarios.Count categor@(Model.Data.Scenarios.Count == 1 ? "y" : "ies")</p>
+    </div>
+    <div class="actions-row">
+        <a class="button" asp-page="/Add">+ Add listing</a>
+        <a class="button quiet" asp-page="/Category">New category</a>
+    </div>
+</div>
 
-@if (Model.Listings.Count == 0)
+@if (Model.Invitation is not null)
+{
+    <form method="post" asp-page="/Settings" asp-page-handler="Join" class="notice saved-notice">
+        <span><strong>@(Model.InvitedBy ?? "A roommate") invited you to share their move.</strong>
+            Joining shows their listings instead of yours; yours are kept, and you can leave at any time.</span>
+        <button class="small">Join their move</button>
+    </form>
+}
+
+@if (Model.Listings.Count == 0 || Model.Data.Scenarios.Count == 0)
 {
     <div class="notice">
         <strong>Start here</strong>
-        <ol>
+        <ol class="steps">
+            <li class="@(Model.Data.Places.Count > 0 ? "done" : "")"><a asp-page="/Settings">Set your deal breakers and the places that matter</a>, such as work.</li>
             <li><a asp-page="/Tools">Add the save button</a> to your browser (about a minute, once).</li>
-            <li>Open a listing on any site and press it. Or <a asp-page="/Add">paste a listing</a>.</li>
-            <li><a asp-page="/Category">Make a category</a> or two, such as "alone" and "with 1 roommate".</li>
+            <li class="@(Model.Listings.Count > 0 ? "done" : "")">Open a listing on any site and press it. Or <a asp-page="/Add">paste a listing</a>.</li>
+            <li class="@(Model.Data.Scenarios.Count > 0 ? "done" : "")"><a asp-page="/Category">Make a category</a> or two, such as "alone" and "with 1 roommate".</li>
+            <li class="@(shortlisted > 0 ? "done" : "")">Press <strong>☆ Shortlist</strong> on the ones you like, then <a asp-page="/Compare">compare them</a>.</li>
         </ol>
     </div>
 }
 
-<form method="post" asp-page-handler="DealBreakers" class="panel">
-    <div class="row">
-        <strong>Deal breakers</strong>
-        <label><input type="checkbox" name="dogs" value="true" checked="@Model.Move.NeedsDogs"> Allows dogs</label>
-        <label><input type="checkbox" name="cats" value="true" checked="@Model.Move.NeedsCats"> Allows cats</label>
-        <label><input type="checkbox" name="parking" value="true" checked="@Model.Move.NeedsParking"> Parking</label>
-        <label><input type="checkbox" name="laundry" value="true" checked="@Model.Move.NeedsLaundry"> In-unit laundry</label>
-        <label>Utilities per month $<input type="number" name="utilities" min="0" value="@Model.Move.Utilities"></label>
+<section class="panel summary">
+    <div class="summary-items">
+        <div>
+            <span class="eyebrow">Deal breakers</span>
+            @if (breakers.Count == 0) { <span class="muted">None</span> }
+            else
+            {
+                <ul class="chips">@foreach (var f in breakers) { <li class="chip">@Features.Name(f)</li> }</ul>
+            }
+        </div>
+        <div>
+            <span class="eyebrow">Utilities</span>
+            <span>@(move.Utilities > 0 ? $"${move.Utilities:N0} a month" : "Not set")</span>
+        </div>
+        <div>
+            <span class="eyebrow">Places</span>
+            <span>@(Model.Data.Places.Count > 0 ? string.Join(" · ", Model.Data.Places.Select(p => p.Label)) : "Not set")</span>
+        </div>
     </div>
-    <div class="row">
-        <label>Work address <input name="workAddress" value="@Model.Move.WorkAddress" maxlength="300" size="36" autocomplete="street-address"></label>
-        <label>Getting there by
-            <select name="travelMode">
-                @foreach (var mode in Enum.GetValues<TravelMode>())
-                {
-                    <option value="@mode" selected="@(mode == Model.Move.TravelMode)">@mode</option>
-                }
-            </select>
-        </label>
-        <button>Save</button>
+    <div class="summary-actions">
+        @if (Model.MapsConfigured && Model.Data.Places.Any(p => p.Latitude is not null))
+        {
+            <form method="post" asp-page-handler="CommuteTimes">
+                <input type="hidden" name="on" value="@(move.CommuteTimes ? "false" : "true")">
+                <button class="switch" role="switch" aria-checked="@(move.CommuteTimes ? "true" : "false")">
+                    <span class="switch-track"><span class="switch-thumb"></span></span> Commute times
+                </button>
+            </form>
+        }
+        <a asp-page="/Settings">Change</a>
     </div>
-    @if (!Model.MapsConfigured)
+    @if (Model.Data.MapsUnavailable)
     {
-        <p class="muted">Distances need a Google Maps key, which isn't set up yet.</p>
+        <p class="muted small">Distances couldn't be worked out just now. They'll be back on a later visit.</p>
     }
-    else if (Model.Move.WorkAddress.Length > 0 && Model.Move.WorkLatitude is null && Model.MapsProblem is null)
+    @foreach (var place in Model.Data.Places.Where(Rentals.Web.Maps.Commutes.NotFound))
     {
-        <p class="check">Google Maps couldn't find that work address.</p>
+        <p class="check small">@place.Label's address couldn't be found on the map. <a asp-page="/Settings">Add the city and state</a>.</p>
     }
-    @if (Model.MapsProblem is not null)
-    {
-        <p class="check">Distances are unavailable right now: @Model.MapsProblem.</p>
-    }
-</form>
+</section>
 
-<div class="row heading">
-    <h2>Categories</h2>
-    <a class="button" asp-page="/Category">New category</a>
-</div>
-<p class="muted">Each category is a version of your move. Listings are sorted into every one they fit.</p>
+@if (comingUp.Count > 0 || Model.Listings.Count(l => l.Status != Status.Passed) >= 2)
+{
+    <section class="coming-up">
+        @if (comingUp.Count > 0)
+        {
+            <div class="panel">
+                <span class="eyebrow">Coming up</span>
+                <ul class="agenda">
+                    @foreach (var listing in comingUp.Take(4))
+                    {
+                        <li><time>@listing.TourAt!.Value.ToString("ddd MMM d, h:mm tt")</time>
+                            <a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a>
+                            <a class="small" asp-page="/Tour" asp-route-id="@listing.Id">Tour checklist</a></li>
+                    }
+                </ul>
+            </div>
+        }
+        @if (Model.Listings.Count(l => l.Status != Status.Passed) >= 2)
+        {
+            <div class="panel next-step">
+                <span class="eyebrow">Narrow down</span>
+                <a asp-page="/Pick"><strong>Pick between two at a time →</strong></a>
+                <span class="muted small">@Model.PicksNote</span>
+                @if (shortlisted >= 2)
+                {
+                    <a asp-page="/Compare"><strong>Compare your @shortlisted shortlisted side by side →</strong></a>
+                }
+            </div>
+        }
+    </section>
+}
 
 @if (Model.Scenarios.Count > 0)
 {
-    <div class="panel table">
-        <table>
-            <tr><th>Category</th><th>Fit</th><th>To check</th><th>Cheapest each</th><th>Largest</th><th>Closest</th></tr>
-            @foreach (var view in Model.Scenarios)
-            {
-                <tr>
-                    <td><a href="#category-@view.Scenario.Id">@view.Scenario.Name</a></td>
-                    <td>@view.Confirmed</td>
-                    <td>@(view.Matches.Count - view.Confirmed)</td>
-                    <td>@(view.Cheapest is int cheap ? $"${cheap:N0}" : "—")</td>
-                    <td>@(view.Largest is int large ? $"{large:N0} sq ft" : "—")</td>
-                    <td>@(view.Quickest is int quick ? $"{quick} min" : view.Closest is double near ? $"{near:0.#} mi" : "—")</td>
-                </tr>
-            }
-        </table>
+    <h2 class="section-title">Categories</h2>
+    <div class="tiles">
+        @foreach (var view in Model.Scenarios)
+        {
+            <a class="tile" href="#category-@view.Scenario.Id">
+                <span class="tile-name">@view.Scenario.Name</span>
+                <span class="tile-desc">@CategoryModel.Describe(view.Scenario, Model.Data.MainPlace)</span>
+                <span class="stats">
+                    <span><b>@view.Confirmed</b> fit</span>
+                    <span><b>@(view.Matches.Count - view.Confirmed)</b> to check</span>
+                    <span><b>@(view.Cheapest is int cheap ? $"${cheap:N0}" : "—")</b> cheapest each</span>
+                    <span><b>@(view.Quickest is int quick ? $"{quick} min" : view.Closest is double near ? $"{near:0.#} mi" : "—")</b> to @Model.Data.MainPlace</span>
+                </span>
+            </a>
+        }
+        <a class="tile tile-new" asp-page="/Category"><span>+ New category</span></a>
     </div>
-}
-
-@if (Model.MapsConfigured && !Model.ShowingMinutes && Model.Move.WorkLatitude is not null && Model.Listings.Count > 0)
-{
-    <p><a asp-page="/Index" asp-route-times="true">Show commute times</a></p>
 }
 
 @foreach (var view in Model.Scenarios)
 {
     var s = view.Scenario;
-    <section id="category-@s.Id">
-        <div class="row heading">
-            <h2>@s.Name</h2>
-            <span class="muted">@CategoryModel.Describe(s)</span>
-            <a asp-page="/Category" asp-route-id="@s.Id">Edit</a>
+    <section class="category" id="category-@s.Id">
+        <div class="section-head">
+            <div>
+                <h2>@s.Name</h2>
+                <p class="muted small">@CategoryModel.Describe(s, Model.Data.MainPlace)</p>
+            </div>
+            <a class="button quiet small" asp-page="/Category" asp-route-id="@s.Id">Edit</a>
         </div>
-        @if (view.Matches.Count == 0) { <p class="muted">Nothing matches yet.</p> }
+        @if (view.Matches.Count == 0)
+        {
+            <p class="empty">Nothing fits this category yet.</p>
+        }
         <div class="cards">
-            @foreach (var item in view.Matches) { <partial name="_Card" model="item" /> }
+            @foreach (var item in view.Matches) { <partial name="_Card" model="new CardView(item, Model.Votes, Model.Back)" /> }
         </div>
         @if (view.Excluded.Count > 0)
         {
-            <details>
+            <details class="ruled-out">
                 <summary>@view.Excluded.Count ruled out</summary>
                 <ul>
                     @foreach (var result in view.Excluded)
                     {
-                        <li><a asp-page="/Listing" asp-route-id="@result.Listing.Id">@result.Listing.Title</a>: @string.Join(", ", result.Reasons)</li>
+                        <li><a asp-page="/Listing" asp-route-id="@result.Listing.Id">@result.Listing.Title</a> <span class="muted">· @string.Join(", ", result.Reasons)</span></li>
                     }
                 </ul>
             </details>
@@ -111,28 +170,32 @@
     </section>
 }
 
-@if (Model.Finalists.Count > 0)
-{
-    <section>
-        <h2>Best of each category, compared</h2>
-        <div class="cards">
-            @foreach (var finalist in Model.Finalists)
-            {
-                <div><p class="label">@finalist.Scenario</p><partial name="_Card" model="finalist.Item" /></div>
-            }
-        </div>
-    </section>
-}
-
 @if (Model.Listings.Count > 0)
 {
-    <details>
-        <summary>All @Model.Listings.Count listings</summary>
-        <ul>
-            @foreach (var listing in Model.Listings)
-            {
-                <li><a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a></li>
-            }
-        </ul>
-    </details>
+    <section class="category">
+        <details class="all-listings">
+            <summary><h2>All @Model.Listings.Count listings</h2></summary>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Listing</th><th>Status</th><th class="num">Rent</th><th class="num">Beds</th><th class="num">Baths</th><th class="num">Sq ft</th><th>To @Model.Data.MainPlace</th><th>Added</th></tr></thead>
+                    <tbody>
+                        @foreach (var listing in Model.Listings)
+                        {
+                            var commute = Model.Data.TripsFor(listing).FirstOrDefault()?.Commute;
+                            <tr>
+                                <td><a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a></td>
+                                <td><span class="status status-@listing.Status.ToString().ToLowerInvariant()">@Statuses.Name(listing.Status)</span></td>
+                                <td class="num">@(listing.Rent is int rent ? $"${rent:N0}" : "—")</td>
+                                <td class="num">@(listing.Beds is double beds ? beds == 0 ? "studio" : beds.ToString("0.#") : "—")</td>
+                                <td class="num">@(listing.Baths?.ToString("0.#") ?? "—")</td>
+                                <td class="num">@(listing.SquareFeet?.ToString("N0") ?? "—")</td>
+                                <td>@(commute?.Minutes is int m ? $"{m} min" : commute?.Miles is double mi ? $"{mi:0.#} mi" : Rentals.Web.Maps.Commutes.NotFound(listing) ? "address not found" : "—")</td>
+                                <td class="muted">@listing.AddedUtc.ToString("MMM d")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </section>
 }

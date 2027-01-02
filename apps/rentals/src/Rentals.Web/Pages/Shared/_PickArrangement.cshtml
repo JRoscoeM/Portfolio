@@ -1,0 +1,45 @@
+@using Rentals.Core
+@using Rentals.Web.Pages
+@model (OptionView A, OptionView B, IReadOnlyList<Trip> Trips)
+@{
+    // One home, two ways to live there: shown once, with the two arrangements side by side inside it.
+    var listing = Model.A.Listing;
+    var main = Model.Trips.FirstOrDefault();
+    string Better(double? mine, double? theirs, bool lower) =>
+        mine is double m && theirs is double t && m != t && (lower ? m < t : m > t) ? "win" : "";
+}
+<article class="pick-card arrangement">
+    <div class="pick-photo @(listing.ImageUrl is null ? "no-photo" : "")"><partial name="_Photo" model="listing" /></div>
+    <div class="pick-body">
+        <div class="pick-title">
+            <h2>@listing.Title</h2>
+            @if (listing.Status != Status.New) { <span class="status status-@listing.Status.ToString().ToLowerInvariant()">@Statuses.Name(listing.Status)</span> }
+        </div>
+        <p class="muted small">
+            @(listing.Beds is double beds ? beds == 0 ? "Studio" : $"{beds:0.#} bd" : "? bd") · @(listing.SquareFeet is int size ? $"{size:N0} sq ft" : "? sq ft")
+            @if (main is not null) { <text>· @(main.Commute.Minutes is int m ? $"{m} min" : $"{main.Commute.Miles:0.#} mi") to @main.Place.Label</text> }
+        </p>
+        <partial name="_Features" model="listing" />
+        <div class="ways">
+            @foreach (var (way, other, side) in new[] { (Model.A, Model.B, "a"), (Model.B, Model.A, "b") })
+            {
+                var c = way.Contender;
+                var o = other.Contender;
+                <section class="way">
+                    <h3>@(way.Scenario?.Name ?? "As listed")</h3>
+                    <p class="price">@(c.PerPerson is int each ? $"${each:N0}" : "Rent unknown")@if (c.PerPerson is not null) {<span class="per"> a month @(c.People > 1 ? "each" : "")</span>}</p>
+                    <dl class="pick-rows">
+                        <div><dt>Space @(c.People > 1 ? "each" : "")</dt>
+                            <dd class="@Better(c.SpacePerPerson, o.SpacePerPerson, false)">@(c.SpacePerPerson is double sq ? $"{sq:N0} sq ft" : "unknown")</dd></div>
+                        <div><dt>To move in @(c.People > 1 ? "each" : "")</dt>
+                            <dd class="@Better(c.MoveIn, o.MoveIn, true)">@(c.MoveIn is int moveIn ? $"${moveIn:N0}" : "unknown")</dd></div>
+                    </dl>
+                    <button name="choice" value="@side" class="pick-button" aria-keyshortcuts="@(side == "a" ? "ArrowLeft" : "ArrowRight")">
+                        Choose this way <kbd aria-hidden="true">@(side == "a" ? "←" : "→")</kbd>
+                    </button>
+                </section>
+            }
+        </div>
+        <a class="small" asp-page="/Listing" asp-route-id="@listing.Id" target="_blank">Details ↗</a>
+    </div>
+</article>

@@ -1,0 +1,171 @@
+@page
+@using Rentals.Core
+@model PickModel
+@{
+    ViewData["Title"] = "This or that";
+    var picks = Model.Picks;
+    var made = picks.Picks.Count;
+    var category = Model.Category;
+    var unsettled = picks.Options.Count(o => (category is null || o.Key.ScenarioId == category.Id) && picks.Records[o.Key].Played < Ranking.Settled);
+    var ranked = picks.RankedHomes(category?.Id).ToList();
+    var neverWins = picks.NeverWins().ToList();
+    var sameHome = picks.SameHomeRemarks(Model.Data.Scenarios);
+    var topNew = ranked.Take(PickModel.Top).Count(o => o.Listing.Status == Status.New);
+    var learned = picks.Learned;
+    var remaining = Math.Max(1, Learning.Enough - Learning.Usable(picks.Picks, picks.People).Count(p => !p.Tie));
+    var choosers = Model.ByWhom;
+}
+
+<partial name="_CompareTabs" model='("pick", Model.Category, Model.Data.Scenarios)' />
+
+@if (Model.A is null || Model.B is null)
+{
+    <div class="empty big-empty">
+        <p><strong>Nothing to pick between yet.</strong></p>
+        <p>This needs at least two listings@(Model.Data.Scenarios.Count > 0 ? " that fit a category" : "").
+           <a asp-page="/Add">Add listings</a>@(Model.Data.Scenarios.Count == 0 ? "" : ", or loosen a category").</p>
+    </div>
+}
+else
+{
+    var a = Model.A;
+    var b = Model.B;
+    var tripsA = Model.PairTrips.GetValueOrDefault(a.Listing.Id) ?? [];
+    var tripsB = Model.PairTrips.GetValueOrDefault(b.Listing.Id) ?? [];
+    <form method="post" class="pick" data-quick id="pick">
+        <input type="hidden" name="a" value="@a.Key">
+        <input type="hidden" name="b" value="@b.Key">
+        <input type="hidden" name="category" value="@category?.Id">
+        <p class="pick-question">
+            @if (a.Listing.Id == b.Listing.Id)
+            {
+                <text><strong>One home, two ways to live there.</strong> Which would you rather?</text>
+            }
+            else
+            {
+                <text>Which would you rather live in?</text>
+            }
+        </p>
+        @if (a.Listing.Id == b.Listing.Id)
+        {
+            <partial name="_PickArrangement" model='(a, b, (IReadOnlyList<Trip>)tripsA)' />
+        }
+        else
+        {
+            <div class="h2h">
+                <partial name="_PickCard" model='(a, b, (IReadOnlyList<Trip>)tripsA, (IReadOnlyList<Trip>)tripsB, "a")' />
+                <div class="vs-badge" aria-hidden="true">or</div>
+                <partial name="_PickCard" model='(b, a, (IReadOnlyList<Trip>)tripsB, (IReadOnlyList<Trip>)tripsA, "b")' />
+            </div>
+        }
+        <div class="pick-foot">
+            <span class="muted small">
+                @Model.Progress(unsettled)
+            </span>
+            <span class="actions-row">
+                <button name="choice" value="tie" class="quiet small" aria-keyshortcuts="ArrowDown">Too close to call <kbd aria-hidden="true">↓</kbd></button>
+                <button name="choice" value="skip" class="quiet small" aria-keyshortcuts="ArrowUp">Skip <kbd aria-hidden="true">↑</kbd></button>
+            </span>
+        </div>
+    </form>
+    @if (Model.MyLast is not null)
+    {
+        <form method="post" asp-page-handler="Undo" asp-route-category="@category?.Id" data-quick class="undo">
+            <button class="link small">Undo your last pick</button>
+        </form>
+    }
+}
+
+@if (made >= 3)
+{
+    <div class="insights">
+        <section class="panel">
+            <h2>What your picks say</h2>
+            @if (learned is null)
+            {
+                <p class="muted small">After about @remaining more @(remaining == 1 ? "pick" : "picks"), this shows what you seem to care about most.</p>
+            }
+            else
+            {
+                if (learned.Weights.Count > 0)
+                {
+                    foreach (var (criterion, weight) in learned.Weights.OrderByDescending(w => w.Value))
+                    {
+                        <div class="bar-row"><span>@Weights.Name(criterion)</span><span class="bar-track"><span class="bar-fill" style="width: @(weight * 10)%"></span></span><span class="muted">@weight</span></div>
+                    }
+                }
+                else
+                {
+                    <p class="muted small">No clear pattern yet: your picks don't line up with cost, space or the rest. Gut feeling counts too; it shows in the ranking.</p>
+                }
+                if (learned.Unclear.Count > 0 && learned.Weights.Count > 0)
+                {
+                    <p class="muted small">No clear sign yet that these matter to you: @string.Join(", ", learned.Unclear.Select(c => Weights.Name(c).ToLowerInvariant())). Your sliders for them are left as they are.</p>
+                }
+            }
+            @foreach (var remark in sameHome)
+            {
+                <p class="small same-home"><strong>@remark.Listing</strong>@remark.Text</p>
+            }
+            @if (learned is not null)
+            {
+                <p class="muted small">From @learned.Picks @(learned.Picks == 1 ? "pick" : "picks") between homes for the same number of people@(choosers).</p>
+                if (learned.Weights.Count > 0)
+                {
+                    <form method="post" asp-page="/Compare" asp-page-handler="UseLearned" asp-route-category="@category?.Id">
+                        <button class="quiet small">Use these weights in Side by side</button>
+                    </form>
+                }
+            }
+        </section>
+
+        <section class="panel">
+            <h2>Ranking so far</h2>
+            <ol class="rank">
+                @foreach (var option in ranked.Take(8))
+                {
+                    var record = picks.Records[option.Key];
+                    var listing = option.Listing;
+                    <li>
+                        <span class="rank-name">
+                            <a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a>
+                            @if (option.Scenario is not null && category is null) { <span class="chip">@option.Scenario.Name</span> }
+                        </span>
+                        <span class="muted small record">@record.Won.ToString("0.#")–@((record.Played - record.Won).ToString("0.#"))</span>
+                        @if (listing.Status is Status.New or Status.Shortlisted)
+                        {
+                            var on = listing.Status == Status.Shortlisted;
+                            <form method="post" asp-page="/Listing" asp-page-handler="Status" asp-route-id="@listing.Id" data-quick>
+                                <input type="hidden" name="back" value="@Model.Back">
+                                <input type="hidden" name="status" value="@(on ? Status.New : Status.Shortlisted)">
+                                <button class="quiet small @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" title="@(on ? "Shortlisted" : "Shortlist")" aria-label="@(on ? "Shortlisted" : "Shortlist") @listing.Title">@(on ? "★" : "☆")</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="status status-@listing.Status.ToString().ToLowerInvariant()">@Statuses.Name(listing.Status)</span>
+                        }
+                    </li>
+                }
+            </ol>
+            @if (ranked.Count > 8) { <p class="muted small">And @(ranked.Count - 8) more.</p> }
+            <div class="actions-row">
+                @if (topNew > 0)
+                {
+                    <form method="post" asp-page-handler="ShortlistTop" asp-route-category="@category?.Id" data-quick>
+                        <button class="small">Shortlist the top @Math.Min(PickModel.Top, ranked.Count)</button>
+                    </form>
+                }
+                @if (neverWins.Count > 0)
+                {
+                    <form method="post" asp-page-handler="Pass" asp-route-category="@category?.Id" data-quick>
+                        <button class="quiet small" title="@string.Join(", ", neverWins.Select(l => l.Title))">Pass on @neverWins.Count that never win</button>
+                    </form>
+                }
+                <a class="small" asp-page="/Compare" asp-route-category="@category?.Id">Side by side →</a>
+            </div>
+        </section>
+    </div>
+}
+
+<script src="~/pick.js" asp-append-version="true"></script>

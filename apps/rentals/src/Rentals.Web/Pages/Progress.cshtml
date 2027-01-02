@@ -1,0 +1,79 @@
+@page
+@using Rentals.Core
+@model ProgressModel
+@{
+    ViewData["Title"] = "Progress";
+    var tours = Model.Tours.ToList();
+    var fresh = Model.In(Status.New).Count();
+    var passed = Model.In(Status.Passed).Count();
+}
+
+<div class="page-head">
+    <div>
+        <h1>Progress</h1>
+        <p class="muted">Every shortlisted listing, from first contact to a signed lease.</p>
+    </div>
+</div>
+
+@if (tours.Count > 0)
+{
+    <section class="panel">
+        <span class="eyebrow">Tours coming up</span>
+        <ul class="agenda">
+            @foreach (var listing in tours)
+            {
+                <li><time>@listing.TourAt!.Value.ToString("dddd MMM d, h:mm tt")</time>
+                    <a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a>
+                    @if (listing.Address.Length > 0 && listing.Address != listing.Title) { <span class="muted small">@listing.Address</span> }
+                    <a class="small" asp-page="/Tour" asp-route-id="@listing.Id">Tour checklist</a></li>
+            }
+        </ul>
+    </section>
+}
+
+<div class="pipeline">
+    @foreach (var step in Statuses.Steps)
+    {
+        var items = Model.In(step).ToList();
+        <section class="stage-column status-@step.ToString().ToLowerInvariant()">
+            <h2>@Statuses.Name(step) <span class="count">@items.Count</span></h2>
+            @if (items.Count == 0) { <p class="muted small">None</p> }
+            @foreach (var listing in items)
+            {
+                var monthly = Costs.Monthly(listing, Model.Move);
+                <article class="mini-card">
+                    <a class="mini-title" asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a>
+                    <p class="small muted">@(monthly is int all ? $"${all:N0} a month all in" : "Rent unknown")@(listing.AvailableOn is DateOnly d ? $" · available {d:MMM d}" : "")</p>
+                    @if (listing.TourAt is DateTime at) { <p class="small">Tour @at.ToString("ddd MMM d, h:mm tt")</p> }
+                    @if (listing.Notes.Length > 0) { <p class="small note">@(listing.Notes.Length > 90 ? listing.Notes[..90] + "…" : listing.Notes)</p> }
+                    <form method="post" asp-page="/Listing" asp-page-handler="Status" asp-route-id="@listing.Id" class="status-form" data-quick>
+                        <input type="hidden" name="back" value="@Model.Back">
+                        <select name="status" aria-label="Status of @listing.Title" onchange="this.form.requestSubmit()">
+                            @foreach (var status in Enum.GetValues<Status>())
+                            {
+                                <option value="@status" selected="@(status == listing.Status)">@Statuses.Name(status)</option>
+                            }
+                        </select>
+                        <noscript><button class="quiet small">Set</button></noscript>
+                    </form>
+                </article>
+            }
+        </section>
+    }
+</div>
+
+<p class="muted small">
+    @fresh new listing@(fresh == 1 ? "" : "s") not shortlisted yet (<a asp-page="/Index">your move</a>)@if (passed > 0) {<text> · @passed passed on</text>}.
+</p>
+@if (passed > 0)
+{
+    <details class="ruled-out">
+        <summary>Passed on</summary>
+        <ul>
+            @foreach (var listing in Model.In(Status.Passed))
+            {
+                <li><a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a>@if (listing.Notes.Length > 0) {<span class="muted"> · @(listing.Notes.Length > 80 ? listing.Notes[..80] + "…" : listing.Notes)</span>}</li>
+            }
+        </ul>
+    </details>
+}

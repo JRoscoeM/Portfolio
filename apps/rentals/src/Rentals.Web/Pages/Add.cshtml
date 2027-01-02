@@ -1,10 +1,16 @@
 @page
 @model AddModel
 @{ ViewData["Title"] = "Add a listing"; }
-<h1>Add a listing</h1>
-<form method="post" class="panel fields">
-    <label>Paste a link, the listing's text, or the whole page
-        <textarea name="text" rows="10" required autofocus>@Model.Text</textarea></label>
-    <p class="muted">A link alone is saved as a link. Include the text to fill in price, size and pets.</p>
-    <button>Save</button>
+<div class="page-head">
+    <div>
+        <h1>Add a listing</h1>
+        <p class="muted">On a listing page, the save button is quicker. This works for anything else.</p>
+    </div>
+    <a class="button quiet" asp-page="/Tools">Get the save button</a>
+</div>
+<form method="post" class="panel stack narrow">
+    <label class="field">Paste a link, the listing's text, or the whole page
+        <textarea name="text" rows="12" required autofocus placeholder="Sunny 2 bed near Liberty Park&#10;$1,850/mo · 2 bd · 1 ba · 950 sq ft&#10;1234 S 700 East, Salt Lake City, UT&#10;Dogs welcome. Washer and dryer in unit.">@Model.Text</textarea></label>
+    <p class="muted small">The first line becomes the title. Price, size, address, pets, parking and laundry are picked out of the rest. You can fix anything afterwards.</p>
+    <div class="actions-row"><button>Save listing</button></div>
 </form>

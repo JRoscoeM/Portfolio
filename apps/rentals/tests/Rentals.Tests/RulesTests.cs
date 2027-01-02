@@ -35,6 +35,41 @@ public class ListingTextTests
         Assert.Equal(Answer.Unknown, listing.Dogs);
     }
 
+    [Fact]
+    public void A_pasted_listing_is_titled_by_its_first_line()
+    {
+        var listing = ListingText.Read(new(null, null, "Sunny 2BR near Liberty Park\n$1,850/mo 2 bed\n1234 S 700 East, Salt Lake City, UT 84105", null));
+        Assert.Equal("Sunny 2BR near Liberty Park", listing.Title);
+        Assert.Contains("700 East", listing.Address);
+    }
+
+    [Theory]
+    [InlineData("$1,850/mo 2 bed\n1234 S 700 East, Salt Lake City, UT 84105", "1234 S 700 East, Salt Lake City, UT 84105")]
+    [InlineData("https://example.com/listing/42", "Listing")]
+    public void Without_a_headline_the_address_is_the_title(string text, string expected) =>
+        Assert.Equal(expected, ListingText.Read(new(null, null, text, null)).Title);
+
+    [Theory]
+    [InlineData("2 bed 1 bath 950 sq ft. 1234 S 700 East, Salt Lake City, UT 84105", "1234 S 700 East, Salt Lake City, UT 84105")]
+    [InlineData("$1,975/mo 2 bd 1.5 ba 1,010 sq ft. 88 N Street, Salt Lake City, UT 84103", "88 N Street, Salt Lake City, UT 84103")]
+    [InlineData("2 bedrooms 1 bath 1,100 square feet 930 E 900 South, Salt Lake City", "930 E 900 South, Salt Lake City")]
+    public void The_address_starts_at_the_house_number(string text, string expected) =>
+        Assert.Equal(expected, ListingText.Read(new(null, "x", text, null)).Address);
+
+    [Fact]
+    public void A_page_title_wins_over_the_first_line() =>
+        Assert.Equal("Loft", ListingText.Read(new("https://example.com/a", "Loft", "Menu\nHome", null)).Title);
+
+    [Fact]
+    public void Keeps_the_photo_from_the_page_or_its_data()
+    {
+        Assert.Equal("https://img.example.com/a.jpg",
+            ListingText.Read(new(null, "x", "", null, "https://img.example.com/a.jpg")).ImageUrl);
+        Assert.Equal("https://img.example.com/b.jpg",
+            ListingText.Read(new(null, "x", "", ["{\"image\":[\"https://img.example.com/b.jpg\"]}"])).ImageUrl);
+        Assert.Null(ListingText.Read(new(null, "x", "", null, "javascript:alert(1)")).ImageUrl);
+    }
+
     [Theory]
     [InlineData("javascript:alert(1)")]
     [InlineData("data:text/html,x")]
@@ -69,4 +104,26 @@ public class MatchingTests
         Assert.Contains("$200 less per person than typical", compared[0].Pros);
         Assert.Contains("$200 more per person than typical", compared[1].Cons);
     }
+
+    [Fact]
+    public void A_feature_every_listing_shares_is_not_a_pro()
+    {
+        Result Of(Answer dogs, Answer parking) => new(new Listing { Dogs = dogs, Parking = parking }, Verdict.Match, null, []);
+        var compared = Comparison.Compare([Of(Answer.Yes, Answer.Yes), Of(Answer.Yes, Answer.No)]);
+        Assert.DoesNotContain(compared[0].Pros, p => p.Contains("dogs"));
+        Assert.Contains("has parking, unlike some", compared[0].Pros);
+        Assert.Contains("no parking, unlike some", compared[1].Cons);
+    }
+}
+
+public class MorningCommuteTests
+{
+    // Salt Lake City: longitude -111.9 is taken as UTC-7.
+    [Theory]
+    [InlineData("2027-01-01T06:00:00Z", "2027-01-01T15:30:00Z")]  // Thursday 11pm local -> Friday 8:30
+    [InlineData("2027-01-04T20:00:00Z", "2027-01-05T15:30:00Z")]  // Monday 1pm local -> Tuesday 8:30
+    [InlineData("2027-01-08T20:00:00Z", "2027-01-11T15:30:00Z")]  // Friday 1pm local -> Monday 8:30
+    public void Transit_is_asked_about_the_next_weekday_morning(string now, string expected) =>
+        Assert.Equal(DateTime.Parse(expected).ToUniversalTime(),
+            Distance.MorningCommute(DateTime.Parse(now).ToUniversalTime(), -111.9));
 }

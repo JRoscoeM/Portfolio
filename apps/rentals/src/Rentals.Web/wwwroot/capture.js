@@ -11,6 +11,15 @@
     const form = document.getElementById("capture");
     document.getElementById("capture-title").textContent = listing.title || "Listing";
     document.getElementById("capture-url").textContent = listing.url || "";
+    // Only web links, and the listing site isn't told which page asked for it.
+    if (/^https?:\/\//i.test(listing.image || "")) {
+        const photo = document.getElementById("capture-photo");
+        const img = document.createElement("img");
+        img.src = listing.image; img.alt = ""; img.referrerPolicy = "no-referrer";
+        img.onerror = () => { photo.hidden = true; };
+        photo.append(img);
+        photo.hidden = false;
+    }
     document.getElementById("payload").value = payload;
     form.hidden = false;
     document.getElementById("nothing").hidden = true;

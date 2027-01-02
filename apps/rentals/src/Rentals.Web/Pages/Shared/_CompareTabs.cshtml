@@ -1,0 +1,26 @@
+@using Rentals.Core
+@model (string Active, Scenario? Category, IReadOnlyList<Scenario> Scenarios)
+@* The two ways to compare, and the category filter both share. *@
+<div class="page-head compare-head">
+    <div>
+        <h1>Compare</h1>
+        <p class="muted">@(Model.Active == "pick"
+            ? "Pick between two at a time. Your picks rank the options and show what matters to you."
+            : "Your shortlist side by side, scored by what matters to you.")</p>
+    </div>
+    <nav class="tabs" aria-label="How to compare">
+        <a asp-page="/Pick" asp-route-category="@Model.Category?.Id" aria-current="@(Model.Active == "pick" ? "page" : "false")">This or that</a>
+        <a asp-page="/Compare" asp-route-category="@Model.Category?.Id" aria-current="@(Model.Active == "side" ? "page" : "false")">Side by side</a>
+    </nav>
+</div>
+@if (Model.Scenarios.Count > 1)
+{
+    var target = Model.Active == "pick" ? "/Pick" : "/Compare";
+    <nav class="seg" aria-label="Category">
+        <a asp-page="@target" aria-current="@(Model.Category is null ? "page" : "false")">All categories</a>
+        @foreach (var scenario in Model.Scenarios)
+        {
+            <a asp-page="@target" asp-route-category="@scenario.Id" aria-current="@(Model.Category?.Id == scenario.Id ? "page" : "false")">@scenario.Name</a>
+        }
+    </nav>
+}

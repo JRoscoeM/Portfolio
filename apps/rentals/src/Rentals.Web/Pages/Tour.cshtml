@@ -1,0 +1,65 @@
+@page "{id:int}"
+@using Rentals.Core
+@model TourModel
+@{
+    var listing = Model.Listing;
+    ViewData["Title"] = $"Tour: {listing.Title}";
+}
+
+<p class="crumb"><a asp-page="/Listing" asp-route-id="@listing.Id">← @listing.Title</a></p>
+<div class="page-head">
+    <div>
+        <h1>Tour checklist</h1>
+        <p class="muted">@listing.Title@(listing.Address.Length > 0 && listing.Address != listing.Title ? $" · {listing.Address}" : "")@(listing.TourAt is DateTime at ? $" · {at:ddd MMM d, h:mm tt}" : "")</p>
+    </div>
+</div>
+
+<form method="post" class="stack tour narrow">
+    <section class="panel">
+        <h2>How is it?</h2>
+        <ol class="checklist">
+            @for (var i = 0; i < Model.Items.Count; i++)
+            {
+                var item = Model.Items[i];
+                var answer = Model.Answers.GetValueOrDefault(item);
+                <li>
+                    <span class="item">@item</span>
+                    <span class="ratings" role="radiogroup" aria-label="@item">
+                        @foreach (var (value, label) in new[] { ("good", "Good"), ("ok", "OK"), ("bad", "Bad") })
+                        {
+                            <label class="rating @value"><input type="radio" name="rating[@i]" value="@value" checked="@(answer == value)"><span>@label</span></label>
+                        }
+                    </span>
+                </li>
+            }
+        </ol>
+        <p class="muted small"><a asp-page="/Settings">Change the checklist</a> in Settings.</p>
+    </section>
+
+    <section class="panel">
+        <h2>Confirm the basics</h2>
+        <div class="form-grid">
+            @foreach (var (feature, field) in new[] { (Feature.Dogs, "dogs"), (Feature.Cats, "cats"), (Feature.Parking, "parking"), (Feature.Laundry, "laundry") })
+            {
+                var current = listing.Has(feature);
+                <label>@(char.ToUpper(Features.Name(feature)[0]) + Features.Name(feature)[1..])
+                    <select name="@field">
+                        @foreach (var a in Enum.GetValues<Answer>())
+                        {
+                            <option value="@a" selected="@(a == current)">@(a == Answer.Unknown ? "Don't know yet" : a.ToString())</option>
+                        }
+                    </select></label>
+            }
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Notes</h2>
+        <textarea name="notes" rows="5" maxlength="4000" placeholder="What stood out, questions for the landlord, the name of who showed you around…">@listing.Notes</textarea>
+    </section>
+
+    <div class="actions-row sticky-actions">
+        <button>Save tour</button>
+        <a class="button quiet" asp-page="/Listing" asp-route-id="@listing.Id">Cancel</a>
+    </div>
+</form>

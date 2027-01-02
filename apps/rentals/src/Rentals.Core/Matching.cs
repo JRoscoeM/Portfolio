@@ -3,24 +3,33 @@ namespace Rentals.Core;
 public enum Verdict { Match, NeedsChecking, Excluded }
 
 /// <param name="Reasons">Why it was excluded, or what has to be checked.</param>
-public record Result(Listing Listing, Verdict Verdict, int? PerPerson, IReadOnlyList<string> Reasons, Commute? Commute = null);
+/// <param name="Commute">To the main place, which distance limits use.</param>
+public record Result(Listing Listing, Verdict Verdict, int? PerPerson, IReadOnlyList<string> Reasons, Commute? Commute = null)
+{
+    /// <summary>To every place, the main one first.</summary>
+    public IReadOnlyList<Trip> Trips { get; init; } = [];
+}
 
 public static class Matching
 {
     public static int? PerPerson(Listing listing, Move move, Scenario scenario) =>
-        listing.Rent is int rent
-            ? (int)Math.Ceiling((rent + move.Utilities) / (double)(scenario.Roommates + 1))
-            : null;
+        Costs.PerPerson(listing, move, scenario.Roommates);
 
-    public static Result Judge(Listing listing, Move move, Scenario scenario, Commute? commute = null)
+    /// <param name="trips">Distances to each place, the main one first. Limits use the first.</param>
+    /// <param name="place">What the main place is called: "work".</param>
+    public static Result Judge(Listing listing, Move move, Scenario scenario, Commute? commute = null,
+        IReadOnlyList<Trip>? trips = null, string place = "work")
     {
         var failed = new List<string>();
         var unknown = new List<string>();
         var perPerson = PerPerson(listing, move, scenario);
+        commute ??= trips?.FirstOrDefault()?.Commute;
+
+        if (listing.Status == Status.Passed) failed.Add("you passed on it");
 
         foreach (var feature in move.DealBreakers())
         {
-            var name = feature.ToString().ToLowerInvariant();
+            var name = Features.Name(feature);
             if (listing.Has(feature) == Answer.No) failed.Add($"no {name}");
             else if (listing.Has(feature) == Answer.Unknown) unknown.Add(name);
         }
@@ -36,14 +45,14 @@ public static class Matching
 
         if (scenario.MaxMiles is double miles)
         {
-            if (commute?.Miles is null) unknown.Add("distance from work");
-            else if (commute.Miles > miles) failed.Add($"{commute.Miles:0.#} miles from work");
+            if (commute?.Miles is null) unknown.Add($"distance from {place}");
+            else if (commute.Miles > miles) failed.Add($"{commute.Miles:0.#} miles from {place}");
         }
 
         if (scenario.MaxMinutes is int minutes)
         {
-            if (commute?.Minutes is null) unknown.Add("commute time");
-            else if (commute.Minutes > minutes) failed.Add($"{commute.Minutes} minute commute");
+            if (commute?.Minutes is null) unknown.Add($"travel time to {place}");
+            else if (commute.Minutes > minutes) failed.Add($"{commute.Minutes} minutes to {place}");
         }
 
         if (scenario.MinBaths is double fewest)
@@ -75,8 +84,7 @@ public static class Matching
                 failed.Add("outside the chosen areas");
         }
 
-        return failed.Count > 0 ? new(listing, Verdict.Excluded, perPerson, failed, commute)
-            : unknown.Count > 0 ? new(listing, Verdict.NeedsChecking, perPerson, unknown, commute)
-            : new(listing, Verdict.Match, perPerson, [], commute);
+        var verdict = failed.Count > 0 ? Verdict.Excluded : unknown.Count > 0 ? Verdict.NeedsChecking : Verdict.Match;
+        return new(listing, verdict, perPerson, verdict == Verdict.Excluded ? failed : unknown, commute) { Trips = trips ?? [] };
     }
 }

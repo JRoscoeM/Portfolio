@@ -5,16 +5,24 @@ the context for implementing it; update it as decisions change.
 
 ## Status
 
-Runs locally; nothing is deployed. What the owner has to set up is in [SETUP.md](SETUP.md).
+Deployed on Vercel with Google sign-in and a Google Maps key (owner, January 2027). What the owner
+has to set up is in [SETUP.md](SETUP.md).
+
+**Before deploying the January 2027 changes, apply migrations `PhotosAndCommuteSetting`,
+`ShortlistPlacesSharing` and `ThisOrThatPicks` to Neon** (SETUP.md part C, step 3); without them every page fails. The
+second copies each move's work address into `Places` before dropping the old columns; it was tested
+on a local Postgres 16 with data in it.
 
 | Works | Not built or not verified |
 |---|---|
-| Deal breakers; categories (create, edit, copy with a roommate, delete) | Choosing finalists by hand, preference weights |
-| Matching, pros and cons, category table, best of each | Email alerts (waiting for sample emails) |
-| Save button, practice page, paste box, undo | Save button on real listing sites and phones |
-| Google sign-in and allow list (tested up to the redirect to Google) | A real sign-in: no credentials yet |
-| Google Maps distances and commute times (tested with a fake) | A real Google Maps call: no key yet |
-| Postgres migration written | Never applied; container never built |
+| Deal breakers; categories (create, edit, copy with a roommate, delete) | Email alerts (waiting for sample emails) |
+| Matching, pros and cons, category tiles | Save button on real listing sites and phones |
+| Save button, practice page, paste box, undo, listing photos | Live Google Maps and Maps JavaScript calls from this machine (no internet) |
+| Google sign-in and allow list; roommates invited by email (tested with stand-in users) | A real roommate sign-in through Google |
+| Places (several, each with a travel mode and importance); distances and commute times | Map page with a real browser key (tested with a stand-in for Google's script) |
+| Shortlist and Compare page (plan C): weights, scores, best-value chart, summary | |
+| "This or that" (plan B): ranking, suggested weights, same-home evidence, all feeding Compare | |
+| Progress (status, tour times, notes), tour checklist, full monthly and move-in cost | |
 
 Run it from `apps/rentals`: `dotnet run --project src/Rentals.Web`, then open
 <http://localhost:5100/rentals/>. With no connection string it uses a local SQLite file; new columns
@@ -234,14 +242,16 @@ literal color.
 
 | Entity | Main fields |
 |---|---|
-| `User` | Google subject id (unique), email, name |
-| `Move` (one per user) | target move date, utilities estimate, secret inbound email name |
-| `SavedPlace` | label ("Work"), address, latitude, longitude |
-| `DealBreaker` | kind (dogs, cats, parking, laundry in unit, max rent, ...), value |
-| `Scenario` | name, roommates (0-3), min/max price **per person**, min beds, min baths, min sq ft, preference weights |
-| `AreaRule` (per scenario) | center point + radius in miles; or max distance to a `SavedPlace` |
-| `Listing` | route (email, capture, paste), site, source id, URL (nullable), address, coordinates, rent, fees, beds, baths, sq ft, tri-state features, notes, first and last seen, status |
-| `ScenarioListing` | scenario, listing, dismissed or finalist, user note |
+| `Move` (one per account) | deal breakers, utilities estimate, commute times on or off, scoreboard weights, tour checklist |
+| `Place` | label ("Work"), address, travel mode, importance, position (the first is the main place), coordinates |
+| `Scenario` (a category) | name, roommates, min/max cost **per person**, min beds, baths, sq ft, areas, max miles or minutes to the main place |
+| `Listing` | URL, photo URL, address, coordinates, rent, monthly fees, parking fee, pet rent, utilities included, deposit, application fee, available date, lease, beds, baths, sq ft, tri-state features, status, tour time, notes, tour answers |
+| `Member` | move (its owner's id), email, name, linked account (null until they first sign in), owner or not |
+| `Vote` | listing, person, +1 or -1 |
+
+Every row belongs to a move through its owner's account id (`UserId`, or `MoveId` on `Member`).
+`AppPage` works out which move the signed-in person is on, their own or one they were invited to,
+before any handler runs, and every query filters by it.
 
 A listing is stored once per move and matched to scenarios by the rules, not copied. The same
 listing can arrive twice (an alert, then a capture): merge by URL or address and unit, and let the
@@ -255,13 +265,48 @@ fuller, newer details win without overwriting the user's edits.
   bedrooms must be at least roommates + 1 unless the user says rooms are shared. Scenarios can be
   duplicated to compare "with 1" against "with 2".
 - **Distance**: Google Maps (`Web/Maps/`). Miles are straight-line from coordinates; commute minutes
-  come from the Routes API, only when a category needs them or the user asks.
+  come from the Routes API, only when a category needs them or the user turns them on in Settings.
+  Listing addresses are looked up with a bias toward work, so one without a city lands in the right
+  town. Transit is asked about the next weekday at 8:30 where work is, not "now".
+- **Photos**: the save button keeps the page's `og:image` link. The user's browser loads it from the
+  listing site (no referrer); the server never fetches it.
 - **Google's [caching rules](https://developers.google.com/maps/documentation/geocoding/policies)**:
   coordinates from Google may be kept 30 days (`LocatedUtc` records when); route results are not
   stored. Show "Google Maps" beside anything that came from it.
 - **Pros and cons are computed**, not written by an AI: compare each listing with the median of its
   group ("$180 less per person", "12% smaller", "2 miles farther from work", "no parking"). The
   overall view takes the top few of each scenario and compares them the same way.
+- **Full cost**: rent + monthly fees + parking fee (when parking is a deal breaker) + pet rent (when
+  the move has a dog or cat) + utilities (unless included), split between the people living there.
+  Moving in: each person's share of the first month and the deposit, plus their own application fee.
+- **Scoreboard** (`Rentals.Core/Scoreboard.cs`, the Compare page): each criterion is scaled within
+  the shortlist from 0 (worst) to 1 (best); the score is the weighted average, with unknowns counted
+  as 0.5, and the "best case" with unknowns at 1 says what to find out. Commutes are scaled per place
+  and combined by each place's importance. "Best value" marks listings that nothing else on the
+  shortlist beats on both cost and distance to the main place. `wwwroot/compare.js` repeats only
+  the weighted average, so the scores follow the sliders; the summary comes from the server.
+- **This or that** (`Rentals.Core/Picks.cs`, the Compare page's first tab): the things compared are
+  *options*, a listing as lived in one category, so "alone at $2,000" meets "with a roommate at
+  $1,000". Picks give:
+  - A **ranking** (Bradley–Terry, each option starting with one imaginary win and loss), used for
+    "shortlist the top 5", "pass on the ones that never win", the "This or that" criterion on the
+    scoreboard, and which category a listing is compared under on Side by side.
+  - **Suggested weights**, learned only from picks between homes for the *same number of people*.
+    Otherwise sharing divides cost and space alike, so no model can tell which mattered (they
+    correlate about −0.99). Categories with the same roommate count cost the same each, so what
+    matters is the number of people, not the category.
+    The fit is a non-negative L1 logistic regression, which credits the fewest criteria that explain
+    the picks; a weight is suggested only if it stays clearly positive when homes are resampled
+    (a bootstrap over homes, since with few homes their quirks look like preferences). The rest are
+    shown as "no clear sign yet" and left alone. Nothing is applied without pressing "Use them".
+  - **What a category is worth**, from the same home shown both ways, read straight off the picks:
+    "you chose Alone all 3 times, even at $925 a month more each". No model: an earlier version
+    estimated a dollar value from category terms and got the sign wrong on simulated data.
+  - Pairs alternate: two between homes for the same number of people, one between different numbers.
+    Every sixth asks about one home for two different numbers of people, shown as one card with both
+    ways in it. Otherwise a home is never paired with itself, and the same home under two categories
+    for the same number of people is never shown as two options. The ranking names each home once.
+    Travel minutes are asked for only for the two shown, since the page loads once per pick.
 
 ## 9. Hosting
 

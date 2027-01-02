@@ -38,7 +38,7 @@ public sealed class WebTests : IDisposable
 
         var home = await client.GetStringAsync("/rentals/");
         Assert.Contains("Loft", home);
-        Assert.Contains("$1,500 per person", home);
+        Assert.Contains("$1,500<span class=\"per\"> per person</span>", home);
         Assert.Contains("href=\"https://example.com/x\"", home);
     }
 

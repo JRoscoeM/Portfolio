@@ -1,0 +1,135 @@
+@page
+@using Rentals.Core
+@model SettingsModel
+@{
+    ViewData["Title"] = "Settings";
+    var rows = Model.Places.Cast<Place?>().ToList();
+    if (rows.Count < SettingsModel.MostPlaces) rows.Add(null);  // a blank row to add one
+}
+
+<div class="page-head">
+    <div>
+        <h1>Settings</h1>
+        <p class="muted">These apply to every category@(Model.IsOwner ? "" : $", and to everyone sharing {Model.OwnerName ?? "this"}'s move").</p>
+    </div>
+</div>
+
+<form method="post" class="stack">
+    <section class="panel">
+        <h2>Deal breakers</h2>
+        <p class="muted small">A listing that says no is ruled out. One that doesn't say is marked "check".</p>
+        <div class="toggles">
+            <label class="toggle"><input type="checkbox" name="dogs" value="true" checked="@Model.Move.NeedsDogs"><span>Allows dogs</span></label>
+            <label class="toggle"><input type="checkbox" name="cats" value="true" checked="@Model.Move.NeedsCats"><span>Allows cats</span></label>
+            <label class="toggle"><input type="checkbox" name="parking" value="true" checked="@Model.Move.NeedsParking"><span>Parking</span></label>
+            <label class="toggle"><input type="checkbox" name="laundry" value="true" checked="@Model.Move.NeedsLaundry"><span>In-unit laundry</span></label>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Costs</h2>
+        <div class="form-grid">
+            <label>Utilities for the whole home, $ a month
+                <input type="number" name="utilities" min="0" max="10000" value="@Model.Move.Utilities">
+                <span class="hint">Added to rent unless a listing includes them, then split between everyone living there.
+                    Parking fees count when parking is a deal breaker; pet rent counts when dogs or cats are.</span></label>
+        </div>
+    </section>
+
+    <section class="panel" id="places">
+        <h2>Places that matter</h2>
+        <p class="muted small">Work, a partner's work, school, the gym. The first is the main one: categories' distance
+           limits use it. Importance sets how much each commute counts when comparing.</p>
+        <div class="places">
+            <div class="place-row place-head" aria-hidden="true">
+                <span>Name</span><span>Address</span><span>Getting there by</span><span>Importance</span><span></span>
+            </div>
+            @for (var i = 0; i < rows.Count; i++)
+            {
+                var place = rows[i];
+                <div class="place-row">
+                    <input type="hidden" name="places[@i].Id" value="@(place?.Id ?? 0)">
+                    <label><span class="sr-only">Name</span>
+                        <input name="places[@i].Label" value="@place?.Label" maxlength="40" placeholder="@(i == 0 ? "Work" : "Gym")"></label>
+                    <label><span class="sr-only">Address</span>
+                        <input name="places[@i].Address" value="@place?.Address" maxlength="300" autocomplete="street-address" placeholder="@(place is null ? "Add a place: its address" : "")"></label>
+                    <label><span class="sr-only">Getting there by</span>
+                        <select name="places[@i].Mode">
+                            @foreach (var mode in Enum.GetValues<TravelMode>())
+                            {
+                                <option value="@mode" selected="@(mode == (place?.Mode ?? TravelMode.Drive))">@mode</option>
+                            }
+                        </select></label>
+                    <label><span class="sr-only">Importance</span>
+                        <input type="range" name="places[@i].Importance" min="0" max="10" value="@(place?.Importance ?? 5)" aria-label="Importance"></label>
+                    @if (place is not null)
+                    {
+                        <label class="remove"><input type="checkbox" name="places[@i].Remove" value="true"> Remove</label>
+                    }
+                    else { <span></span> }
+                    @if (place is not null && Rentals.Web.Maps.Commutes.NotFound(place))
+                    {
+                        <p class="check small place-note">This address couldn't be found on the map. Try adding the city and state.</p>
+                    }
+                </div>
+            }
+        </div>
+        <p class="muted small">Transit times are for a weekday morning.</p>
+        <label class="toggle">
+            <input type="checkbox" name="commuteTimes" value="true" checked="@Model.Move.CommuteTimes">
+            <span>Show commute times on every visit</span>
+        </label>
+        <p class="muted small">Without this, you see straight-line miles, and minutes only for categories with a longest commute.</p>
+    </section>
+
+    <section class="panel">
+        <h2>Tour checklist</h2>
+        <p class="muted small">What to look at on each tour, one item a line. Leave it blank for the standard list.</p>
+        <textarea name="checklist" rows="6" maxlength="3000" placeholder="@string.Join("\n", Tour.DefaultItems)">@Model.Move.Checklist</textarea>
+    </section>
+
+    <div class="actions-row">
+        <button>Save</button>
+        <a class="button quiet" asp-page="/Index">Cancel</a>
+    </div>
+</form>
+
+<section class="panel sharing" id="sharing">
+    <h2>Sharing with roommates</h2>
+    @if (Model.Problem is not null) { <p class="check">@Model.Problem</p> }
+    @if (!Model.IsOwner)
+    {
+        <p>You're sharing <strong>@(Model.OwnerName ?? "a roommate")</strong>'s move. Everyone sees the same listings, categories and notes, and votes on listings.</p>
+        <form method="post" asp-page-handler="Leave"><button class="quiet small">Leave this move</button></form>
+    }
+    else
+    {
+        @if (Model.Invitation is not null)
+        {
+            <form method="post" asp-page-handler="Join" class="notice saved-notice">
+                <span>You've been invited to share someone else's move. Joining shows their listings instead of yours; yours are kept.</span>
+                <button class="small">Join their move</button>
+            </form>
+        }
+        <p class="muted small">Invite roommates by the email address of their Google account. They sign in here and see
+           this move: listings, categories, notes and progress. Everyone can vote on listings.</p>
+        @if (Model.Members.Any(m => !m.IsOwner))
+        {
+            <ul class="members">
+                @foreach (var member in Model.Members.Where(m => !m.IsOwner))
+                {
+                    <li>
+                        <span><strong>@member.Name</strong> <span class="muted small">@member.Email</span></span>
+                        <span class="chip @(member.UserId is null ? "unknown" : "yes")">@(member.UserId is null ? "invited" : "joined")</span>
+                        <form method="post" asp-page-handler="RemoveMember" asp-route-id="@member.Id"><button class="danger small">Remove</button></form>
+                    </li>
+                }
+            </ul>
+        }
+        <form method="post" asp-page-handler="Invite" class="invite">
+            <label class="field">Roommate's email
+                <input type="email" name="email" required maxlength="254" placeholder="sam@gmail.com" autocomplete="off"></label>
+            <button>Invite</button>
+        </form>
+    }
+</section>

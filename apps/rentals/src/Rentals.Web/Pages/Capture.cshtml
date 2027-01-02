@@ -1,19 +1,20 @@
 @page
 @model CaptureModel
 @{ ViewData["Title"] = "Save a listing"; }
-<h1>Save this listing?</h1>
-<p id="nothing" class="panel">There's nothing to save. Use the save button while viewing a listing.</p>
-<form method="post" id="capture" class="panel fields" hidden>
+<div class="page-head"><div><h1>Save this listing?</h1></div></div>
+<p id="nothing" class="panel narrow">There's nothing to save. Use the save button while viewing a listing.</p>
+<form method="post" id="capture" class="panel narrow capture" hidden>
+    <div class="capture-photo" id="capture-photo" hidden></div>
     <p><strong id="capture-title"></strong></p>
-    <p class="muted" id="capture-url"></p>
+    <p class="muted small" id="capture-url"></p>
     <input type="hidden" name="payload" id="payload">
     @if (User.Identity?.IsAuthenticated == true)
     {
-        <button autofocus>Save</button>
+        <div class="actions-row"><button autofocus>Save</button></div>
     }
     else
     {
-        <p><a asp-page="/Login" asp-route-returnUrl="@Url.Page("/Capture")">Sign in</a> to save it.</p>
+        <p><a class="button" asp-page="/Login" asp-route-returnUrl="@Url.Page("/Capture")">Sign in to save it</a></p>
     }
 </form>
 <script src="~/capture.js" asp-append-version="true"></script>

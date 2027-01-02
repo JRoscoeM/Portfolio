@@ -6,6 +6,7 @@
     return {
         url: location.href,
         title: meta("og:title") || document.title,
+        image: meta("og:image"),
         // Selecting part of the page first narrows what is read to that part.
         text: (selected || [meta("og:description"), document.body.innerText].join("\n")).slice(0, 8000),
         data: selected ? [] : [...document.querySelectorAll('script[type="application/ld+json"]')]

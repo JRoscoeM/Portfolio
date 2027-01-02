@@ -1,0 +1,13 @@
+@using Rentals.Core
+@model Listing
+@* The photo is loaded by the browser straight from the listing site; the server never fetches it.
+   A drawn house stands behind it, so a missing or blocked photo still looks intended. *@
+<span class="photo-fallback" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5.5h4V20"/>
+    </svg>
+</span>
+@if (Model.ImageUrl is not null)
+{
+    <img src="@Model.ImageUrl" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">
+}

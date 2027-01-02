@@ -5,29 +5,66 @@
     ViewData["Title"] = existing ? Model.Category.Name : "New category";
 }
 
-<h1>@(existing ? "Edit category" : "New category")</h1>
-<p class="muted">Leave anything blank that doesn't matter for this version of your move.</p>
+<p class="crumb"><a asp-page="/Index">← Your move</a></p>
+<div class="page-head">
+    <div>
+        <h1>@(existing ? "Edit category" : "New category")</h1>
+        <p class="muted">A category is one version of your move. Leave anything blank that doesn't matter for it.</p>
+    </div>
+</div>
 
-<form method="post" class="panel fields">
-    <div asp-validation-summary="All"></div>
+<form method="post" class="stack">
+    <div asp-validation-summary="All" class="check"></div>
     @if (Model.Problem is not null) { <p class="check">@Model.Problem</p> }
-    <label>Name <input asp-for="Category.Name" placeholder="Near work, 1 roommate" maxlength="80" required></label>
-    <label>Roommates <input asp-for="Category.Roommates" min="0" max="6"></label>
-    <label>Lowest cost per person, $ a month <input asp-for="Category.MinPerPerson" min="0"></label>
-    <label>Highest cost per person, $ a month <input asp-for="Category.MaxPerPerson" min="0"></label>
-    <label>Fewest bedrooms <input asp-for="Category.MinBeds" type="number" min="0" step="1"></label>
-    <label>Fewest bathrooms <input asp-for="Category.MinBaths" type="number" min="0" step="0.5"></label>
-    <label>Fewest square feet <input asp-for="Category.MinSquareFeet" min="0"></label>
-    <label>Neighborhoods, cities or ZIP codes <input asp-for="Category.Areas" placeholder="Sugar House, 84105"></label>
-    <label>Farthest from work, miles in a straight line <input asp-for="Category.MaxMiles" type="number" min="0" step="0.5"></label>
-    <label>Longest commute, minutes <input asp-for="Category.MaxMinutes" min="0"></label>
-    <button>Save category</button>
+
+    <section class="panel">
+        <h2>Who</h2>
+        <div class="form-grid">
+            <label class="wide">Name <input asp-for="Category.Name" placeholder="Near work, 1 roommate" maxlength="80" required></label>
+            <label>Roommates <input asp-for="Category.Roommates" min="0" max="6">
+                <span class="hint">Rent and utilities are split, and everyone gets a bedroom.</span></label>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Budget per person</h2>
+        <div class="form-grid">
+            <label>Lowest, $ a month <input asp-for="Category.MinPerPerson" min="0"></label>
+            <label>Highest, $ a month <input asp-for="Category.MaxPerPerson" min="0"></label>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Space</h2>
+        <div class="form-grid three">
+            <label>Fewest bedrooms <input asp-for="Category.MinBeds" type="number" min="0" step="1"></label>
+            <label>Fewest bathrooms <input asp-for="Category.MinBaths" type="number" min="0" step="0.5"></label>
+            <label>Fewest square feet <input asp-for="Category.MinSquareFeet" min="0"></label>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Location</h2>
+        <div class="form-grid">
+            <label class="wide">Neighborhoods, cities or ZIP codes <input asp-for="Category.Areas" placeholder="Sugar House, 84105">
+                <span class="hint">Separate with commas. A listing's address must mention one.</span></label>
+            <label>Farthest from @Model.MainPlace, miles <input asp-for="Category.MaxMiles" type="number" min="0" step="0.5">
+                <span class="hint">In a straight line. Your main place is the first one in <a asp-page="/Settings" asp-fragment="places">Settings</a>.</span></label>
+            <label>Longest trip to @Model.MainPlace, minutes <input asp-for="Category.MaxMinutes" min="0">
+                <span class="hint">Asks Google Maps for travel times on every visit.</span></label>
+        </div>
+    </section>
+
+    <div class="actions-row">
+        <button>Save category</button>
+        <a class="button quiet" asp-page="/Index">Cancel</a>
+    </div>
 </form>
 
 @if (existing)
 {
-    <div class="row">
-        <form method="post" asp-page-handler="Copy"><button class="quiet">Copy with one more roommate</button></form>
-        <form method="post" asp-page-handler="Remove"><button class="quiet">Delete category</button></form>
+    <div class="actions-row danger-zone">
+        <form method="post" asp-page-handler="Copy"><button class="quiet small">Copy with one more roommate</button></form>
+        <form method="post" asp-page-handler="Remove"><button class="danger small">Delete category</button></form>
     </div>
 }

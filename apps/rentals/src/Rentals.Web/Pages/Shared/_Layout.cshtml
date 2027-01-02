@@ -9,23 +9,37 @@
     <link rel="stylesheet" href="~/site.css" asp-append-version="true">
     <link rel="icon" href="~/icon.svg">
     <link rel="manifest" href="~/manifest.webmanifest">
+    <script src="~/quick.js" asp-append-version="true" defer></script>
 </head>
+@inject IConfiguration Config
+@{
+    var page = ViewContext.RouteData.Values["page"]?.ToString();
+    string Current(params string[] pages) => pages.Contains(page) ? "page" : "false";
+}
 <body>
-    <header>
-        <a class="brand" asp-page="/Index">Rentals</a>
-        <nav>
-            <a asp-page="/Index">Your move</a>
-            <a asp-page="/Add">Add</a>
-            <a asp-page="/Tools">Save button</a>
-            @if (User.Identity?.IsAuthenticated != true)
-            {
-                <a href="/">← Portfolio</a>
-            }
-            else if (User.Identity.AuthenticationType != "Development")
-            {
-                <form method="post" asp-page="/Login" asp-page-handler="SignOut"><button class="quiet">Sign out</button></form>
-            }
-        </nav>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" asp-page="/Index"><img src="~/icon.svg" alt="" width="24" height="24"> Rentals</a>
+            <nav>
+                <a asp-page="/Index" aria-current="@Current("/Index", "/Listing", "/Category")">Listings</a>
+                <a asp-page="/Compare" aria-current="@Current("/Compare", "/Pick")">Compare</a>
+                <a asp-page="/Progress" aria-current="@Current("/Progress", "/Tour")">Progress</a>
+                @if (MapModel.Available(Config))
+                {
+                    <a asp-page="/Map" aria-current="@Current("/Map")">Map</a>
+                }
+                <a asp-page="/Add" aria-current="@Current("/Add", "/Tools")">Add</a>
+                <a asp-page="/Settings" aria-current="@Current("/Settings")">Settings</a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a href="/">← Portfolio</a>
+                }
+                else if (User.Identity.AuthenticationType != "Development")
+                {
+                    <form method="post" asp-page="/Login" asp-page-handler="SignOut"><button class="link">Sign out</button></form>
+                }
+            </nav>
+        </div>
     </header>
     <main>@RenderBody()</main>
 </body>

@@ -1,0 +1,38 @@
+@page
+@using Rentals.Core
+@model MapModel
+@{ ViewData["Title"] = "Map"; }
+
+<div class="page-head">
+    <div>
+        <h1>Map</h1>
+        <p class="muted">@Model.Placed listing@(Model.Placed == 1 ? "" : "s") on the map, colored by progress.</p>
+    </div>
+    <label class="toggle"><input type="checkbox" id="show-passed"><span>Show passed</span></label>
+</div>
+
+<div class="map-layout">
+    <div id="map" class="map" role="region" aria-label="Map of listings and places"></div>
+    <aside class="panel map-legend">
+        <h2>Key</h2>
+        <ul class="legend-list">
+            <li><i class="pin place"></i> Your places</li>
+            @foreach (var status in Enum.GetValues<Status>())
+            {
+                <li><i class="pin status-@status.ToString().ToLowerInvariant()"></i> @Statuses.Name(status)</li>
+            }
+        </ul>
+        @if (Model.Unplaced.Count > 0)
+        {
+            <h2>Not on the map</h2>
+            <p class="muted small">No address, or it couldn't be found.</p>
+            <ul class="plain">
+                @foreach (var listing in Model.Unplaced) { <li><a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a></li> }
+            </ul>
+        }
+    </aside>
+</div>
+
+<script type="application/json" id="map-data">@Html.Raw(Model.Json)</script>
+<script src="~/map.js" asp-append-version="true" data-map-id="@Model.MapId" id="map-script"></script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=@Uri.EscapeDataString(Model.BrowserKey)&loading=async&libraries=marker&callback=initMap"></script>

@@ -16,7 +16,7 @@ partial class RentalsDbModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222030906_Initial";
+    public override string LastMigrationId => "20270102005340_ThisOrThatPicks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -61,6 +61,12 @@ partial class RentalsDbModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<int?>("ApplicationFee")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly?>("AvailableOn")
+                    .HasColumnType("date");
+
                 b.Property<double?>("Baths")
                     .HasColumnType("double precision");
 
@@ -70,13 +76,22 @@ partial class RentalsDbModelSnapshot : ModelSnapshot
                 b.Property<int>("Cats")
                     .HasColumnType("integer");
 
+                b.Property<int?>("Deposit")
+                    .HasColumnType("integer");
+
                 b.Property<int>("Dogs")
                     .HasColumnType("integer");
+
+                b.Property<string>("ImageUrl")
+                    .HasColumnType("text");
 
                 b.Property<double?>("Latitude")
                     .HasColumnType("double precision");
 
                 b.Property<int>("Laundry")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("LeaseMonths")
                     .HasColumnType("integer");
 
                 b.Property<DateTime?>("LocatedUtc")
@@ -85,7 +100,20 @@ partial class RentalsDbModelSnapshot : ModelSnapshot
                 b.Property<double?>("Longitude")
                     .HasColumnType("double precision");
 
+                b.Property<int?>("MonthlyFees")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Notes")
+                    .IsRequired()
+                    .HasColumnType("text");
+
                 b.Property<int>("Parking")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("ParkingFee")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("PetRent")
                     .HasColumnType("integer");
 
                 b.Property<int?>("Rent")
@@ -94,9 +122,22 @@ partial class RentalsDbModelSnapshot : ModelSnapshot
                 b.Property<int?>("SquareFeet")
                     .HasColumnType("integer");
 
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("StatusUtc")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<string>("TourAnswers")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("TourAt")
+                    .HasColumnType("timestamp without time zone");
 
                 b.Property<string>("Url")
                     .HasColumnType("text");
@@ -105,6 +146,9 @@ partial class RentalsDbModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<bool>("UtilitiesIncluded")
+                    .HasColumnType("boolean");
+
                 b.HasKey("Id");
 
                 b.HasIndex("UserId");
@@ -112,10 +156,57 @@ partial class RentalsDbModelSnapshot : ModelSnapshot
                 b.ToTable("Listings");
             });
 
+        modelBuilder.Entity("Rentals.Core.Member", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("AddedUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<bool>("IsOwner")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("MoveId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("UserId")
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Email");
+
+                b.HasIndex("MoveId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Members");
+            });
+
         modelBuilder.Entity("Rentals.Core.Move", b =>
             {
                 b.Property<string>("UserId")
                     .HasColumnType("text");
+
+                b.Property<string>("Checklist")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<bool>("CommuteTimes")
+                    .HasColumnType("boolean");
 
                 b.Property<bool>("NeedsCats")
                     .HasColumnType("boolean");
@@ -129,28 +220,110 @@ partial class RentalsDbModelSnapshot : ModelSnapshot
                 b.Property<bool>("NeedsParking")
                     .HasColumnType("boolean");
 
-                b.Property<int>("TravelMode")
-                    .HasColumnType("integer");
-
                 b.Property<int>("Utilities")
                     .HasColumnType("integer");
 
-                b.Property<string>("WorkAddress")
+                b.Property<string>("Weights")
                     .IsRequired()
                     .HasColumnType("text");
-
-                b.Property<double?>("WorkLatitude")
-                    .HasColumnType("double precision");
-
-                b.Property<DateTime?>("WorkLocatedUtc")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<double?>("WorkLongitude")
-                    .HasColumnType("double precision");
 
                 b.HasKey("UserId");
 
                 b.ToTable("Moves");
+            });
+
+        modelBuilder.Entity("Rentals.Core.Pick", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("AddedUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("ChooserId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("LoserId")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("LoserScenarioId")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("Tie")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("WinnerId")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("WinnerScenarioId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("LoserId");
+
+                b.HasIndex("LoserScenarioId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("WinnerId");
+
+                b.HasIndex("WinnerScenarioId");
+
+                b.ToTable("Picks");
+            });
+
+        modelBuilder.Entity("Rentals.Core.Place", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("Importance")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Label")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<double?>("Latitude")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTime?>("LocatedUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<double?>("Longitude")
+                    .HasColumnType("double precision");
+
+                b.Property<int>("Mode")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Places");
             });
 
         modelBuilder.Entity("Rentals.Core.Scenario", b =>
@@ -202,6 +375,66 @@ partial class RentalsDbModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId");
 
                 b.ToTable("Scenarios");
+            });
+
+        modelBuilder.Entity("Rentals.Core.Vote", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("ListingId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<int>("Value")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ListingId", "UserId")
+                    .IsUnique();
+
+                b.ToTable("Votes");
+            });
+
+        modelBuilder.Entity("Rentals.Core.Pick", b =>
+            {
+                b.HasOne("Rentals.Core.Listing", null)
+                    .WithMany()
+                    .HasForeignKey("LoserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Rentals.Core.Scenario", null)
+                    .WithMany()
+                    .HasForeignKey("LoserScenarioId")
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasOne("Rentals.Core.Listing", null)
+                    .WithMany()
+                    .HasForeignKey("WinnerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Rentals.Core.Scenario", null)
+                    .WithMany()
+                    .HasForeignKey("WinnerScenarioId")
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+        modelBuilder.Entity("Rentals.Core.Vote", b =>
+            {
+                b.HasOne("Rentals.Core.Listing", null)
+                    .WithMany()
+                    .HasForeignKey("ListingId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 #pragma warning restore 612, 618
     }

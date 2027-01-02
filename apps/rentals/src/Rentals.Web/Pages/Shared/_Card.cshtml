@@ -1,27 +1,54 @@
 @using Rentals.Core
 @using Rentals.Web.Pages
-@model ProsAndCons
-@{ var listing = Model.Result.Listing; }
-<article class="panel card">
-    <h3><a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a></h3>
-    <p class="facts">
-        @(Model.Result.PerPerson is int cost ? $"${cost:N0} per person" : "Rent unknown")
-        · @(listing.Beds is double beds ? beds == 0 ? "studio" : $"{beds:0.#} bd" : "? bd")
-        · @(listing.Baths is double baths ? $"{baths:0.#} ba" : "? ba")
-        · @(listing.SquareFeet is int size ? $"{size:N0} sq ft" : "? sq ft")
-    </p>
-    @if (Model.Result.Commute is { } commute)
-    {
-        <p class="facts">@($"{commute.Miles:0.#} mi from work")@(commute.Minutes is int minutes ? $" · {minutes} min" : "") <span class="muted" translate="no">· Google Maps</span></p>
-    }
-    @if (Model.Result.Verdict == Verdict.NeedsChecking)
-    {
-        <p class="check">Check: @string.Join(", ", Model.Result.Reasons)</p>
-    }
-    <ul class="pros">@foreach (var pro in Model.Pros) { <li>@pro</li> }</ul>
-    <ul class="cons">@foreach (var con in Model.Cons) { <li>@con</li> }</ul>
-    @if (listing.Url is not null)
-    {
-        <a href="@listing.Url" target="_blank" rel="noopener noreferrer">Original post ↗</a>
-    }
+@model CardView
+@{
+    var result = Model.Item.Result;
+    var listing = result.Listing;
+    var checking = result.Verdict == Verdict.NeedsChecking;
+    var shortlisted = Statuses.Shortlisted(listing.Status);
+}
+<article class="card">
+    <a class="card-photo @(listing.ImageUrl is null ? "no-photo" : "")" asp-page="/Listing" asp-route-id="@listing.Id" tabindex="-1" aria-hidden="true">
+        <partial name="_Photo" model="listing" />
+        @if (checking) { <span class="badge check-badge">Check</span> }
+        @if (listing.Status != Status.New) { <span class="badge status-badge status-@listing.Status.ToString().ToLowerInvariant()">@Statuses.Name(listing.Status)</span> }
+    </a>
+    <div class="card-body">
+        <p class="price">@(result.PerPerson is int cost ? $"${cost:N0}" : "Rent unknown")@if (result.PerPerson is not null) {<span class="per"> per person</span>}</p>
+        <h3><a asp-page="/Listing" asp-route-id="@listing.Id">@listing.Title</a></h3>
+        <p class="facts">
+            @(listing.Beds is double beds ? beds == 0 ? "Studio" : $"{beds:0.#} bd" : "? bd")
+            · @(listing.Baths is double baths ? $"{baths:0.#} ba" : "? ba")
+            · @(listing.SquareFeet is int size ? $"{size:N0} sq ft" : "? sq ft")
+        </p>
+        <partial name="_Trips" model="result.Trips" />
+        <partial name="_Features" model="listing" />
+        @if (checking)
+        {
+            <p class="check small">Check: @string.Join(", ", result.Reasons)</p>
+        }
+        @if (Model.Item.Pros.Count + Model.Item.Cons.Count > 0)
+        {
+            <ul class="procon">
+                @foreach (var pro in Model.Item.Pros) { <li class="pro">@pro</li> }
+                @foreach (var con in Model.Item.Cons) { <li class="con">@con</li> }
+            </ul>
+        }
+        <div class="card-actions">
+            @* Past "shortlisted", progress is changed on the listing or progress page, so a click here can't undo a tour. *@
+            @if (listing.Status is Status.New or Status.Shortlisted)
+            {
+                <form method="post" asp-page="/Listing" asp-page-handler="Status" asp-route-id="@listing.Id" data-quick>
+                    <input type="hidden" name="back" value="@Model.Back">
+                    <input type="hidden" name="status" value="@(shortlisted ? Status.New : Status.Shortlisted)">
+                    <button class="quiet small @(shortlisted ? "on" : "")" aria-pressed="@(shortlisted ? "true" : "false")">@(shortlisted ? "★ Shortlisted" : "☆ Shortlist")</button>
+                </form>
+            }
+            @if (Model.Votes.Shared) { <partial name="_Votes" model="(listing.Id, Model.Votes, Model.Back)" /> }
+            @if (listing.Url is not null)
+            {
+                <a class="card-link" href="@listing.Url" target="_blank" rel="noopener noreferrer">Original ↗</a>
+            }
+        </div>
+    </div>
 </article>

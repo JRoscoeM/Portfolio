@@ -2,36 +2,184 @@
 @using Rentals.Core
 @model ListingModel
 @{
-    ViewData["Title"] = Model.Listing.Title;
+    var listing = Model.Listing;
+    var move = Model.Move;
+    ViewData["Title"] = listing.Title;
     var answers = Html.GetEnumSelectList<Answer>();
+    var justSaved = Request.Query.ContainsKey("saved");
+    var monthly = Costs.Monthly(listing, move);
+    var tour = Tour.Score(listing);
+    var tourAnswers = Tour.Answers(listing);
 }
 
-@if (Request.Query.ContainsKey("saved"))
+@if (justSaved)
 {
-    <form method="post" asp-page-handler="Remove" class="notice row">
-        <span>Saved. Fill in anything it missed, or leave it.</span>
-        <button class="quiet">Undo</button>
+    <form method="post" asp-page-handler="Remove" class="notice saved-notice">
+        <span><strong>Saved.</strong> Check what was filled in below, and fix anything it missed.</span>
+        <button class="quiet small">Undo</button>
     </form>
 }
-<h1>@Model.Listing.Title</h1>
-@if (Model.Listing.Url is not null)
-{
-    <p><a href="@Model.Listing.Url" target="_blank" rel="noopener noreferrer">Original post ↗</a></p>
-}
 
-<form method="post" class="panel fields">
-    <div asp-validation-summary="All"></div>
-    <label>Title <input asp-for="Listing.Title"></label>
-    <label>Link <input asp-for="Listing.Url"></label>
-    <label>Address <input asp-for="Listing.Address"></label>
-    <label>Monthly rent $<input asp-for="Listing.Rent"></label>
-    <label>Bedrooms <input asp-for="Listing.Beds"></label>
-    <label>Bathrooms <input asp-for="Listing.Baths"></label>
-    <label>Square feet <input asp-for="Listing.SquareFeet"></label>
-    <label>Dogs <select asp-for="Listing.Dogs" asp-items="answers"></select></label>
-    <label>Cats <select asp-for="Listing.Cats" asp-items="answers"></select></label>
-    <label>Parking <select asp-for="Listing.Parking" asp-items="answers"></select></label>
-    <label>In-unit laundry <select asp-for="Listing.Laundry" asp-items="answers"></select></label>
-    <button>Save changes</button>
+<p class="crumb"><a asp-page="/Index">← Your move</a></p>
+
+<section class="listing-hero">
+    <div class="hero-photo @(listing.ImageUrl is null ? "no-photo" : "")"><partial name="_Photo" model="listing" /></div>
+    <div class="hero-info">
+        <span class="status status-@listing.Status.ToString().ToLowerInvariant()">@Statuses.Name(listing.Status)</span>
+        <h1>@listing.Title</h1>
+        @if (listing.Address.Length > 0 && listing.Address != listing.Title)
+        {
+            <p class="muted">@listing.Address</p>
+        }
+        <p class="price big">@(listing.Rent is int rent ? $"${rent:N0}" : "Rent unknown")@if (listing.Rent is not null) {<span class="per"> rent a month</span>}</p>
+        @if (monthly is int all && all != listing.Rent)
+        {
+            <p class="facts">@($"${all:N0}") a month all in, with fees@(listing.UtilitiesIncluded ? "" : " and utilities")</p>
+        }
+        <p class="facts">
+            @(listing.Beds is double beds ? beds == 0 ? "Studio" : $"{beds:0.#} bedroom{(beds == 1 ? "" : "s")}" : "? bedrooms")
+            · @(listing.Baths is double baths ? $"{baths:0.#} bathroom{(baths == 1 ? "" : "s")}" : "? bathrooms")
+            · @(listing.SquareFeet is int size ? $"{size:N0} sq ft" : "? sq ft")
+            @if (listing.AvailableOn is DateOnly available) { <text>· available @available.ToString("MMM d")</text> }
+            @if (listing.LeaseMonths is int lease) { <text>· @lease-month lease</text> }
+        </p>
+        <partial name="_Features" model="listing" />
+        <partial name="_Trips" model="Model.Trips" />
+        @if (Model.Trips.Count == 0 && Rentals.Web.Maps.Commutes.NotFound(listing))
+        {
+            <p class="check small">This address couldn't be found on the map. Add the city and state below.</p>
+        }
+        else if (Model.Trips.Count == 0 && listing.Address.Length == 0)
+        {
+            <p class="muted small">Add an address below to see how far it is from your places.</p>
+        }
+        <div class="actions-row hero-actions">
+            @if (listing.Url is not null)
+            {
+                <a class="button" href="@listing.Url" target="_blank" rel="noopener noreferrer">Original post ↗</a>
+            }
+            <a class="button quiet" asp-page="/Tour" asp-route-id="@listing.Id">Tour checklist</a>
+            @if (Model.Votes.Shared) { <partial name="_Votes" model="(listing.Id, Model.Votes, Model.Back)" /> }
+        </div>
+        @if (Model.Votes.Shared && Model.Votes.For(listing.Id).Any())
+        {
+            <p class="muted small">@string.Join(" · ", Model.Votes.For(listing.Id).Select(v => $"{v.Name} {(v.Value > 0 ? "👍" : "👎")}"))</p>
+        }
+        <p class="muted small">Added @listing.AddedUtc.ToString("MMMM d, yyyy")@(listing.StatusUtc is DateTime changed ? $" · {Statuses.Name(listing.Status).ToLowerInvariant()} {changed:MMMM d}" : "")</p>
+    </div>
+</section>
+
+<div class="listing-columns">
+    <section class="panel">
+        <h2>Progress</h2>
+        <form method="post" asp-page-handler="Progress" class="stack">
+            <div class="form-grid">
+                <label>Status
+                    <select name="status">
+                        @foreach (var status in Enum.GetValues<Status>())
+                        {
+                            <option value="@status" selected="@(status == listing.Status)">@Statuses.Name(status)</option>
+                        }
+                    </select></label>
+                <label>Tour
+                    <input type="datetime-local" name="tourAt" value="@listing.TourAt?.ToString("yyyy-MM-ddTHH:mm")"></label>
+                <label class="wide">Notes
+                    <textarea name="notes" rows="4" maxlength="4000" placeholder="Who you spoke to, what they said, questions to ask…">@listing.Notes</textarea></label>
+            </div>
+            <div class="actions-row"><button>Save progress</button></div>
+        </form>
+        @if (tour is not null)
+        {
+            <div class="tour-summary">
+                <span class="eyebrow">Tour</span>
+                <p><strong>@tourAnswers.Values.Count(v => v == "good") good</strong> · @tourAnswers.Values.Count(v => v == "ok") okay · @tourAnswers.Values.Count(v => v == "bad") bad
+                    · <a asp-page="/Tour" asp-route-id="@listing.Id">See the checklist</a></p>
+                <ul class="chips">
+                    @foreach (var bad in tourAnswers.Where(a => a.Value == "bad"))
+                    {
+                        <li class="chip no">✕ @bad.Key</li>
+                    }
+                </ul>
+            </div>
+        }
+    </section>
+
+    <section class="panel">
+        <h2>Cost</h2>
+        @if (monthly is null)
+        {
+            <p class="muted">Add the rent below to see what it really costs.</p>
+        }
+        else
+        {
+            <table class="costs">
+                <tr><th>Rent</th><td class="num">@($"${listing.Rent:N0}")</td></tr>
+                @if (listing.MonthlyFees is int fees) { <tr><th>Monthly fees</th><td class="num">@($"${fees:N0}")</td></tr> }
+                @if (listing.ParkingFee is int parking) { <tr><th>Parking @(move.NeedsParking ? "" : "(not counted: parking isn't a deal breaker)")</th><td class="num">@($"${parking:N0}")</td></tr> }
+                @if (listing.PetRent is int pet) { <tr><th>Pet rent @(move.HasPets ? "" : "(not counted: no pets)")</th><td class="num">@($"${pet:N0}")</td></tr> }
+                <tr><th>Utilities, whole home</th><td class="num">@(listing.UtilitiesIncluded ? "included" : move.Utilities > 0 ? $"${move.Utilities:N0}" : "not set")</td></tr>
+                <tr class="total"><th>A month, all in</th><td class="num">@($"${monthly:N0}")</td></tr>
+                <tr><th>Deposit</th><td class="num">@(listing.Deposit is int deposit ? $"${deposit:N0}" : "unknown")</td></tr>
+                <tr><th>Application fee, each</th><td class="num">@(listing.ApplicationFee is int app ? $"${app:N0}" : "unknown")</td></tr>
+            </table>
+            @if (Model.Fits.Count > 0)
+            {
+                <table class="costs per-category">
+                    <thead><tr><th>Category</th><th class="num">A month each</th><th class="num">To move in, each</th></tr></thead>
+                    <tbody>
+                        @foreach (var (scenario, result) in Model.Fits)
+                        {
+                            <tr class="@(result.Verdict == Verdict.Excluded ? "muted" : "")">
+                                <td>@scenario.Name @if (result.Verdict == Verdict.Excluded) { <span class="small">(doesn't fit)</span> }</td>
+                                <td class="num">@(result.PerPerson is int each ? $"${each:N0}" : "—")</td>
+                                <td class="num">@(Costs.MoveInPerPerson(listing, move, scenario.Roommates) is int moveIn ? $"${moveIn:N0}" : "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <p class="muted small">To move in: each person's share of the first month and the deposit, plus their own application fee.</p>
+            }
+        }
+    </section>
+</div>
+
+<details class="panel edit-panel" open="@(justSaved || !ViewData.ModelState.IsValid)">
+    <summary><h2>Edit details</h2></summary>
+    <form method="post">
+        <div asp-validation-summary="All" class="check"></div>
+        <div class="form-grid">
+            <label class="wide">Title <input asp-for="Listing.Title" maxlength="200"></label>
+            <label class="wide">Address <input asp-for="Listing.Address" maxlength="300"></label>
+            <label>Monthly rent, $ <input asp-for="Listing.Rent" min="0"></label>
+            <label>Square feet <input asp-for="Listing.SquareFeet" min="0"></label>
+            <label>Bedrooms <input asp-for="Listing.Beds" type="number" min="0" step="0.5"></label>
+            <label>Bathrooms <input asp-for="Listing.Baths" type="number" min="0" step="0.5"></label>
+            <label>Dogs <select asp-for="Listing.Dogs" asp-items="answers"></select></label>
+            <label>Cats <select asp-for="Listing.Cats" asp-items="answers"></select></label>
+            <label>Parking <select asp-for="Listing.Parking" asp-items="answers"></select></label>
+            <label>In-unit laundry <select asp-for="Listing.Laundry" asp-items="answers"></select></label>
+        </div>
+        <h3 class="form-section">Costs besides rent</h3>
+        <div class="form-grid three">
+            <label>Monthly fees, $ <input asp-for="Listing.MonthlyFees" min="0"><span class="hint">Trash, amenities, admin.</span></label>
+            <label>Parking, $ a month <input asp-for="Listing.ParkingFee" min="0"></label>
+            <label>Pet rent, $ a month <input asp-for="Listing.PetRent" min="0"></label>
+            <label>Deposit, $ <input asp-for="Listing.Deposit" min="0"></label>
+            <label>Application fee, $ each <input asp-for="Listing.ApplicationFee" min="0"></label>
+            <label>Lease, months <input asp-for="Listing.LeaseMonths" min="1" max="36"></label>
+            <label>Available from <input asp-for="Listing.AvailableOn" type="date"></label>
+            <label class="toggle inline"><input asp-for="Listing.UtilitiesIncluded"><span>Utilities included</span></label>
+        </div>
+        <h3 class="form-section">Links</h3>
+        <div class="form-grid">
+            <label class="wide">Original post <input asp-for="Listing.Url" type="url"></label>
+            <label class="wide">Photo <input asp-for="Listing.ImageUrl" type="url">
+                <span class="hint">The save button fills this in. Right-click a photo on the listing and copy its address to change it.</span></label>
+        </div>
+        <div class="actions-row"><button>Save changes</button></div>
+    </form>
+</details>
+
+<form method="post" asp-page-handler="Remove" class="danger-zone">
+    <button class="danger small">Delete listing</button>
 </form>
-<form method="post" asp-page-handler="Remove"><button class="quiet">Delete listing</button></form>

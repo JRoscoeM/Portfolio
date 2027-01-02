@@ -5,7 +5,7 @@ public record ProsAndCons(Result Result, IReadOnlyList<string> Pros, IReadOnlyLi
 /// <summary>Pros and cons are computed: each listing against the median of the group it is in.</summary>
 public static class Comparison
 {
-    public static IReadOnlyList<ProsAndCons> Compare(IReadOnlyList<Result> group)
+    public static IReadOnlyList<ProsAndCons> Compare(IReadOnlyList<Result> group, string place = "work")
     {
         var cost = Median(group.Select(r => (double?)r.PerPerson));
         var size = Median(group.Select(r => (double?)r.Listing.SquareFeet));
@@ -29,26 +29,21 @@ public static class Comparison
                 (b > m ? pros : cons).Add($"{(b > m ? "more" : "fewer")} bathrooms ({b:0.#})");
             // Time says more than distance, so distance is only compared without it.
             if (result.Commute?.Minutes is int t && minutes is double mt && Math.Abs(t - mt) >= 5)
-                (t < mt ? pros : cons).Add($"{Math.Abs(t - mt):0} minutes {(t < mt ? "shorter" : "longer")} commute");
+                (t < mt ? pros : cons).Add($"{Math.Abs(t - mt):0} minutes {(t < mt ? "closer to" : "farther from")} {place}");
             else if (minutes is null && result.Commute?.Miles is double d && miles is double md && Math.Abs(d - md) >= 0.5)
-                (d < md ? pros : cons).Add($"{Math.Abs(d - md):0.#} miles {(d < md ? "closer to" : "farther from")} work");
+                (d < md ? pros : cons).Add($"{Math.Abs(d - md):0.#} miles {(d < md ? "closer to" : "farther from")} {place}");
+            // Features are compared too, but only where the group differs: "dogs: yes" on every card says nothing.
             foreach (var feature in Enum.GetValues<Feature>())
             {
-                var name = feature.ToString().ToLowerInvariant();
-                if (listing.Has(feature) == Answer.Yes) pros.Add($"{name}: yes");
-                else if (listing.Has(feature) == Answer.No) cons.Add($"{name}: no");
+                var name = Features.Name(feature);
+                var answers = group.Select(r => r.Listing.Has(feature)).Where(a => a != Answer.Unknown).Distinct().Count();
+                if (answers < 2) continue;
+                if (listing.Has(feature) == Answer.Yes) pros.Add($"has {name}, unlike some");
+                else if (listing.Has(feature) == Answer.No) cons.Add($"no {name}, unlike some");
             }
             return new ProsAndCons(result, pros, cons);
         }).ToList();
     }
-
-    /// <summary>The strongest of a scenario's listings: full matches first, then cheapest and largest.</summary>
-    public static IEnumerable<Result> Best(IEnumerable<Result> results, int count = 2) =>
-        results.Where(r => r.Verdict != Verdict.Excluded)
-            .OrderBy(r => r.Verdict)
-            .ThenBy(r => r.PerPerson ?? int.MaxValue)
-            .ThenByDescending(r => r.Listing.SquareFeet ?? 0)
-            .Take(count);
 
     private static double? Median(IEnumerable<double?> values)
     {

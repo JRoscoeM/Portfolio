@@ -12,6 +12,12 @@ Never paste a key or password into a file in this repository.
 - [ ] C. Neon database
 - [ ] D. Vercel project
 - [ ] E. Connect it to the portfolio
+- [ ] F. Map page (optional)
+- [ ] G. Roommates (optional)
+
+**Before deploying the January 2027 changes**, apply the three new migrations to Neon (part C, step 3):
+`PhotosAndCommuteSetting`, `ShortlistPlacesSharing` and `ThisOrThatPicks`. Without them every page
+fails. The second moves your work address into the new list of places; nothing else is changed or lost.
 
 ## Every secret and setting
 
@@ -20,6 +26,8 @@ Never paste a key or password into a file in this repository.
 | `Authentication:Google:ClientId` | `Authentication__Google__ClientId` | No | A |
 | `Authentication:Google:ClientSecret` | `Authentication__Google__ClientSecret` | **Yes** | A |
 | `GoogleMaps:ApiKey` | `GoogleMaps__ApiKey` | **Yes** | B |
+| `GoogleMaps:BrowserKey` | `GoogleMaps__BrowserKey` | No, but limit it (F) | F |
+| `GoogleMaps:MapId` | `GoogleMaps__MapId` | No | F (optional) |
 | `AllowedEmails` | `AllowedEmails` | Private | Your choice (see below) |
 | not needed | `DATABASE_URL` | **Yes** | C (added by connecting the database) |
 | not needed | `PublicOrigin` | No | `https://www.roscoemoedl.com` |
@@ -99,12 +107,15 @@ Used to turn addresses into coordinates (Geocoding API) and to get commute times
    dotnet user-secrets set "GoogleMaps:ApiKey" "PASTE" --project src/Rentals.Web
    ```
 
-7. Restart, enter your work address and press Save. Listings with an address show miles from work;
-   **Show commute times** adds minutes.
+7. Restart, add your places (work first) in **Settings** and press Save. Listings with an address
+   show miles to each place; the **Commute times** switch adds minutes.
 
 How the app spends: one geocoding request per new address (repeated after 30 days, the longest
-Google lets coordinates be kept), and one element per listing each time commute times are shown.
-A category with a "longest commute" shows them on every visit.
+Google lets coordinates be kept), and one route element per listing **per place** on each visit
+while commute times are on. A category with a "longest commute" asks for them on every visit too.
+Listings you've passed on aren't looked up. If Google refuses a request, the page says only that
+distances are unavailable; the reason (such as an API that isn't enabled) is in the app's log, in
+Vercel under **Logs**.
 
 ## C. Neon database
 
@@ -155,3 +166,46 @@ and to `rewrites`, with your address from D:
 
 Push, open `https://www.roscoemoedl.com/rentals/`, and sign in. Then add the save button again from
 that site's **Save button** page: the one made on your computer points at `localhost`.
+
+## F. Map page (optional)
+
+The map page shows listings and your places on a Google map. Google's terms allow its coordinates to
+be shown only on a Google map, so this uses Google's own map in the browser. The page and its link
+stay hidden until a browser key is set.
+
+A browser key is visible to anyone who opens the page, so it is a **separate key** from part B, locked
+to this site.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), same project as part B, enable
+   **Maps JavaScript API** under **APIs & Services > Library**.
+2. Under **Credentials**, create another **API key** and restrict it:
+   - **Application restrictions:** Websites. Add `https://www.roscoemoedl.com/rentals/*` and
+     `http://localhost:5100/*`.
+   - **API restrictions:** only Maps JavaScript API.
+3. Set a daily limit on **Dynamic Maps** loads in
+   [Maps quotas](https://console.cloud.google.com/project/_/google/maps-apis/quotas), for example 300
+   a day. Each visit to the map page is one load.
+4. Optional but recommended: under **Map management**, create a **Map ID** (type JavaScript, vector).
+   Without one the page uses Google's demonstration map style, meant for trying things out.
+5. Store them:
+
+   ```bash
+   dotnet user-secrets set "GoogleMaps:BrowserKey" "PASTE" --project src/Rentals.Web
+   dotnet user-secrets set "GoogleMaps:MapId" "PASTE" --project src/Rentals.Web
+   ```
+
+   In Vercel add `GoogleMaps__BrowserKey` and `GoogleMaps__MapId`, then redeploy.
+
+## G. Roommates (optional)
+
+In **Settings > Sharing with roommates**, invite a roommate by the email address of their Google
+account. They sign in at the same address and see your move: listings, categories, notes and
+progress. Everyone can vote on listings.
+
+- Someone you invite can sign in even when they aren't in `AllowedEmails`. Their visits use your
+  Google Maps quota, like yours do.
+- If the Google sign-in app's publishing status is **Testing** (part A, step 4), add them as a test
+  user too, or Google will refuse them before they reach this app.
+- Someone who has already saved listings of their own is asked before joining, and can leave again;
+  their own listings are kept.
+

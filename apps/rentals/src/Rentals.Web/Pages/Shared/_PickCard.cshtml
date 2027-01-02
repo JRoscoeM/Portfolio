@@ -1,0 +1,48 @@
+@using Rentals.Core
+@using Rentals.Web.Pages
+@model (OptionView Option, OptionView Other, IReadOnlyList<Trip> Trips, IReadOnlyList<Trip> OtherTrips, string Side)
+@{
+    var o = Model.Option;
+    var listing = o.Listing;
+    var c = o.Contender;
+    var other = Model.Other.Contender;
+    // Marks the better of the two on each line, so the difference is seen at a glance.
+    string Better(double? mine, double? theirs, bool lower) =>
+        mine is double m && theirs is double t && m != t && (lower ? m < t : m > t) ? "win" : "";
+    var main = Model.Trips.FirstOrDefault();
+    var otherMain = Model.OtherTrips.FirstOrDefault();
+    var minutes = main?.Commute.Minutes is not null && otherMain?.Commute.Minutes is not null;
+    double? Far(Trip? t) => t is null ? null : minutes ? t.Commute.Minutes : t.Commute.Miles;
+    var tour = Tour.Answers(listing);
+}
+<article class="pick-card">
+    <div class="pick-photo @(listing.ImageUrl is null ? "no-photo" : "")"><partial name="_Photo" model="listing" /></div>
+    <div class="pick-body">
+        <div class="pick-title">
+            <h2>@listing.Title</h2>
+            @if (o.Scenario is not null) { <span class="chip">@o.Scenario.Name</span> }
+            @if (listing.Status != Status.New) { <span class="status status-@listing.Status.ToString().ToLowerInvariant()">@Statuses.Name(listing.Status)</span> }
+        </div>
+        <p class="price">@(c.PerPerson is int each ? $"${each:N0}" : "Rent unknown")@if (c.PerPerson is not null) {<span class="per"> a month @(c.People > 1 ? "each" : "")</span>}</p>
+        <dl class="pick-rows">
+            <div><dt>Space @(c.People > 1 ? "each" : "")</dt>
+                <dd class="@Better(c.SpacePerPerson, other.SpacePerPerson, false)">@(c.SpacePerPerson is double sq ? $"{sq:N0} sq ft" : "unknown") <span class="muted">· @(listing.Beds is double beds ? beds == 0 ? "studio" : $"{beds:0.#} bd" : "? bd")</span></dd></div>
+            @if (main is not null)
+            {
+                <div><dt>To @main.Place.Label</dt>
+                    <dd class="@Better(Far(main), Far(otherMain), true)">@(minutes ? $"{main.Commute.Minutes} min" : $"{main.Commute.Miles:0.#} mi")</dd></div>
+            }
+            <div><dt>To move in @(c.People > 1 ? "each" : "")</dt>
+                <dd class="@Better(c.MoveIn, other.MoveIn, true)">@(c.MoveIn is int moveIn ? $"${moveIn:N0}" : "unknown")@if (listing.Deposit is null && listing.Rent is not null) { <span class="muted"> · deposit?</span> }</dd></div>
+            @if (tour.Count > 0)
+            {
+                <div><dt>Tour</dt><dd>@tour.Values.Count(v => v == "good") good · @tour.Values.Count(v => v == "bad") bad</dd></div>
+            }
+        </dl>
+        <partial name="_Features" model="listing" />
+        <button name="choice" value="@Model.Side" class="pick-button" aria-keyshortcuts="@(Model.Side == "a" ? "ArrowLeft" : "ArrowRight")">
+            I'd rather live here <kbd aria-hidden="true">@(Model.Side == "a" ? "←" : "→")</kbd>
+        </button>
+        <a class="small" asp-page="/Listing" asp-route-id="@listing.Id" target="_blank">Details ↗</a>
+    </div>
+</article>

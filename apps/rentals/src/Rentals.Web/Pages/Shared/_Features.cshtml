@@ -1,0 +1,15 @@
+@using Rentals.Core
+@model Listing
+@* Yes, no or unknown for each feature. The symbol and the words carry the meaning, not only the color. *@
+<ul class="chips" aria-label="Features">
+    @foreach (var feature in Enum.GetValues<Feature>())
+    {
+        var answer = Model.Has(feature);
+        var name = Features.Name(feature);
+        <li class="chip @(answer switch { Answer.Yes => "yes", Answer.No => "no", _ => "unknown" })"
+            title="@(answer switch { Answer.Yes => $"Has {name}", Answer.No => $"No {name}", _ => $"{name}: not mentioned" })">
+            <span aria-hidden="true">@(answer switch { Answer.Yes => "✓", Answer.No => "✕", _ => "?" })</span>
+            @(answer == Answer.No ? $"no {name}" : name)
+        </li>
+    }
+</ul>

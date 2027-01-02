@@ -12,9 +12,11 @@ public class CategoryModel(RentalsDb db) : AppPage(db)
     private const int Most = 12;
 
     public Scenario Category { get; private set; } = new();
+    /// <summary>What distance limits are measured to.</summary>
+    public string MainPlace { get; private set; } = "work";
     public string? Problem { get; private set; }
 
-    public static string Describe(Scenario s) => string.Join(", ", new[]
+    public static string Describe(Scenario s, string place = "work") => string.Join(", ", new[]
     {
         s.Roommates == 0 ? "living alone" : $"with {s.Roommates} roommate{(s.Roommates > 1 ? "s" : "")}",
         (s.MinPerPerson, s.MaxPerPerson) switch
@@ -27,15 +29,16 @@ public class CategoryModel(RentalsDb db) : AppPage(db)
         s.MinBeds is double beds ? $"{beds:0.#}+ bedrooms" : null,
         s.MinBaths is double baths ? $"{baths:0.#}+ bathrooms" : null,
         s.MinSquareFeet is int size ? $"{size:N0}+ sq ft" : null,
-        s.MaxMiles is double miles ? $"within {miles:0.#} miles of work" : null,
-        s.MaxMinutes is int minutes ? $"commute up to {minutes} min" : null,
+        s.MaxMiles is double miles ? $"within {miles:0.#} miles of {place}" : null,
+        s.MaxMinutes is int minutes ? $"up to {minutes} min to {place}" : null,
         s.Areas.Length > 0 ? $"in {s.Areas}" : null,
     }.OfType<string>());
 
     private async Task<bool> LoadAsync(int? id)
     {
+        MainPlace = (await PlacesAsync()).FirstOrDefault()?.Label ?? "work";
         if (id is null) return true;
-        if (await Db.Scenarios.FindAsync(id.Value) is not { } found || found.UserId != UserId) return false;
+        if (await Db.Scenarios.FindAsync(id.Value) is not { } found || found.UserId != MoveId) return false;
         Category = found;
         return true;
     }
@@ -59,8 +62,8 @@ public class CategoryModel(RentalsDb db) : AppPage(db)
         }
         if (id is null)
         {
-            if (await Db.Scenarios.CountAsync(s => s.UserId == UserId) >= Most) return TooMany();
-            Category.UserId = UserId;
+            if (await Db.Scenarios.CountAsync(s => s.UserId == MoveId) >= Most) return TooMany();
+            Category.UserId = MoveId;
             Db.Scenarios.Add(Category);
         }
         await Db.SaveChangesAsync();
@@ -71,7 +74,7 @@ public class CategoryModel(RentalsDb db) : AppPage(db)
     public async Task<IActionResult> OnPostCopyAsync(int id)
     {
         if (!await LoadAsync(id)) return NotFound();
-        if (await Db.Scenarios.CountAsync(s => s.UserId == UserId) >= Most) return TooMany();
+        if (await Db.Scenarios.CountAsync(s => s.UserId == MoveId) >= Most) return TooMany();
         var copy = (Scenario)Db.Entry(Category).CurrentValues.ToObject();
         copy.Id = 0;
         copy.Roommates = Math.Min(copy.Roommates + 1, 6);

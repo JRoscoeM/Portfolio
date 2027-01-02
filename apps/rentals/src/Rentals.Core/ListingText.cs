@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace Rentals.Core;
 
 /// <summary>What the capture button or the paste box sends.</summary>
-public record Captured(string? Url, string? Title, string? Text, IReadOnlyList<string>? Data);
+public record Captured(string? Url, string? Title, string? Text, IReadOnlyList<string>? Data, string? Image = null);
 
 /// <summary>
 /// Reads a listing out of whatever the user sends: a page's structured data where it has some,
@@ -21,6 +21,7 @@ public static partial class ListingText
         {
             Url = WebUrl(captured.Url) ?? WebUrl(Link().Match(text).Value),
             Title = OneLine(captured.Title ?? "", 200),
+            ImageUrl = WebUrl(captured.Image),
         };
 
         foreach (var json in captured.Data ?? [])
@@ -34,15 +35,34 @@ public static partial class ListingText
         if (listing.Address.Length == 0)
             listing.Address = OneLine(Address().Match(all).Value, 300);
 
+        listing.Deposit = Amount(all, Deposit(), 100, 20_000);
+        listing.ApplicationFee = Amount(all, ApplicationFee(), 1, 500);
+        listing.PetRent = Amount(all, PetRent(), 1, 500);
+        listing.ParkingFee = Amount(all, ParkingFee(), 1, 1_000);
+        listing.LeaseMonths = First(Lease(), all) is string months && int.TryParse(months, out var m) && m is >= 1 and <= 36 ? m : null;
+        listing.UtilitiesIncluded = UtilitiesIncluded().IsMatch(all);
+
         listing.Dogs = Says(all, NoDogs(), YesDogs());
         listing.Cats = Says(all, NoCats(), YesCats());
         listing.Parking = Says(all, NoParking(), YesParking());
         listing.Laundry = Says(all, NoLaundry(), YesLaundry());
 
         if (listing.Title.Length == 0)
-            listing.Title = listing.Address.Length > 0 ? listing.Address
-                : OneLine(text.Split('\n').FirstOrDefault(l => l.Trim().Length > 0) ?? "Listing", 200);
+            listing.Title = Headline(text) ?? (listing.Address.Length > 0 ? listing.Address : "Listing");
         return listing;
+    }
+
+    /// <summary>
+    /// The first line of copied listing text, which is usually its headline. A whole copied page starts
+    /// with the site's menus instead, so for long text the address makes a better title.
+    /// </summary>
+    private static string? Headline(string text)
+    {
+        var lines = text.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+        if (lines.Count == 0 || (text.Length > 1500 && Address().IsMatch(text))) return null;
+        var first = lines.FirstOrDefault(l => !Link().IsMatch(l) && l.Any(char.IsLetter));
+        // A line that is only a price or a link says nothing about the place.
+        return first is null || first.StartsWith('$') ? null : OneLine(first, 120);
     }
 
     /// <summary>Only web addresses are kept, so a stored link can never run a script.</summary>
@@ -89,6 +109,15 @@ public static partial class ListingText
                 case "floorSize" when listing.SquareFeet is null && value.ValueKind == JsonValueKind.Object:
                     listing.SquareFeet = value.TryGetProperty("value", out var size) ? (int?)AsNumber(size) : null;
                     break;
+                case "image" when listing.ImageUrl is null:
+                    listing.ImageUrl = WebUrl(value.ValueKind switch
+                    {
+                        JsonValueKind.String => value.GetString(),
+                        JsonValueKind.Array when value.GetArrayLength() > 0 && value[0].ValueKind == JsonValueKind.String => value[0].GetString(),
+                        JsonValueKind.Object when value.TryGetProperty("url", out var url) => url.ToString(),
+                        _ => null,
+                    });
+                    break;
                 case "price" when listing.Rent is null && AsNumber(value) is > 100 and < 100_000:
                     listing.Rent = (int)AsNumber(value)!.Value;
                     break;
@@ -111,7 +140,11 @@ public static partial class ListingText
         no.IsMatch(text) ? Answer.No : yes.IsMatch(text) ? Answer.Yes : Answer.Unknown;
 
     private static string? First(Regex pattern, string text) =>
-        pattern.Match(text) is { Success: true } m ? m.Groups[1].Value : null;
+        pattern.Match(text) is { Success: true } m ? m.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value : null;
+
+    /// <summary>A dollar amount found by a pattern with the number in either of two groups, if it's plausible.</summary>
+    private static int? Amount(string text, Regex pattern, int lowest, int highest) =>
+        First(pattern, text) is string digits && (int)Number(digits) is var n && n >= lowest && n <= highest ? n : null;
 
     private static double Number(string digits) =>
         double.Parse(digits.Replace(",", ""), CultureInfo.InvariantCulture);
@@ -135,8 +168,24 @@ public static partial class ListingText
     private static partial Regex Baths();
     [GeneratedRegex(@"(?<![\d,])(\d{1,2},\d{3}|\d{3,5})\s*(?:sq\.?\s?ft|sqft|square feet|ft²)", RegexOptions.IgnoreCase)]
     private static partial Regex Size();
-    [GeneratedRegex(@"\d{1,6}[ \t]+[\w.' \t]{2,60}?\b(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Blvd|Ln|Lane|Way|Ct|Court|Pl|Place|South|North|East|West)\b\.?(?:[ \t]*(?:#|Apt|Unit)[ \t]*[\w-]+)?(?:,[ \t]*[A-Za-z .'-]+)?(?:,[ \t]*[A-Z]{2}(?:[ \t]+\d{5})?)?")]
+    // The street part can't cross a sentence break ("950 sq ft. 1234 S 700 East") or a listing's own terms.
+    [GeneratedRegex(@"\d{1,6}[ \t]+(?:(?!\b(?:beds?|baths?|bd|ba|br|bedrooms?|bathrooms?|sq|sqft|square|ft)\b)(?:[\w' \t]|\.(?!\s))){2,60}?\b(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Blvd|Ln|Lane|Way|Ct|Court|Pl|Place|South|North|East|West)\b\.?(?:[ \t]*(?:#|Apt|Unit)[ \t]*[\w-]+)?(?:,[ \t]*[A-Za-z .'-]+)?(?:,[ \t]*[A-Z]{2}(?:[ \t]+\d{5})?)?")]
     private static partial Regex Address();
+
+    // Costs besides rent. Each reads "deposit: $1,000" or "$1,000 deposit".
+    [GeneratedRegex(@"(?:security )?deposit(?: of| is)?:?\s*\$\s?(\d{1,2},\d{3}|\d{2,5})|\$\s?(\d{1,2},\d{3}|\d{2,5})\s*(?:security )?deposit", RegexOptions.IgnoreCase)]
+    private static partial Regex Deposit();
+    [GeneratedRegex(@"application fee(?: of| is)?:?\s*\$\s?(\d{1,3})\b|\$\s?(\d{1,3})\s*(?:non-refundable )?application fee", RegexOptions.IgnoreCase)]
+    private static partial Regex ApplicationFee();
+    [GeneratedRegex(@"pet rent(?: of| is)?:?\s*\$\s?(\d{1,3})\b|\$\s?(\d{1,3})\s*(?:/\s*mo(?:nth)?\s*|a month\s*|per month\s*)?pet rent", RegexOptions.IgnoreCase)]
+    private static partial Regex PetRent();
+    [GeneratedRegex(@"parking(?: is| fee| costs?)?:?\s*\$\s?(\d{1,3})\s*(?:/\s*mo|per mo|a mo)|\$\s?(\d{1,3})\s*(?:/\s*mo(?:nth)?|a month|per month)\s*(?:for )?(?:garage |covered |reserved )?parking", RegexOptions.IgnoreCase)]
+    private static partial Regex ParkingFee();
+    [GeneratedRegex(@"\b(\d{1,2})[- ]?(?:month|mo\.?)[- ]lease", RegexOptions.IgnoreCase)]
+    private static partial Regex Lease();
+    // Not "tenant pays all utilities".
+    [GeneratedRegex(@"\butilities (?:are )?included|\bincludes? (?:all )?utilities|\ball utilities (?:included|paid by (?:owner|landlord))", RegexOptions.IgnoreCase)]
+    private static partial Regex UtilitiesIncluded();
 
     [GeneratedRegex(@"\bno (?:pets|dogs)\b|\bdogs? (?:are )?not (?:allowed|permitted)", RegexOptions.IgnoreCase)]
     private static partial Regex NoDogs();

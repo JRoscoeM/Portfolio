@@ -54,7 +54,12 @@ if (google)
         options.CorrelationCookie.SameSite = SameSiteMode.Lax;
         options.Events.OnCreatingTicket = async context =>
         {
-            if (!Accounts.Allowed(context.Principal!.FindFirstValue(ClaimTypes.Email), config["AllowedEmails"]))
+            var db = context.HttpContext.RequestServices.GetRequiredService<RentalsDb>();
+            // Invitations and the allow list go by email, so it has to be one Google has confirmed.
+            if (context.User.TryGetProperty("email_verified", out var verified) && verified.ValueKind == System.Text.Json.JsonValueKind.False)
+                context.Fail("This account's email address isn't verified.");
+            // Roommates invited to a move get in without being on the allow list.
+            else if (!await Accounts.AllowedAsync(db, context.Principal!.FindFirstValue(ClaimTypes.Email), config["AllowedEmails"]))
                 context.Fail("This account isn't on the list.");
             else if (development)
                 await Accounts.AdoptLocalDataAsync(
@@ -111,9 +116,14 @@ if (!google)
             context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
             return context.Response.WriteAsync("Sign-in is not configured.");
         }
-        context.User = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, Accounts.LocalDeveloper), new Claim(ClaimTypes.Name, "Local developer")],
-            "Development"));
+        // Tests set these to act as a second person (a roommate).
+        Claim[] claims =
+        [
+            new(ClaimTypes.NameIdentifier, config["DevelopmentUser"] is { Length: > 0 } id ? id : Accounts.LocalDeveloper),
+            new(ClaimTypes.Name, config["DevelopmentName"] is { Length: > 0 } name ? name : "Local developer"),
+            .. config["DevelopmentEmail"] is { Length: > 0 } email ? [new Claim(ClaimTypes.Email, email)] : Array.Empty<Claim>(),
+        ];
+        context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Development"));
         return next();
     });
 }

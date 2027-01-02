@@ -1,0 +1,13 @@
+@using Rentals.Web.Pages
+@model (int ListingId, VoteBook Votes, string Back)
+@{
+    var mine = Model.Votes.Mine(Model.ListingId);
+    var who = Model.Votes.For(Model.ListingId).ToList();
+    var title = who.Count == 0 ? "No votes yet" : string.Join(", ", who.Select(v => $"{v.Name} {(v.Value > 0 ? "👍" : "👎")}"));
+}
+@* Each person has one vote a listing; pressing the same thumb again takes it back. *@
+<form method="post" asp-page="/Listing" asp-page-handler="Vote" asp-route-id="@Model.ListingId" class="votes" title="@title" data-quick>
+    <input type="hidden" name="back" value="@Model.Back">
+    <button name="value" value="@(mine == 1 ? 0 : 1)" class="quiet small @(mine == 1 ? "on" : "")" aria-pressed="@(mine == 1 ? "true" : "false")" aria-label="Thumbs up">👍 @who.Count(v => v.Value > 0)</button>
+    <button name="value" value="@(mine == -1 ? 0 : -1)" class="quiet small @(mine == -1 ? "on" : "")" aria-pressed="@(mine == -1 ? "true" : "false")" aria-label="Thumbs down">👎 @who.Count(v => v.Value < 0)</button>
+</form>

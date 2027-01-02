@@ -4,73 +4,101 @@ using Rentals.Web.Data;
 namespace Rentals.Web.Maps;
 
 /// <summary>Finds where things are, within Google's rules and without paying for the same answer twice.</summary>
-public class Commutes(RentalsDb db, IMaps maps)
+public class Commutes(RentalsDb db, IMaps maps, ILogger<Commutes> logger)
 {
     /// <summary>Google allows its coordinates to be kept this long.</summary>
     private static readonly TimeSpan Keep = TimeSpan.FromDays(30);
-    private const int LookupsPerPage = 10;
-    private const int RoutesPerPage = 100;
+    private const int LookupsPerPage = 25;
+    private const int RoutesPerPlace = 100;
 
     public bool Configured => maps.Configured;
 
-    /// <returns>Distances by listing id, and a message if Google couldn't be asked.</returns>
-    public async Task<(Dictionary<int, Commute> ByListing, string? Problem)> ForAsync(
-        Move move, IReadOnlyList<Listing> listings, bool withMinutes)
+    /// <param name="places">The move's places, the main one first.</param>
+    /// <returns>
+    /// Distances by listing id, to each place that could be found, the main one first; and whether
+    /// Google couldn't be asked. The reason goes to the log, not the page.
+    /// </returns>
+    public async Task<(Dictionary<int, List<Trip>> ByListing, bool Unavailable)> ForAsync(
+        IReadOnlyList<Place> places, IReadOnlyList<Listing> listings, bool withMinutes)
     {
-        var commutes = new Dictionary<int, Commute>();
-        string? problem = null;
-        Forget(move, listings);
+        var trips = new Dictionary<int, List<Trip>>();
+        var unavailable = false;
+        Forget(places, listings);
         try
         {
-            if (maps.Configured) await LocateAsync(move, listings);
+            if (maps.Configured) await LocateAsync(places, listings);
         }
-        catch (MapsUnavailable error) { problem = error.Message; }
+        catch (MapsUnavailable error)
+        {
+            unavailable = true;
+            logger.LogWarning("Addresses couldn't be placed: {Reason}", error.Message);
+        }
         await db.SaveChangesAsync();
 
-        if (move.WorkLatitude is not double workLat || move.WorkLongitude is not double workLng)
-            return (commutes, problem);
+        var located = places.Where(p => p.Latitude is not null && p.Longitude is not null).ToList();
         var placed = listings.Where(l => l.Latitude is not null && l.Longitude is not null).ToList();
         foreach (var listing in placed)
-            commutes[listing.Id] = new(Distance.Miles(listing.Latitude!.Value, listing.Longitude!.Value, workLat, workLng), null);
+            trips[listing.Id] = located.Select(place => new Trip(place, new(Distance.Miles(
+                listing.Latitude!.Value, listing.Longitude!.Value, place.Latitude!.Value, place.Longitude!.Value), null))).ToList();
 
         // Travel times are asked for when needed and never stored.
-        if (withMinutes && maps.Configured && placed.Count > 0 && problem is null)
+        if (withMinutes && maps.Configured && placed.Count > 0 && !unavailable)
         {
-            var asked = placed.Take(RoutesPerPage).ToList();
-            try
+            var asked = placed.Take(RoutesPerPlace).ToList();
+            foreach (var place in located)
             {
-                var minutes = await maps.MinutesAsync(
-                    asked.Select(l => (l.Latitude!.Value, l.Longitude!.Value)).ToList(), (workLat, workLng), move.TravelMode);
-                for (var i = 0; i < asked.Count; i++)
-                    commutes[asked[i].Id] = commutes[asked[i].Id] with { Minutes = minutes[i] };
+                try
+                {
+                    var minutes = await maps.MinutesAsync(
+                        asked.Select(l => (l.Latitude!.Value, l.Longitude!.Value)).ToList(),
+                        (place.Latitude!.Value, place.Longitude!.Value), place.Mode,
+                        Distance.MorningCommute(DateTime.UtcNow, place.Longitude!.Value));
+                    for (var i = 0; i < asked.Count; i++)
+                    {
+                        var list = trips[asked[i].Id];
+                        var at = list.FindIndex(t => t.Place.Id == place.Id);
+                        list[at] = list[at] with { Commute = list[at].Commute with { Minutes = minutes[i] } };
+                    }
+                }
+                catch (MapsUnavailable error)
+                {
+                    unavailable = true;
+                    logger.LogWarning("Travel times couldn't be found: {Reason}", error.Message);
+                    break;
+                }
             }
-            catch (MapsUnavailable error) { problem = error.Message; }
         }
-        return (commutes, problem);
+        return (trips, unavailable);
     }
 
-    private static void Forget(Move move, IReadOnlyList<Listing> listings)
+    /// <summary>Google was asked about this address and couldn't place it.</summary>
+    public static bool NotFound(Listing listing) => listing.LocatedUtc is not null && listing.Latitude is null;
+
+    public static bool NotFound(Place place) => place.LocatedUtc is not null && place.Latitude is null;
+
+    private static void Forget(IReadOnlyList<Place> places, IReadOnlyList<Listing> listings)
     {
         var cutoff = DateTime.UtcNow - Keep;
-        if (move.WorkLocatedUtc < cutoff)
-            (move.WorkLatitude, move.WorkLongitude, move.WorkLocatedUtc) = (null, null, null);
+        foreach (var place in places.Where(p => p.LocatedUtc < cutoff))
+            (place.Latitude, place.Longitude, place.LocatedUtc) = (null, null, null);
         foreach (var listing in listings.Where(l => l.LocatedUtc < cutoff))
             (listing.Latitude, listing.Longitude, listing.LocatedUtc) = (null, null, null);
     }
 
-    private async Task LocateAsync(Move move, IReadOnlyList<Listing> listings)
+    private async Task LocateAsync(IReadOnlyList<Place> places, IReadOnlyList<Listing> listings)
     {
         // A time with no coordinates means Google couldn't place it: don't ask again until it expires.
-        if (move.WorkAddress.Length > 0 && move.WorkLatitude is null && move.WorkLocatedUtc is null)
+        foreach (var place in places.Where(p => p.Address.Length > 0 && p.Latitude is null && p.LocatedUtc is null))
         {
-            var found = await maps.LocateAsync(move.WorkAddress);
-            (move.WorkLatitude, move.WorkLongitude, move.WorkLocatedUtc) = (found?.Latitude, found?.Longitude, DateTime.UtcNow);
+            var found = await maps.LocateAsync(place.Address);
+            (place.Latitude, place.Longitude, place.LocatedUtc) = (found?.Latitude, found?.Longitude, DateTime.UtcNow);
         }
-        if (move.WorkLatitude is null) return;
+        // Listings are looked for near the main place, so an address without a city lands in the right town.
+        if (places.FirstOrDefault(p => p.Latitude is not null) is not { } main) return;
         foreach (var listing in listings
                      .Where(l => l.Latitude is null && l.LocatedUtc is null && l.Address.Length > 0).Take(LookupsPerPage))
         {
-            var found = await maps.LocateAsync(listing.Address);
+            var found = await maps.LocateAsync(listing.Address, (main.Latitude!.Value, main.Longitude!.Value));
             (listing.Latitude, listing.Longitude, listing.LocatedUtc) = (found?.Latitude, found?.Longitude, DateTime.UtcNow);
         }
     }
